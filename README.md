@@ -9,6 +9,8 @@ privacy concerns in this repo:
 - eligible staff can collect your isp, ip, hardware id, and a LOT more fingerprinting about you
 - there is probably more
 
+outside of the repo, in the current day cherri version, eligible staff CAN see your browser extensions to better profile you.
+
 ---
 
 # Cherri v3

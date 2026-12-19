@@ -3,6 +3,12 @@ hi! i, x8rr, am the original author of a major portion of this source. i founded
 
 p.s. i recommend checking out what i like to call the "cherri fed panel"
 
+privacy concerns in this repo:
+- owners can log into any account and act as them
+- people with panel access can see your browser history, music history, game history, chat history etc
+- eligible staff can collect your isp, ip, hardware id, and a LOT more fingerprinting about you
+- there is probably more
+
 ---
 
 # Cherri v3

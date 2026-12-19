@@ -1,0 +1,269 @@
+@import "tailwindcss";
+
+/* CLAUDE.md (and the AGENTS.md symlink to it) quotes class names as examples
+   of what never to write. Tailwind scans every text file under the project
+   root, so without this it emits those exact classes into index.css on the
+   next commit. */
+@source not "../CLAUDE.md";
+@source not "../AGENTS.md";
+@source not "../.agents";
+/* Same for the Fern v2 brief, which quotes another site's class names, and
+   for the two design files, which quote each site's recipes whole. */
+@source not "../docs/fern-v2-brief.md";
+@source not "../docs/design-cherri.md";
+@source not "../docs/design-fern.md";
+/* And for /design-sync's kit, preview cards and notes: they are bundled for
+   Claude Design by another tool, never by this build. */
+@source not "../.design-sync";
+
+/* Every `hover:` and `group-hover:` utility is emitted inside
+   `@media (hover: hover)`, so a control that is only revealed on hover never
+   shows on a phone while still taking taps. `touch:` is the exact complement:
+   `opacity-0 group-hover:opacity-100 touch:opacity-100`. */
+@custom-variant touch {
+  @media (hover: none) {
+    @slot;
+  }
+}
+
+/* Inlined replacement for the `scrollbar-none` utility the
+   `tailwind-scrollbar` plugin used to provide. The plugin was pulled
+   because it deadlocked vite builds on the production VM. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* The corners of a control in the Fern look. `rounded-pill` is a button, an
+   input, a search bar; `rounded-chip` is what is 32px tall or less: an icon
+   button, a menu row, a chip, a tooltip. Both are a full pill unless the
+   shadow host sets `--radius-pill` / `--radius-chip` (src/main.tsx), which
+   Cherri does, to wear the look with squarer controls. Two sizes because one
+   radius that squares a 36px button still leaves a 24px chip a pill. They are
+   variables for the reason the other radii are: one value on the host and no
+   page edits. Avatars, switches, dots and count badges stay `rounded-full`. */
+@utility rounded-pill {
+  border-radius: var(--radius-pill, calc(infinity * 1px));
+}
+@utility rounded-chip {
+  border-radius: var(--radius-chip, calc(infinity * 1px));
+}
+
+/* Fern's top-bar buttons name themselves with this instead of `title`: a pill
+   under the button, drawn from its `data-tip`. All of it sits inside
+   `(hover: hover)` because a tap leaves `:hover` set on a touch screen, and the
+   pill would stay up until the next tap somewhere else. It hangs outside the
+   button, so an `overflow-hidden` ancestor clips it. `--tip-x` is the point
+   along the button it lines up with: `[--tip-x:0%]` on a button at the left
+   edge of the window, where a centred pill would run off it, `[--tip-x:100%]`
+   at the right edge. A button with its menu open (`aria-expanded`) shows no
+   pill: the menu opens in the same place and is translucent. */
+@utility tip {
+  @media (hover: hover) {
+    position: relative;
+    &::after {
+      content: attr(data-tip);
+      position: absolute;
+      top: calc(100% + 6px);
+      left: var(--tip-x, 50%);
+      translate: calc(var(--tip-x, 50%) * -1) 0;
+      transform-origin: var(--tip-x, 50%) 0;
+      scale: 0.9;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      border-radius: var(--radius-chip, calc(infinity * 1px));
+      background: var(--accent);
+      padding: 0.25rem 0.625rem;
+      font-size: 0.75rem;
+      line-height: 1rem;
+      font-weight: 500;
+      color: #000;
+      box-shadow:
+        0 1px 3px 0 rgb(0 0 0 / 0.1),
+        0 1px 2px -1px rgb(0 0 0 / 0.1);
+      transition:
+        opacity 150ms,
+        scale 150ms;
+    }
+    &:not([aria-expanded="true"]):is(:hover, :focus-visible)::after {
+      scale: 1;
+      opacity: 1;
+    }
+  }
+}
+
+/* The card half of the spotlight: a soft accent glow under the pointer.
+   `useSpotlight()` (src/v2/Fx.tsx) writes `--sx` and `--sy` on the card being
+   pointed at, in pixels from its corner; before it has, the glow is centred.
+   Hover-only for the reason `tip` is. `isolation` makes the card its own
+   stacking context, so the -1 layer paints over the card's own background and
+   under everything inside it, and the content needs no z-index. That holds for
+   a card that paints its own background, with or without `overflow-hidden`.
+   It does not for a card whose surface is a child: a cover image or an inner
+   panel that fills it paints over the glow. Nor for an element that already
+   has an `::after` (`tip`). A card with its own `absolute` or `sticky` keeps
+   it, since every other utility is emitted after this one, and either holds
+   the glow just as well. */
+@utility spot {
+  @media (hover: hover) {
+    position: relative;
+    isolation: isolate;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        240px circle at var(--sx, 50%) var(--sy, 50%),
+        color-mix(in srgb, var(--accent) 14%, transparent),
+        transparent 70%
+      );
+      transition: opacity 200ms;
+    }
+    &:hover::after {
+      opacity: 1;
+    }
+  }
+}
+
+/* `spot` for the card it cannot light: one whose surface is a cover image.
+   Written beside it, on the element `useSpotlight()` aims (`spot spot-over`):
+   the hook looks for `spot`, and this lifts the layer `spot` already draws
+   over the card's content, so there is still one pseudo-element and one pair
+   of `--sx` / `--sy`. On its own it does nothing. The two-class selectors
+   outrank `spot`'s whichever of the two is emitted first. A plain wash, not a
+   blend mode: a blend would make an offscreen group of every card in a grid
+   of hundreds. Its strength is the layer's opacity and the gradient is the
+   bare accent, because for a browser without `color-mix()` the compiled
+   sheet falls back to the unmixed colour: under a panel that is a brighter
+   glow, over a picture it would be a solid disc. The radius is still
+   inherited, so the card clips it. A control that has to stay crisp on the
+   cover (a favourite button) takes a z-index above 1. */
+@utility spot-over {
+  @media (hover: hover) {
+    &.spot::after {
+      z-index: 1;
+      background: radial-gradient(
+        220px circle at var(--sx, 50%) var(--sy, 50%),
+        var(--accent),
+        transparent 70%
+      );
+    }
+    &.spot:hover::after {
+      opacity: 0.22;
+    }
+  }
+}
+
+/* A sheen crossing a line of text, for a label that is only on screen while
+   something loads. `background-position` cannot run on the compositor, so the
+   label is repainted every frame for as long as it is mounted: take it out
+   when the wait ends. One cycle moves the background by exactly its own
+   width, which is what makes the loop seamless; the band is a fifth of it, so
+   about a third of each cycle is a pause. With reduced motion it is plain
+   muted text. The text is emptied with `-webkit-text-fill-color`, not
+   `color`: the `text-*` utilities are emitted after this one and would win,
+   and `color` is still what an icon inside the label draws with. */
+/* One dot of the AI page's lattice (src/v2/Lattice.tsx): dim, lit for a
+   quarter of the lap, dim again. Each dot starts a step after its neighbour,
+   which is what makes it a wave. */
+@keyframes latticeOn {
+  0%,
+  62%,
+  100% {
+    opacity: 0.15;
+  }
+  18%,
+  42% {
+    opacity: 1;
+  }
+}
+
+/* A tick that draws itself as a step of the tour is completed
+   (src/v2/Tour.tsx): the stroke starts fully dashed away and runs in. */
+@keyframes tickDraw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@utility shimmer {
+  color: var(--text-muted);
+  @media (prefers-reduced-motion: no-preference) {
+    background: linear-gradient(
+      110deg,
+      var(--text-muted) 40%,
+      var(--bright-text) 50%,
+      var(--text-muted) 60%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 2.2s linear infinite;
+  }
+}
+
+/* Slow ambient drift for the blurred album-art backdrop in the full player. */
+@keyframes albumDrift {
+  0% {
+    transform: scale(1.2) translate(0%, 0%);
+  }
+  25% {
+    transform: scale(1.28) translate(-3%, 2%);
+  }
+  50% {
+    transform: scale(1.22) translate(2%, -3%);
+  }
+  75% {
+    transform: scale(1.28) translate(3%, 2%);
+  }
+  100% {
+    transform: scale(1.2) translate(0%, 0%);
+  }
+}
+
+/* Equalizer bars on the row of the playing track (NowPlayingBars). Scales a
+   full-height bar instead of animating `height`, so it stays off the main
+   thread. `backwards` holds the first keyframe through the per-bar delay set
+   inline, otherwise the bar flashes at full height before it starts. */
+@keyframes npBar {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  25% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.45);
+  }
+  75% {
+    transform: scaleY(0.8);
+  }
+}
+
+@utility now-playing-bar {
+  animation: npBar 1.2s ease-in-out infinite backwards;
+}
+
+/* Long lists of fixed-height rows: the browser skips layout and paint for rows
+   scrolled out of view. 56px is the h-14 of the rows this is applied to; the
+   `auto` keyword swaps in the measured height once a row has been seen. */
+@utility cv-row-14 {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 56px;
+}

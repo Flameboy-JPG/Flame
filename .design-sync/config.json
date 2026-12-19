@@ -1,0 +1,91 @@
+{
+  "pkg": "cherri-v3",
+  "globalName": "CherriFern",
+  "shape": "package",
+  "buildCmd": "node .design-sync/build-docs.mjs",
+  "entry": ".design-sync/kit.tsx",
+  "srcDir": ".design-sync",
+  "componentSrcMap": {
+    "SiteFrame": ".design-sync/kit.tsx",
+    "CherriHome": ".design-sync/kit.tsx",
+    "FernNewTab": ".design-sync/kit.tsx",
+    "Dock": ".design-sync/kit.tsx",
+    "Starfield": ".design-sync/kit.tsx",
+    "DotGrid": ".design-sync/kit.tsx",
+    "Testimonials": ".design-sync/kit.tsx",
+    "HomeWidgets": ".design-sync/kit.tsx",
+    "LatencyDisplay": ".design-sync/kit.tsx",
+    "CherriHomePage": ".design-sync/kit.tsx",
+    "FernHomePage": ".design-sync/kit.tsx"
+  },
+  "dtsPropsFor": {
+    "SiteFrame": "/** Which site's look: theme, corner radii and font. */\n  site: \"cherri\" | \"fern\";\n  /** A [data-theme] id from the stylesheet. Default: \"cherri\", or \"mint\" on Fern. */\n  theme?: \"cherri\" | \"midnight\" | \"darker\" | \"forest\" | \"sunset\" | \"nord\" | \"mono\" | \"light\" | \"abyss\" | \"matcha\" | \"ember\" | \"glacier\" | \"void\" | \"peach\" | \"synthwave\" | \"fall\" | \"christmas\" | \"winter\" | \"frost\" | \"mistletoe\" | \"candycane\" | \"mint\";\n  children?: React.ReactNode;\n  className?: string;\n  /** Merged over the frame's own style. The frame is 100vh tall unless a height is given here. */\n  style?: React.CSSProperties;",
+    "CherriHome": "",
+    "FernNewTab": "",
+    "Dock": "/** The whole dock, in order: buttons and separators. */\n  items: Array<\n    | { key: string; label: string; icon: React.ReactNode; onClick: () => void; /** Drawn over the icon and grown with it, like a remove badge. */ extra?: React.ReactNode }\n    | { key: string; separator: true }\n  >;",
+    "Starfield": "",
+    "DotGrid": "/** A dot's diameter, in px. */\n  dotSize: number;\n  /** Distance between dots, in px. */\n  gap: number;\n  /** Any CSS colour. The home uses \"#ffffff10\". */\n  baseColor: string;\n  /** Positions the grid. The home passes \"z-0 fixed\". */\n  className?: string;",
+    "Testimonials": "",
+    "HomeWidgets": "",
+    "LatencyDisplay": "",
+    "CherriHomePage": "/** On a wrapper around the built screen, which is always 1440x900. */\n  className?: string;\n  style?: React.CSSProperties;",
+    "FernHomePage": "/** On a wrapper around the built screen, which is always 1440x900. */\n  className?: string;\n  style?: React.CSSProperties;"
+  },
+  "docsDir": ".design-sync/docs",
+  "guidelinesGlob": [
+    "docs/design-cherri.md",
+    "docs/design-fern.md",
+    "docs/homepage-source/*.md"
+  ],
+  "runtimeFontPrefixes": [
+    "Euphoria Script",
+    "Yanone Kaffeesatz",
+    "Arial Narrow"
+  ],
+  "overrides": {
+    "CherriHome": {
+      "cardMode": "single",
+      "viewport": "1280x800",
+      "primaryStory": "Cherri"
+    },
+    "FernNewTab": {
+      "cardMode": "single",
+      "viewport": "1280x800",
+      "primaryStory": "Mint"
+    },
+    "SiteFrame": {
+      "cardMode": "column"
+    },
+    "Dock": {
+      "cardMode": "column"
+    },
+    "Starfield": {
+      "cardMode": "column"
+    },
+    "DotGrid": {
+      "cardMode": "column"
+    },
+    "Testimonials": {
+      "cardMode": "column"
+    },
+    "HomeWidgets": {
+      "cardMode": "column"
+    },
+    "LatencyDisplay": {
+      "cardMode": "single",
+      "primaryStory": "Corner",
+      "viewport": "600x160"
+    },
+    "CherriHomePage": {
+      "cardMode": "single",
+      "primaryStory": "Screen",
+      "viewport": "1520x980"
+    },
+    "FernHomePage": {
+      "cardMode": "single",
+      "primaryStory": "Screen",
+      "viewport": "1520x980"
+    }
+  },
+  "readmeHeader": ".design-sync/conventions.md"
+}

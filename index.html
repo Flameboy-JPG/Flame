@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="cherri-hs" content="__cherriHs" />
+    <script>
+      // postbuild rewrites this assignment to the per-build nonce'd worker
+      // filename (lead "/" for the normal build, relative for the SVG build).
+      window.__SW_FILE__ = "/sw.js";
+      window.__swRegistration = navigator.serviceWorker
+        ? (function () {
+            var FILE = (window.__SW_FILE__ || "").split("/").pop();
+            var base = function (u) {
+              try {
+                return new URL(u, location.href).pathname.split("/").pop();
+              } catch (e) {
+                return String(u);
+              }
+            };
+            // Every deploy renames the worker script, so a registration left
+            // over from a previous build can never update itself (its script
+            // URL now 404s) and would keep controlling the page forever — on a
+            // CDN nothing tells it to die. Drop any registration whose worker
+            // isn't THIS build's file before registering ours. Not the one at
+            // our own scope: the register() below already swaps its worker,
+            // and unregistering it as well deletes that new worker as soon as
+            // the tab closes, so the next visit starts over without one.
+            var scope = new URL(".", new URL(window.__SW_FILE__, location.href)).href;
+            navigator.serviceWorker
+              .getRegistrations()
+              .then(function (regs) {
+                regs.forEach(function (r) {
+                  var w = r.active || r.waiting || r.installing;
+                  if (r.scope !== scope && w && base(w.scriptURL) !== FILE) r.unregister();
+                });
+              })
+              .catch(function () {});
+            return navigator.serviceWorker
+              // updateViaCache "all": the worker's filename is a per-build
+              // nonce, so its bytes can never change under one URL. Without
+              // this the browser re-fetches it on every navigation, which on
+              // a bucket is a billed GET per page view for nothing.
+              .register(window.__SW_FILE__, { updateViaCache: "all" })
+              .then(function (reg) {
+                // If this document loaded WITHOUT the current worker in
+                // control, the proxy sits on a 45s control-timeout before
+                // falling back. That happens on a hard reload, a first visit,
+                // or when a stale worker from a previous deploy still controls
+                // the page while ours installs. Grab control fast: give claim
+                // a short grace window, and if we're still uncontrolled — or
+                // controlled by the WRONG (stale) worker — reload ONCE
+                // (sessionStorage-guarded so we can never loop).
+                function currentControls() {
+                  var c = navigator.serviceWorker.controller;
+                  return !!c && base(c.scriptURL) === FILE;
+                }
+                if (currentControls()) {
+                  sessionStorage.removeItem("__sw_reload");
+                  return reg;
+                }
+                if (sessionStorage.getItem("__sw_reload")) return reg;
+                navigator.serviceWorker.ready.then(function () {
+                  if (currentControls()) return;
+                  var settled = false;
+                  var onCtrl = function () {
+                    if (!currentControls()) return;
+                    settled = true;
+                    navigator.serviceWorker.removeEventListener(
+                      "controllerchange",
+                      onCtrl
+                    );
+                  };
+                  navigator.serviceWorker.addEventListener(
+                    "controllerchange",
+                    onCtrl
+                  );
+                  setTimeout(function () {
+                    navigator.serviceWorker.removeEventListener(
+                      "controllerchange",
+                      onCtrl
+                    );
+                    if (!settled && !currentControls()) {
+                      sessionStorage.setItem("__sw_reload", "1");
+                      location.reload();
+                    }
+                  }, 1200);
+                });
+                return reg;
+              })
+              .catch(function (err) {
+                console.error("[sw] registration failed:", err);
+                return null;
+              });
+          })()
+        : Promise.resolve(null);
+    </script>
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard | Coursera</title>
+    <meta name="description" content="Learn online and earn credentials from top universities and companies on Coursera." />
+    <script src="/scramjet/scramjet.js"></script>
+    <script src="/controller/controller.api.js"></script>
+  </head>
+  <body>
+    <!-- Everything in <main> is the first paint only: attaching the app's
+         shadow root to it stops its children being drawn. The <img> tag is
+         matched by build/postbuild.mjs and scripts/build-svg.ts, and has to
+         keep src as its first attribute. Do not write the tag out in this
+         comment: the first match is the one the build inlines. The logo is
+         small on purpose:
+         at 192px it was the loudest thing the site ever drew. -->
+    <main id="root"><img src="/favicon.svg" alt="" width="64" height="64" style="position:fixed;inset:0;margin:auto;transform:translateY(-30px);animation:boot-in .45s cubic-bezier(.2,0,0,1) both" /><div style="position:fixed;left:0;right:0;top:calc(50% + 26px);display:flex;flex-direction:column;align-items:center;gap:12px;font:500 12px system-ui,sans-serif;letter-spacing:.01em;color:var(--text-muted,#888)"><style>@keyframes boot-in{from{opacity:0;transform:translateY(-22px) scale(.9)}}@keyframes boot-run{from{transform:translateX(-110%)}to{transform:translateX(310%)}}@media (prefers-reduced-motion:reduce){main>img,main>div>div>div{animation:none!important}}</style><div style="width:112px;height:3px;border-radius:3px;overflow:hidden;background:var(--border-2,#8883)"><div style="width:40%;height:100%;border-radius:3px;background:var(--accent,#888);animation:boot-run 1.1s cubic-bezier(.45,0,.25,1) infinite"></div></div><span>Loading…</span></div><script>
+      // Says what the wait is for. No ids and no globals: postbuild renames
+      // both, and nothing outside this tag needs to find the line.
+      (function () {
+        try {
+          var box = document.currentScript.previousElementSibling;
+          var line = box.lastElementChild;
+          // The bucket page ships without the logo, and its place under it
+          // would leave this off-centre for no reason anyone could see.
+          if (!box.previousElementSibling) box.style.top = "calc(50% - 14px)";
+          var files = 0, bytes = 0, failed = false, slow = false;
+          // The total is what this page itself asks for: its scripts, its
+          // stylesheets and the module preloads the build lists, which is
+          // everything the app needs before it can start. Counted again on
+          // each draw, because the tags below this one are not parsed yet.
+          var seen = {};
+          var counted = function () {
+            var done = 0, total = 0, had = {};
+            document.querySelectorAll('script[src],link[rel="modulepreload"],link[rel="stylesheet"]').forEach(function (el) {
+              var url = el.src || el.href;
+              if (!url || had[url]) return;
+              had[url] = 1;
+              total++;
+              if (seen[url]) done++;
+            });
+            // Past the list, there is no total to count against: the dev
+            // server sends every module as a file of its own, and none of them
+            // is declared here. A plain count is honest; "4/4" for a minute
+            // looks stuck.
+            return total && (done < total || files <= total) ? done + "/" + total : files + " done";
+          };
+          var draw = function () {
+            var size = bytes > 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : bytes > 1024 ? Math.round(bytes / 1024) + " KB" : "";
+            line.textContent = failed
+              ? "A file didn't load. Check your connection, then reload."
+              : files
+                ? (slow ? "Still loading files · " : "Loading files · ") + counted() + (size ? " · " + size : "")
+                : slow ? "Still connecting…" : "Connecting…";
+          };
+          // Once the app is up the line has no box. Stop then, or this would
+          // run for every request the app makes for as long as the tab lives.
+          var shown = function () {
+            if (line.getClientRects().length) return true;
+            stop();
+            return false;
+          };
+          var watch = window.PerformanceObserver && new PerformanceObserver(function (list) {
+            if (!shown()) return;
+            list.getEntries().forEach(function (e) {
+              files++;
+              seen[e.name] = 1;
+              bytes += e.transferSize || e.encodedBodySize || 0;
+            });
+            draw();
+          });
+          var onError = function (e) {
+            var t = e.target;
+            if (!t || (t.tagName !== "SCRIPT" && t.tagName !== "LINK") || !shown()) return;
+            failed = true;
+            draw();
+          };
+          var timer = setTimeout(function () {
+            if (!shown()) return;
+            slow = true;
+            draw();
+          }, 8000);
+          var stop = function () {
+            if (watch) watch.disconnect();
+            clearTimeout(timer);
+            removeEventListener("error", onError, true);
+          };
+          if (watch) watch.observe({ type: "resource", buffered: true });
+          addEventListener("error", onError, true);
+          draw();
+        } catch (e) {}
+      })();
+    </script></main>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

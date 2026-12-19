@@ -1,0 +1,204 @@
+{
+  "$comment": [
+    "Backends baked into `bun run build:svg`. Pick one with --profile <name>;",
+    "with no flag the profile named by \"default\" is used.",
+    "",
+    "  api   -> VITE_API_BASE. src/main.tsx wraps window.fetch and rewrites",
+    "           /api/... onto it, and mediaUrl() sends /uploads, /stores and",
+    "           /covers there too. Leave empty for a same-origin build.",
+    "  wisp  -> VITE_WISP_URL. Leave empty to use the page's own origin.",
+    "",
+    "  cdn   -> where deploy-svg.sh publishes this build, with a trailing slash.",
+    "           The S3 index.html loads its scripts, styles and images from it",
+    "           (integrity-checked, falling back to the bucket). Leave it out",
+    "           for a bucket that serves everything itself. deploy-svg.sh pushes",
+    "           to the branch named after the @, so each profile that is",
+    "           mirrored needs its own.",
+    "  mirrors -> optional list of other free hosts serving the same tree, tried",
+    "           in order when cdn is blocked, {ref} = the ref cdn names. A",
+    "           jsDelivr gh cdn gets fastly/gcore.jsdelivr.net, githack and",
+    "           statically by default.",
+    "  brand -> the site a profile belongs to: \"fern\", or leave it out for",
+    "           cherri. BRAND=fern builds only fern's profiles and a build",
+    "           without BRAND only cherri's; anything else is refused, so one",
+    "           site's bundle is never built against the other's mirror, ad",
+    "           zone or api pool. A profile that names no host and no ad zone",
+    "           (same-origin) builds for both. With BRAND=fern and no --profile",
+    "           the profile named \"fern\" is used, not \"default\".",
+    "",
+    "  loader -> publish as a loader mirror instead of a plain one (BUILD.md,",
+    "           \"Loader\"): repo is the GitHub mirror, worker the file name of the",
+    "           loader worker (keep it: a copy registers it by that name), wisp the",
+    "           servers a copy may tunnel through besides the pool's own, keys the",
+    "           public halves of the release keys a copy trusts (bun",
+    "           scripts/loader-key.ts). Not together with cdn.",
+    "",
+    "fern-s3's cdn is a placeholder, because fern has no mirror repo yet.",
+    "REPLACE-ME is refused by build:svg and by both deploy scripts. Put the real",
+    "https://cdn.jsdelivr.net/gh/<owner>/<repo>@s3/ there once the repo exists.",
+    "",
+    "Everything here ends up in a PUBLIC bundle, so put only public URLs in it.",
+    "The API host must list https://cdn.jsdelivr.net in CORS_ORIGINS or every",
+    "request from the published build is blocked."
+  ],
+  "default": "prod",
+  "backends": {
+    "prod": {
+      "description": "api pool for svg builds on jsdelivr, googleapis, s3, etc",
+      "adZone": "REPLACE-ME",
+      "adLib": "https://REPLACE-ME/",
+      "pool": [
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        }
+      ],
+      "loader": {
+        "repo": "REPLACE-ME/REPLACE-ME",
+        "worker": "v7m.js",
+        "wisp": [
+          "wss://REPLACE-ME/wi/",
+          "wss://REPLACE-ME/wi/",
+          "wss://REPLACE-ME/wi/"
+        ],
+        "keys": [
+          "REPLACE-ME"
+        ]
+      }
+    },
+    "s3": {
+      "description": "s3 buckets (bun run build:s3): scripts, styles, images and the proxy runtime come from the @s3 mirror (deploy:svg first), the bucket is the fallback",
+      "cdn": "https://REPLACE-ME/",
+      "adZone": "REPLACE-ME",
+      "adLib": "https://REPLACE-ME/",
+      "pool": [
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        }
+      ]
+    },
+    "fern": {
+      "description": "fern: api pool for svg builds on jsdelivr and other cdn targets (bun run build:svg:fern)",
+      "brand": "fern",
+      "adZone": "REPLACE-ME",
+      "adLib": "https://REPLACE-ME/",
+      "pool": [
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        }
+      ],
+      "loader": {
+        "repo": "REPLACE-ME/REPLACE-ME",
+        "worker": "v7m.js",
+        "wisp": [
+          "wss://REPLACE-ME/wi/",
+          "wss://REPLACE-ME/wi/",
+          "wss://REPLACE-ME/wi/"
+        ],
+        "keys": [
+          "REPLACE-ME"
+        ]
+      }
+    },
+    "fern-s3": {
+      "description": "fern: s3 buckets (bun run build:s3:fern). The cdn is a placeholder until fern has a mirror repo, see the comment above",
+      "brand": "fern",
+      "cdn": "https://REPLACE-ME/",
+      "adZone": "REPLACE-ME",
+      "adLib": "https://REPLACE-ME/",
+      "pool": [
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        },
+        {
+          "api": "https://REPLACE-ME/",
+          "wisp": "wss://REPLACE-ME/wi/"
+        }
+      ]
+    },
+    "same-origin": {
+      "description": "for builds not on jsdelivr or other svg targets",
+      "api": "",
+      "wisp": ""
+    }
+  }
+}

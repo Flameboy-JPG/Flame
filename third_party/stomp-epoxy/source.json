@@ -1,0 +1,11 @@
+{
+  "$comment": [
+    "The epoxy build the STomp engine pins (devDependencies[\"@mercuryworkshop/epoxy-transport\"] of the",
+    "@sysce/stomp version in package.json): this folder is that commit's dist/ (index.mjs, epoxy.wasm,",
+    "epoxy-simd.wasm), AGPL-3.0-only. @sysce/stomp itself is GPL-3.0. vite.config.ts serves it in dev and",
+    "copies it into the normal builds; the SVG and loader builds do not carry the STomp engine. Move it",
+    "whenever the stomp version moves."
+  ],
+  "repo": "Fracital/EpoxyTransport",
+  "commit": "75741326b5a4c78bc4495c214073a4023256a150"
+}

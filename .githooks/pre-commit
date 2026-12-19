@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Auto-regenerate the Tailwind CSS output before every commit so
+# src/index.css always ships in sync with src/tailwind.src.css and
+# whatever classes were just written in src/**/*.tsx.
+set -e
+bun run tw
+git add src/index.css
+
+# Avatar decorations are APNGs and an <img> cannot be paused, so the chat
+# renders a static poster and only loads the animation on hover. Regenerate
+# any poster whose source changed. Hashes decide staleness, so this is a
+# no-op unless a decoration was actually added or replaced. The same pass makes
+# the Shop's profile-effect stills (public/elements/profiledeco-still).
+bun run posters
+git add public/elements/pfpdeco-still public/elements/profiledeco-still

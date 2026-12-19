@@ -1,0 +1,10 @@
+# modules
+node_modules
+bun.lock
+
+# dev
+.env
+*.txt
+
+# macos
+.DS_Store

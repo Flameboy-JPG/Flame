@@ -1,0 +1,22 @@
+{
+  "tidalStreamBases": [
+    "https://tidal.xf8n.lol"
+  ],
+  "musicApiBases": [
+    "https://tidal.xf8n.lol",
+    "https://hifi.geeked.wtf",
+    "https://eu-central.monochrome.tf",
+    "https://us-west.monochrome.tf",
+    "https://api.monochrome.tf",
+    "https://maus.qqdl.site",
+    "https://vogel.qqdl.site",
+    "https://katze.qqdl.site",
+    "https://hund.qqdl.site",
+    "https://monochrome-api.samidy.com",
+    "https://tidal.kinoplus.online",
+    "https://wolf.qqdl.site"
+  ],
+  "scdlpBases": [
+    "http://127.0.0.1:8081"
+  ]
+}

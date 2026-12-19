@@ -1,0 +1,59 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "fullstack",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": [
+        "run",
+        "dev:fullstack"
+      ],
+      "port": 2000
+    },
+    {
+      "name": "fern",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "BRAND=fern",
+        "FRONTEND_PORT=2002",
+        "bunx",
+        "vite",
+        "--strictPort"
+      ],
+      "port": 2002
+    },
+    {
+      "name": "dist-preview",
+      "runtimeExecutable": "bunx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--port",
+        "4173",
+        "--strictPort"
+      ],
+      "port": 4173
+    },
+    {
+      "name": "s3-sim",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": [
+        "run",
+        "scripts/s3-sim.ts"
+      ],
+      "port": 4700
+    },
+    {
+      "name": "s3-sim-backend",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "MODE=DEV",
+        "BACKEND_PORT=2001",
+        "CORS_ORIGINS=http://localhost:4700,http://*.localhost:4700,http://*.*.localhost:4700,http://*.*.*.localhost:4700,http://*.*.*.*.localhost:4700",
+        "bun",
+        "server/index.ts"
+      ],
+      "port": 2001
+    }
+  ]
+}

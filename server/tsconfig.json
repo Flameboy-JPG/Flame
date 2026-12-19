@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["bun"],
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["**/*.ts"],
+  // tsc does not currently pass here: 28 pre-existing errors across 10 legacy
+  // Fastify files (config/arcade-catalog.ts, lib/errors.ts, lib/realtime.ts, and
+  // routes/{chat,cloud,dms,emulator,users,youtube}.ts). `exclude` cannot
+  // suppress them -- it filters root files only, and all ten are reachable by import
+  // from server/index.ts. Treat 28 as a baseline: the gate is "no NEW errors", by
+  // count and by file set.
+  "exclude": ["node_modules"]
+}

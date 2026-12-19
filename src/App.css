@@ -1,0 +1,1119 @@
+/* Inter is not declared here. Google Fonts carries it, so applyGoogleFont()
+ * (src/lib/settings.ts) links it from there for the people who pick it, and
+ * its bytes stay off our bandwidth. Bundling it put 70 font files into every
+ * build for a family that is not in the default stack.
+ *
+ * It is linked at runtime, never with an @import of the Google stylesheet in
+ * this file: a CSS @import blocks rendering until it resolves, which would
+ * make every visitor wait on an external host for a font most never select.
+ *
+ * Adwaita Sans stays bundled: Google does not carry it (css2 answers 400 for
+ * the family) and it is in the default stack below. The rules are written out
+ * rather than imported from the package's own CSS because that names a .woff
+ * fallback beside each .woff2. No current browser asks for one, but the build
+ * emitted all six (1.4 MB). A weight with no rule here silently renders as a
+ * synthesised faux-bold.
+ *
+ * Each unicode-range is the file's own character map (the six weights share
+ * one). Adwaita is second in the default stack, so without it any character
+ * SF Compact lacks, CJK or an emoji, made the browser download a 160 KB file
+ * per weight in use only to find it is not in Adwaita either. Read from the
+ * cmap table of @fontsource/adwaita-sans 5.3.0: read it again if the package
+ * is updated (TTFont(file).getBestCmap(), as scripts/compress-fonts.py does
+ * for SF Compact). */
+
+@font-face {
+  font-family: "Adwaita Sans";
+  src: url("@fontsource/adwaita-sans/files/adwaita-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000, U+0020-007E, U+00A0-00AC, U+00AE-0148, U+014A-01C3, U+01C5-0254, U+0256-027B, U+027E-0284, U+0286-0290, U+0292-02A4, U+02A6-0304, U+0306-030A, U+030C, U+030F, U+0313, U+0315, U+031B, U+0323, U+0326-0328, U+032C, U+0337-0338, U+0342-0343, U+0346-036F, U+0374-0376, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03D7, U+03DC-03DD, U+03F0-03F6, U+03F9-03FA, U+03FC-0479, U+0480-049D, U+04A0-04FF, U+052F, U+0E3F, U+1D00, U+1D0D, U+1D1B, U+1D43, U+1D47-1D49, U+1D4D, U+1D4F-1D50, U+1D52, U+1D56-1D58, U+1D5B, U+1D62-1D65, U+1D9C, U+1DA0, U+1DBB, U+1DBF-1DF5, U+1DFC-1E9B, U+1E9D-1F15, U+1F18-1F1D, U+1F20-1F45, U+1F48-1F4D, U+1F50-1F57, U+1F59, U+1F5B, U+1F5D, U+1F5F-1F7D, U+1F80-1FB4, U+1FB6-1FC4, U+1FC6-1FD3, U+1FD6-1FDB, U+1FDD-1FEF, U+1FF2-1FF4, U+1FF6-1FFE, U+2000-200B, U+2010-2027, U+202F-2055, U+2057, U+205F, U+2070-2071, U+2074-208E, U+2090-209C, U+20A0-20AF, U+20B1-20B5, U+20B8-20BA, U+20BC-20C0, U+20DB-20DE, U+20E8, U+20F0, U+2100-2101, U+2103, U+2105-2106, U+2109, U+2113, U+2116-2117, U+211E-2122, U+2126, U+212A-212B, U+212E, U+2132, U+213B, U+214D, U+2150-217F, U+2183-2186, U+2189, U+2190-2199, U+21A9-21AA, U+21B0-21B1, U+21B3-21B5, U+21BA-21BB, U+21D0, U+21D2, U+21D4, U+21DE-21DF, U+21E4-21E5, U+21E7, U+21EA, U+2202, U+2205-2206, U+220F, U+2211-2212, U+221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+2295-2298, U+2303-2305, U+2318, U+2325-2327, U+232B, U+2380, U+2387, U+238B, U+23CE-23CF, U+2423, U+2460-2468, U+24B6-24CF, U+24EA, U+25A0-25A2, U+25AA, U+25B2-25B3, U+25B6-25B7, U+25BA-25BD, U+25C0-25C1, U+25C4-25C7, U+25CA-25CB, U+25CF, U+25E6, U+25EF, U+2600, U+2605-2606, U+263C, U+2661, U+2665, U+266A-266B, U+26A0, U+2713, U+2717, U+2756, U+2764, U+2780-2788, U+27EF, U+27F5-27FA, U+2913, U+2A38, U+2B06, U+2B12-2B13, U+2B1C, U+2B24, U+2C7C, U+2C7F, U+2DFF, U+2E18, U+A69F, U+A7FF, U+A92E, U+E000, U+E002-E05E, U+E06A-E0BD, U+E0C8-E0CC, U+E0DC-E0E6, U+E0F3-E0F5, U+E106, U+E109-E10A, U+E10C-E10F, U+E111-E113, U+E117-E118, U+E121-E122, U+E124, U+E12A-E15E, U+E163, U+E1C3, U+E1D2-E1DF, U+E1E1-E2DC, U+EE01-EE07, U+EE09-EE0A, U+EE0C-EE12, U+EE14, U+EE17, U+EE1D-EE45, U+EE47-EE84, U+EE87-EED6, U+EED8-EEE1, U+F6C3, U+FEFF, U+1F12F-1F149, U+1F16A-1F16B, U+1F850, U+1F852;
+}
+
+@font-face {
+  font-family: "Adwaita Sans";
+  src: url("@fontsource/adwaita-sans/files/adwaita-sans-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000, U+0020-007E, U+00A0-00AC, U+00AE-0148, U+014A-01C3, U+01C5-0254, U+0256-027B, U+027E-0284, U+0286-0290, U+0292-02A4, U+02A6-0304, U+0306-030A, U+030C, U+030F, U+0313, U+0315, U+031B, U+0323, U+0326-0328, U+032C, U+0337-0338, U+0342-0343, U+0346-036F, U+0374-0376, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03D7, U+03DC-03DD, U+03F0-03F6, U+03F9-03FA, U+03FC-0479, U+0480-049D, U+04A0-04FF, U+052F, U+0E3F, U+1D00, U+1D0D, U+1D1B, U+1D43, U+1D47-1D49, U+1D4D, U+1D4F-1D50, U+1D52, U+1D56-1D58, U+1D5B, U+1D62-1D65, U+1D9C, U+1DA0, U+1DBB, U+1DBF-1DF5, U+1DFC-1E9B, U+1E9D-1F15, U+1F18-1F1D, U+1F20-1F45, U+1F48-1F4D, U+1F50-1F57, U+1F59, U+1F5B, U+1F5D, U+1F5F-1F7D, U+1F80-1FB4, U+1FB6-1FC4, U+1FC6-1FD3, U+1FD6-1FDB, U+1FDD-1FEF, U+1FF2-1FF4, U+1FF6-1FFE, U+2000-200B, U+2010-2027, U+202F-2055, U+2057, U+205F, U+2070-2071, U+2074-208E, U+2090-209C, U+20A0-20AF, U+20B1-20B5, U+20B8-20BA, U+20BC-20C0, U+20DB-20DE, U+20E8, U+20F0, U+2100-2101, U+2103, U+2105-2106, U+2109, U+2113, U+2116-2117, U+211E-2122, U+2126, U+212A-212B, U+212E, U+2132, U+213B, U+214D, U+2150-217F, U+2183-2186, U+2189, U+2190-2199, U+21A9-21AA, U+21B0-21B1, U+21B3-21B5, U+21BA-21BB, U+21D0, U+21D2, U+21D4, U+21DE-21DF, U+21E4-21E5, U+21E7, U+21EA, U+2202, U+2205-2206, U+220F, U+2211-2212, U+221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+2295-2298, U+2303-2305, U+2318, U+2325-2327, U+232B, U+2380, U+2387, U+238B, U+23CE-23CF, U+2423, U+2460-2468, U+24B6-24CF, U+24EA, U+25A0-25A2, U+25AA, U+25B2-25B3, U+25B6-25B7, U+25BA-25BD, U+25C0-25C1, U+25C4-25C7, U+25CA-25CB, U+25CF, U+25E6, U+25EF, U+2600, U+2605-2606, U+263C, U+2661, U+2665, U+266A-266B, U+26A0, U+2713, U+2717, U+2756, U+2764, U+2780-2788, U+27EF, U+27F5-27FA, U+2913, U+2A38, U+2B06, U+2B12-2B13, U+2B1C, U+2B24, U+2C7C, U+2C7F, U+2DFF, U+2E18, U+A69F, U+A7FF, U+A92E, U+E000, U+E002-E05E, U+E06A-E0BD, U+E0C8-E0CC, U+E0DC-E0E6, U+E0F3-E0F5, U+E106, U+E109-E10A, U+E10C-E10F, U+E111-E113, U+E117-E118, U+E121-E122, U+E124, U+E12A-E15E, U+E163, U+E1C3, U+E1D2-E1DF, U+E1E1-E2DC, U+EE01-EE07, U+EE09-EE0A, U+EE0C-EE12, U+EE14, U+EE17, U+EE1D-EE45, U+EE47-EE84, U+EE87-EED6, U+EED8-EEE1, U+F6C3, U+FEFF, U+1F12F-1F149, U+1F16A-1F16B, U+1F850, U+1F852;
+}
+
+@font-face {
+  font-family: "Adwaita Sans";
+  src: url("@fontsource/adwaita-sans/files/adwaita-sans-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000, U+0020-007E, U+00A0-00AC, U+00AE-0148, U+014A-01C3, U+01C5-0254, U+0256-027B, U+027E-0284, U+0286-0290, U+0292-02A4, U+02A6-0304, U+0306-030A, U+030C, U+030F, U+0313, U+0315, U+031B, U+0323, U+0326-0328, U+032C, U+0337-0338, U+0342-0343, U+0346-036F, U+0374-0376, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03D7, U+03DC-03DD, U+03F0-03F6, U+03F9-03FA, U+03FC-0479, U+0480-049D, U+04A0-04FF, U+052F, U+0E3F, U+1D00, U+1D0D, U+1D1B, U+1D43, U+1D47-1D49, U+1D4D, U+1D4F-1D50, U+1D52, U+1D56-1D58, U+1D5B, U+1D62-1D65, U+1D9C, U+1DA0, U+1DBB, U+1DBF-1DF5, U+1DFC-1E9B, U+1E9D-1F15, U+1F18-1F1D, U+1F20-1F45, U+1F48-1F4D, U+1F50-1F57, U+1F59, U+1F5B, U+1F5D, U+1F5F-1F7D, U+1F80-1FB4, U+1FB6-1FC4, U+1FC6-1FD3, U+1FD6-1FDB, U+1FDD-1FEF, U+1FF2-1FF4, U+1FF6-1FFE, U+2000-200B, U+2010-2027, U+202F-2055, U+2057, U+205F, U+2070-2071, U+2074-208E, U+2090-209C, U+20A0-20AF, U+20B1-20B5, U+20B8-20BA, U+20BC-20C0, U+20DB-20DE, U+20E8, U+20F0, U+2100-2101, U+2103, U+2105-2106, U+2109, U+2113, U+2116-2117, U+211E-2122, U+2126, U+212A-212B, U+212E, U+2132, U+213B, U+214D, U+2150-217F, U+2183-2186, U+2189, U+2190-2199, U+21A9-21AA, U+21B0-21B1, U+21B3-21B5, U+21BA-21BB, U+21D0, U+21D2, U+21D4, U+21DE-21DF, U+21E4-21E5, U+21E7, U+21EA, U+2202, U+2205-2206, U+220F, U+2211-2212, U+221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+2295-2298, U+2303-2305, U+2318, U+2325-2327, U+232B, U+2380, U+2387, U+238B, U+23CE-23CF, U+2423, U+2460-2468, U+24B6-24CF, U+24EA, U+25A0-25A2, U+25AA, U+25B2-25B3, U+25B6-25B7, U+25BA-25BD, U+25C0-25C1, U+25C4-25C7, U+25CA-25CB, U+25CF, U+25E6, U+25EF, U+2600, U+2605-2606, U+263C, U+2661, U+2665, U+266A-266B, U+26A0, U+2713, U+2717, U+2756, U+2764, U+2780-2788, U+27EF, U+27F5-27FA, U+2913, U+2A38, U+2B06, U+2B12-2B13, U+2B1C, U+2B24, U+2C7C, U+2C7F, U+2DFF, U+2E18, U+A69F, U+A7FF, U+A92E, U+E000, U+E002-E05E, U+E06A-E0BD, U+E0C8-E0CC, U+E0DC-E0E6, U+E0F3-E0F5, U+E106, U+E109-E10A, U+E10C-E10F, U+E111-E113, U+E117-E118, U+E121-E122, U+E124, U+E12A-E15E, U+E163, U+E1C3, U+E1D2-E1DF, U+E1E1-E2DC, U+EE01-EE07, U+EE09-EE0A, U+EE0C-EE12, U+EE14, U+EE17, U+EE1D-EE45, U+EE47-EE84, U+EE87-EED6, U+EED8-EEE1, U+F6C3, U+FEFF, U+1F12F-1F149, U+1F16A-1F16B, U+1F850, U+1F852;
+}
+
+@font-face {
+  font-family: "Adwaita Sans";
+  src: url("@fontsource/adwaita-sans/files/adwaita-sans-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000, U+0020-007E, U+00A0-00AC, U+00AE-0148, U+014A-01C3, U+01C5-0254, U+0256-027B, U+027E-0284, U+0286-0290, U+0292-02A4, U+02A6-0304, U+0306-030A, U+030C, U+030F, U+0313, U+0315, U+031B, U+0323, U+0326-0328, U+032C, U+0337-0338, U+0342-0343, U+0346-036F, U+0374-0376, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03D7, U+03DC-03DD, U+03F0-03F6, U+03F9-03FA, U+03FC-0479, U+0480-049D, U+04A0-04FF, U+052F, U+0E3F, U+1D00, U+1D0D, U+1D1B, U+1D43, U+1D47-1D49, U+1D4D, U+1D4F-1D50, U+1D52, U+1D56-1D58, U+1D5B, U+1D62-1D65, U+1D9C, U+1DA0, U+1DBB, U+1DBF-1DF5, U+1DFC-1E9B, U+1E9D-1F15, U+1F18-1F1D, U+1F20-1F45, U+1F48-1F4D, U+1F50-1F57, U+1F59, U+1F5B, U+1F5D, U+1F5F-1F7D, U+1F80-1FB4, U+1FB6-1FC4, U+1FC6-1FD3, U+1FD6-1FDB, U+1FDD-1FEF, U+1FF2-1FF4, U+1FF6-1FFE, U+2000-200B, U+2010-2027, U+202F-2055, U+2057, U+205F, U+2070-2071, U+2074-208E, U+2090-209C, U+20A0-20AF, U+20B1-20B5, U+20B8-20BA, U+20BC-20C0, U+20DB-20DE, U+20E8, U+20F0, U+2100-2101, U+2103, U+2105-2106, U+2109, U+2113, U+2116-2117, U+211E-2122, U+2126, U+212A-212B, U+212E, U+2132, U+213B, U+214D, U+2150-217F, U+2183-2186, U+2189, U+2190-2199, U+21A9-21AA, U+21B0-21B1, U+21B3-21B5, U+21BA-21BB, U+21D0, U+21D2, U+21D4, U+21DE-21DF, U+21E4-21E5, U+21E7, U+21EA, U+2202, U+2205-2206, U+220F, U+2211-2212, U+221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+2295-2298, U+2303-2305, U+2318, U+2325-2327, U+232B, U+2380, U+2387, U+238B, U+23CE-23CF, U+2423, U+2460-2468, U+24B6-24CF, U+24EA, U+25A0-25A2, U+25AA, U+25B2-25B3, U+25B6-25B7, U+25BA-25BD, U+25C0-25C1, U+25C4-25C7, U+25CA-25CB, U+25CF, U+25E6, U+25EF, U+2600, U+2605-2606, U+263C, U+2661, U+2665, U+266A-266B, U+26A0, U+2713, U+2717, U+2756, U+2764, U+2780-2788, U+27EF, U+27F5-27FA, U+2913, U+2A38, U+2B06, U+2B12-2B13, U+2B1C, U+2B24, U+2C7C, U+2C7F, U+2DFF, U+2E18, U+A69F, U+A7FF, U+A92E, U+E000, U+E002-E05E, U+E06A-E0BD, U+E0C8-E0CC, U+E0DC-E0E6, U+E0F3-E0F5, U+E106, U+E109-E10A, U+E10C-E10F, U+E111-E113, U+E117-E118, U+E121-E122, U+E124, U+E12A-E15E, U+E163, U+E1C3, U+E1D2-E1DF, U+E1E1-E2DC, U+EE01-EE07, U+EE09-EE0A, U+EE0C-EE12, U+EE14, U+EE17, U+EE1D-EE45, U+EE47-EE84, U+EE87-EED6, U+EED8-EEE1, U+F6C3, U+FEFF, U+1F12F-1F149, U+1F16A-1F16B, U+1F850, U+1F852;
+}
+
+@font-face {
+  font-family: "Adwaita Sans";
+  src: url("@fontsource/adwaita-sans/files/adwaita-sans-latin-800-normal.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000, U+0020-007E, U+00A0-00AC, U+00AE-0148, U+014A-01C3, U+01C5-0254, U+0256-027B, U+027E-0284, U+0286-0290, U+0292-02A4, U+02A6-0304, U+0306-030A, U+030C, U+030F, U+0313, U+0315, U+031B, U+0323, U+0326-0328, U+032C, U+0337-0338, U+0342-0343, U+0346-036F, U+0374-0376, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03D7, U+03DC-03DD, U+03F0-03F6, U+03F9-03FA, U+03FC-0479, U+0480-049D, U+04A0-04FF, U+052F, U+0E3F, U+1D00, U+1D0D, U+1D1B, U+1D43, U+1D47-1D49, U+1D4D, U+1D4F-1D50, U+1D52, U+1D56-1D58, U+1D5B, U+1D62-1D65, U+1D9C, U+1DA0, U+1DBB, U+1DBF-1DF5, U+1DFC-1E9B, U+1E9D-1F15, U+1F18-1F1D, U+1F20-1F45, U+1F48-1F4D, U+1F50-1F57, U+1F59, U+1F5B, U+1F5D, U+1F5F-1F7D, U+1F80-1FB4, U+1FB6-1FC4, U+1FC6-1FD3, U+1FD6-1FDB, U+1FDD-1FEF, U+1FF2-1FF4, U+1FF6-1FFE, U+2000-200B, U+2010-2027, U+202F-2055, U+2057, U+205F, U+2070-2071, U+2074-208E, U+2090-209C, U+20A0-20AF, U+20B1-20B5, U+20B8-20BA, U+20BC-20C0, U+20DB-20DE, U+20E8, U+20F0, U+2100-2101, U+2103, U+2105-2106, U+2109, U+2113, U+2116-2117, U+211E-2122, U+2126, U+212A-212B, U+212E, U+2132, U+213B, U+214D, U+2150-217F, U+2183-2186, U+2189, U+2190-2199, U+21A9-21AA, U+21B0-21B1, U+21B3-21B5, U+21BA-21BB, U+21D0, U+21D2, U+21D4, U+21DE-21DF, U+21E4-21E5, U+21E7, U+21EA, U+2202, U+2205-2206, U+220F, U+2211-2212, U+221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+2295-2298, U+2303-2305, U+2318, U+2325-2327, U+232B, U+2380, U+2387, U+238B, U+23CE-23CF, U+2423, U+2460-2468, U+24B6-24CF, U+24EA, U+25A0-25A2, U+25AA, U+25B2-25B3, U+25B6-25B7, U+25BA-25BD, U+25C0-25C1, U+25C4-25C7, U+25CA-25CB, U+25CF, U+25E6, U+25EF, U+2600, U+2605-2606, U+263C, U+2661, U+2665, U+266A-266B, U+26A0, U+2713, U+2717, U+2756, U+2764, U+2780-2788, U+27EF, U+27F5-27FA, U+2913, U+2A38, U+2B06, U+2B12-2B13, U+2B1C, U+2B24, U+2C7C, U+2C7F, U+2DFF, U+2E18, U+A69F, U+A7FF, U+A92E, U+E000, U+E002-E05E, U+E06A-E0BD, U+E0C8-E0CC, U+E0DC-E0E6, U+E0F3-E0F5, U+E106, U+E109-E10A, U+E10C-E10F, U+E111-E113, U+E117-E118, U+E121-E122, U+E124, U+E12A-E15E, U+E163, U+E1C3, U+E1D2-E1DF, U+E1E1-E2DC, U+EE01-EE07, U+EE09-EE0A, U+EE0C-EE12, U+EE14, U+EE17, U+EE1D-EE45, U+EE47-EE84, U+EE87-EED6, U+EED8-EEE1, U+F6C3, U+FEFF, U+1F12F-1F149, U+1F16A-1F16B, U+1F850, U+1F852;
+}
+
+@font-face {
+  font-family: "Adwaita Sans";
+  src: url("@fontsource/adwaita-sans/files/adwaita-sans-latin-900-normal.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000, U+0020-007E, U+00A0-00AC, U+00AE-0148, U+014A-01C3, U+01C5-0254, U+0256-027B, U+027E-0284, U+0286-0290, U+0292-02A4, U+02A6-0304, U+0306-030A, U+030C, U+030F, U+0313, U+0315, U+031B, U+0323, U+0326-0328, U+032C, U+0337-0338, U+0342-0343, U+0346-036F, U+0374-0376, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03D7, U+03DC-03DD, U+03F0-03F6, U+03F9-03FA, U+03FC-0479, U+0480-049D, U+04A0-04FF, U+052F, U+0E3F, U+1D00, U+1D0D, U+1D1B, U+1D43, U+1D47-1D49, U+1D4D, U+1D4F-1D50, U+1D52, U+1D56-1D58, U+1D5B, U+1D62-1D65, U+1D9C, U+1DA0, U+1DBB, U+1DBF-1DF5, U+1DFC-1E9B, U+1E9D-1F15, U+1F18-1F1D, U+1F20-1F45, U+1F48-1F4D, U+1F50-1F57, U+1F59, U+1F5B, U+1F5D, U+1F5F-1F7D, U+1F80-1FB4, U+1FB6-1FC4, U+1FC6-1FD3, U+1FD6-1FDB, U+1FDD-1FEF, U+1FF2-1FF4, U+1FF6-1FFE, U+2000-200B, U+2010-2027, U+202F-2055, U+2057, U+205F, U+2070-2071, U+2074-208E, U+2090-209C, U+20A0-20AF, U+20B1-20B5, U+20B8-20BA, U+20BC-20C0, U+20DB-20DE, U+20E8, U+20F0, U+2100-2101, U+2103, U+2105-2106, U+2109, U+2113, U+2116-2117, U+211E-2122, U+2126, U+212A-212B, U+212E, U+2132, U+213B, U+214D, U+2150-217F, U+2183-2186, U+2189, U+2190-2199, U+21A9-21AA, U+21B0-21B1, U+21B3-21B5, U+21BA-21BB, U+21D0, U+21D2, U+21D4, U+21DE-21DF, U+21E4-21E5, U+21E7, U+21EA, U+2202, U+2205-2206, U+220F, U+2211-2212, U+221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+2295-2298, U+2303-2305, U+2318, U+2325-2327, U+232B, U+2380, U+2387, U+238B, U+23CE-23CF, U+2423, U+2460-2468, U+24B6-24CF, U+24EA, U+25A0-25A2, U+25AA, U+25B2-25B3, U+25B6-25B7, U+25BA-25BD, U+25C0-25C1, U+25C4-25C7, U+25CA-25CB, U+25CF, U+25E6, U+25EF, U+2600, U+2605-2606, U+263C, U+2661, U+2665, U+266A-266B, U+26A0, U+2713, U+2717, U+2756, U+2764, U+2780-2788, U+27EF, U+27F5-27FA, U+2913, U+2A38, U+2B06, U+2B12-2B13, U+2B1C, U+2B24, U+2C7C, U+2C7F, U+2DFF, U+2E18, U+A69F, U+A7FF, U+A92E, U+E000, U+E002-E05E, U+E06A-E0BD, U+E0C8-E0CC, U+E0DC-E0E6, U+E0F3-E0F5, U+E106, U+E109-E10A, U+E10C-E10F, U+E111-E113, U+E117-E118, U+E121-E122, U+E124, U+E12A-E15E, U+E163, U+E1C3, U+E1D2-E1DF, U+E1E1-E2DC, U+EE01-EE07, U+EE09-EE0A, U+EE0C-EE12, U+EE14, U+EE17, U+EE1D-EE45, U+EE47-EE84, U+EE87-EED6, U+EED8-EEE1, U+F6C3, U+FEFF, U+1F12F-1F149, U+1F16A-1F16B, U+1F850, U+1F852;
+}
+
+/* SF Compact Text, from the fonts in x8rr/cherri. Referenced from src/assets
+ * rather than public/ so vite hashes them and rewrites the urls -- an absolute
+ * /fonts path breaks the portable build, which sets base to "./".
+ *
+ * Converted otf -> woff2 (1.8MB -> 644KB across the six weights). Each
+ * unicode-range is the font's own character map (scripts/compress-fonts.py
+ * prints it): without it, any character the font does not have (CJK in a game
+ * title) made the browser download the whole file just to find that out. */
+
+@font-face {
+  font-family: "SF Compact Text";
+  src: url("./assets/fonts/sfc/SFCompactText-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00AC, U+00AE-0137, U+0139-013E, U+0141-0148, U+014C-017E, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01C4-01E3, U+01E6-01ED, U+01F1-01F5, U+01F8-021B, U+021E-021F, U+0226-0233, U+0237, U+0259, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-030C, U+030F, U+0311, U+031B, U+0323-0328, U+032D-032E, U+0330-0332, U+037E, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03CE, U+0400-045F, U+0462-0463, U+0472-0475, U+048A-04FF, U+0510-0513, U+051C-051D, U+0524-0527, U+052E-052F, U+0E3F, U+1E00-1E99, U+1E9E, U+1EA0-1EF9, U+2000-200B, U+2011-2014, U+2018-201A, U+201C-201E, U+2020-2023, U+2026, U+202F-2030, U+2032-2034, U+2039-203A, U+2043-2044, U+205F-2060, U+2070-2071, U+2074-208E, U+20A1-20AE, U+20B1-20B5, U+20B8-20BA, U+20BC-20BF, U+20DD-20DE, U+2116, U+2120, U+2122, U+2126, U+2190-2194, U+2196-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2460-2468, U+24B6-24CF, U+24EA, U+24FF, U+25A0-25A1, U+25B2, U+25B4, U+25B6, U+25B8, U+25BC, U+25BE, U+25C0, U+25C2, U+25CA-25CB, U+25CF, U+25E6, U+26AC, U+2713, U+2717, U+275B-275E, U+2776-277E, U+2780-2788, U+278A-2792, U+2934-2937, U+2981, U+F6D5-F6D8, U+F8FF, U+FB01-FB02, U+1F10B-1F10C, U+1F130-1F149, U+1F150-1F169, U+1F170-1F189;
+}
+
+@font-face {
+  font-family: "SF Compact Text";
+  src: url("./assets/fonts/sfc/SFCompactText-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00AC, U+00AE-0137, U+0139-013E, U+0141-0148, U+014C-017E, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01C4-01E3, U+01E6-01ED, U+01F1-01F5, U+01F8-021B, U+021E-021F, U+0226-0233, U+0237, U+0259, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-030C, U+030F, U+0311, U+031B, U+0323-0328, U+032D-032E, U+0330-0332, U+037E, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03CE, U+0400-045F, U+0462-0463, U+0472-0475, U+048A-04FF, U+0510-0513, U+051C-051D, U+0524-0527, U+052E-052F, U+0E3F, U+1E00-1E99, U+1E9E, U+1EA0-1EF9, U+2000-200B, U+2011-2014, U+2018-201A, U+201C-201E, U+2020-2023, U+2026, U+202F-2030, U+2032-2034, U+2039-203A, U+2043-2044, U+205F-2060, U+2070-2071, U+2074-208E, U+20A1-20AE, U+20B1-20B5, U+20B8-20BA, U+20BC-20BF, U+20DD-20DE, U+2116, U+2120, U+2122, U+2126, U+2190-2194, U+2196-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2460-2468, U+24B6-24CF, U+24EA, U+24FF, U+25A0-25A1, U+25B2, U+25B4, U+25B6, U+25B8, U+25BC, U+25BE, U+25C0, U+25C2, U+25CA-25CB, U+25CF, U+25E6, U+26AC, U+2713, U+2717, U+275B-275E, U+2776-277E, U+2780-2788, U+278A-2792, U+2934-2937, U+2981, U+F6D5-F6D8, U+F8FF, U+FB01-FB02, U+1F10B-1F10C, U+1F130-1F149, U+1F150-1F169, U+1F170-1F189;
+}
+
+@font-face {
+  font-family: "SF Compact Text";
+  src: url("./assets/fonts/sfc/SFCompactText-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00AC, U+00AE-0137, U+0139-013E, U+0141-0148, U+014C-017E, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01C4-01E3, U+01E6-01ED, U+01F1-01F5, U+01F8-021B, U+021E-021F, U+0226-0233, U+0237, U+0259, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-030C, U+030F, U+0311, U+031B, U+0323-0328, U+032D-032E, U+0330-0332, U+037E, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03CE, U+0400-045F, U+0462-0463, U+0472-0475, U+048A-04FF, U+0510-0513, U+051C-051D, U+0524-0527, U+052E-052F, U+0E3F, U+1E00-1E99, U+1E9E, U+1EA0-1EF9, U+2000-200B, U+2011-2014, U+2018-201A, U+201C-201E, U+2020-2023, U+2026, U+202F-2030, U+2032-2034, U+2039-203A, U+2043-2044, U+205F-2060, U+2070-2071, U+2074-208E, U+20A1-20AE, U+20B1-20B5, U+20B8-20BA, U+20BC-20BF, U+20DD-20DE, U+2116, U+2120, U+2122, U+2126, U+2190-2194, U+2196-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2460-2468, U+24B6-24CF, U+24EA, U+24FF, U+25A0-25A1, U+25B2, U+25B4, U+25B6, U+25B8, U+25BC, U+25BE, U+25C0, U+25C2, U+25CA-25CB, U+25CF, U+25E6, U+26AC, U+2713, U+2717, U+275B-275E, U+2776-277E, U+2780-2788, U+278A-2792, U+2934-2937, U+2981, U+F6D5-F6D8, U+F8FF, U+FB01-FB02, U+1F10B-1F10C, U+1F130-1F149, U+1F150-1F169, U+1F170-1F189;
+}
+
+@font-face {
+  font-family: "SF Compact Text";
+  src: url("./assets/fonts/sfc/SFCompactText-Semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00AC, U+00AE-0137, U+0139-013E, U+0141-0148, U+014C-017E, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01C4-01E3, U+01E6-01ED, U+01F1-01F5, U+01F8-021B, U+021E-021F, U+0226-0233, U+0237, U+0259, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-030C, U+030F, U+0311, U+031B, U+0323-0328, U+032D-032E, U+0330-0332, U+037E, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03CE, U+0400-045F, U+0462-0463, U+0472-0475, U+048A-04FF, U+0510-0513, U+051C-051D, U+0524-0527, U+052E-052F, U+0E3F, U+1E00-1E99, U+1E9E, U+1EA0-1EF9, U+2000-200B, U+2011-2014, U+2018-201A, U+201C-201E, U+2020-2023, U+2026, U+202F-2030, U+2032-2034, U+2039-203A, U+2043-2044, U+205F-2060, U+2070-2071, U+2074-208E, U+20A1-20AE, U+20B1-20B5, U+20B8-20BA, U+20BC-20BF, U+20DD-20DE, U+2116, U+2120, U+2122, U+2126, U+2190-2194, U+2196-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2460-2468, U+24B6-24CF, U+24EA, U+24FF, U+25A0-25A1, U+25B2, U+25B4, U+25B6, U+25B8, U+25BC, U+25BE, U+25C0, U+25C2, U+25CA-25CB, U+25CF, U+25E6, U+26AC, U+2713, U+2717, U+275B-275E, U+2776-277E, U+2780-2788, U+278A-2792, U+2934-2937, U+2981, U+F6D5-F6D8, U+F8FF, U+FB01-FB02, U+1F10B-1F10C, U+1F130-1F149, U+1F150-1F169, U+1F170-1F189;
+}
+
+@font-face {
+  font-family: "SF Compact Text";
+  src: url("./assets/fonts/sfc/SFCompactText-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00AC, U+00AE-0137, U+0139-013E, U+0141-0148, U+014C-017E, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01C4-01E3, U+01E6-01ED, U+01F1-01F5, U+01F8-021B, U+021E-021F, U+0226-0233, U+0237, U+0259, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-030C, U+030F, U+0311, U+031B, U+0323-0328, U+032D-032E, U+0330-0332, U+037E, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03CE, U+0400-045F, U+0462-0463, U+0472-0475, U+048A-04FF, U+0510-0513, U+051C-051D, U+0524-0527, U+052E-052F, U+0E3F, U+1E00-1E99, U+1E9E, U+1EA0-1EF9, U+2000-200B, U+2011-2014, U+2018-201A, U+201C-201E, U+2020-2023, U+2026, U+202F-2030, U+2032-2034, U+2039-203A, U+2043-2044, U+205F-2060, U+2070-2071, U+2074-208E, U+20A1-20AE, U+20B1-20B5, U+20B8-20BA, U+20BC-20BF, U+20DD-20DE, U+2116, U+2120, U+2122, U+2126, U+2190-2194, U+2196-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2460-2468, U+24B6-24CF, U+24EA, U+24FF, U+25A0-25A1, U+25B2, U+25B4, U+25B6, U+25B8, U+25BC, U+25BE, U+25C0, U+25C2, U+25CA-25CB, U+25CF, U+25E6, U+26AC, U+2713, U+2717, U+275B-275E, U+2776-277E, U+2780-2788, U+278A-2792, U+2934-2937, U+2981, U+F6D5-F6D8, U+F8FF, U+FB01-FB02, U+1F10B-1F10C, U+1F130-1F149, U+1F150-1F169, U+1F170-1F189;
+}
+
+@font-face {
+  font-family: "SF Compact Text";
+  src: url("./assets/fonts/sfc/SFCompactText-Heavy.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00AC, U+00AE-0137, U+0139-013E, U+0141-0148, U+014C-017E, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01C4-01E3, U+01E6-01ED, U+01F1-01F5, U+01F8-021B, U+021E-021F, U+0226-0233, U+0237, U+0259, U+02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-030C, U+030F, U+0311, U+031B, U+0323-0328, U+032D-032E, U+0330-0332, U+037E, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03CE, U+0400-045F, U+0462-0463, U+0472-0475, U+048A-04FF, U+0510-0513, U+051C-051D, U+0524-0527, U+052E-052F, U+0E3F, U+1E00-1E99, U+1E9E, U+1EA0-1EF9, U+2000-200B, U+2011-2014, U+2018-201A, U+201C-201E, U+2020-2023, U+2026, U+202F-2030, U+2032-2034, U+2039-203A, U+2043-2044, U+205F-2060, U+2070-2071, U+2074-208E, U+20A1-20AE, U+20B1-20B5, U+20B8-20BA, U+20BC-20BF, U+20DD-20DE, U+2116, U+2120, U+2122, U+2126, U+2190-2194, U+2196-2199, U+2202, U+2206, U+220F, U+2211-2212, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2460-2468, U+24B6-24CF, U+24EA, U+24FF, U+25A0-25A1, U+25B2, U+25B4, U+25B6, U+25B8, U+25BC, U+25BE, U+25C0, U+25C2, U+25CA-25CB, U+25CF, U+25E6, U+26AC, U+2713, U+2717, U+275B-275E, U+2776-277E, U+2780-2788, U+278A-2792, U+2934-2937, U+2981, U+F6D5-F6D8, U+F8FF, U+FB01-FB02, U+1F10B-1F10C, U+1F130-1F149, U+1F150-1F169, U+1F170-1F189;
+}
+
+/* Latin-only cuts of the same weights (scripts/compress-fonts.py), about a
+ * quarter of the size. Declared after the full files, so browsers try them
+ * first for the characters in their range and fetch a full file only for a
+ * character outside it. */
+
+@font-face {
+  font-family: "SF Compact Text";
+  src: url("./assets/fonts/sfc/SFCompactText-Light-latin.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "SF Compact Text";
+  src: url("./assets/fonts/sfc/SFCompactText-Regular-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "SF Compact Text";
+  src: url("./assets/fonts/sfc/SFCompactText-Medium-latin.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "SF Compact Text";
+  src: url("./assets/fonts/sfc/SFCompactText-Semibold-latin.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "SF Compact Text";
+  src: url("./assets/fonts/sfc/SFCompactText-Bold-latin.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "SF Compact Text";
+  src: url("./assets/fonts/sfc/SFCompactText-Heavy-latin.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Locally bundled families (woff2 conversions of the original TTFs, see
+ * scripts/compress-fonts.py). Keeping these under src lets Vite hash the
+ * files and rewrite their URLs for both root and portable builds. */
+
+@font-face {
+  font-family: "gg sans";
+  src: url("./assets/fonts/gg-sans/ggsans-Normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "gg sans";
+  src: url("./assets/fonts/gg-sans/ggsans-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "gg sans";
+  src: url("./assets/fonts/gg-sans/ggsans-Semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "gg sans";
+  src: url("./assets/fonts/gg-sans/ggsans-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Netflix Sans";
+  src: url("./assets/fonts/netflix-sans/NetflixSans-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Netflix Sans";
+  src: url("./assets/fonts/netflix-sans/NetflixSans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Netflix Sans";
+  src: url("./assets/fonts/netflix-sans/NetflixSans-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Netflix Sans";
+  src: url("./assets/fonts/netflix-sans/NetflixSans-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Netflix Sans";
+  src: url("./assets/fonts/netflix-sans/NetflixSans-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Helvetica Neue";
+  src: url("./assets/fonts/helvetica-neue/HelveticaNeue-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Helvetica Neue";
+  src: url("./assets/fonts/helvetica-neue/HelveticaNeue-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Helvetica Neue";
+  src: url("./assets/fonts/helvetica-neue/HelveticaNeue-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+#root {
+  min-height: 100vh;
+  height: 100vh;
+  /* On a phone 100vh is the viewport with the browser's URL bar hidden, so the
+     bottom strip of the shell sat under it. Both lines, or min-height wins. */
+  min-height: 100dvh;
+  height: 100dvh;
+}
+
+.home-wordmark::before {
+  content: "cher" "ri";
+}
+
+.home-wordmark {
+  position: relative;
+}
+
+.home-wordmark-script::before {
+  content: "fe" "rn";
+}
+
+.home-wordmark-script {
+  font-family: "Euphoria Script", cursive;
+}
+
+:root,
+[data-theme="cherri"] {
+  --bg-base: #0c0405;
+    --bg-1-base: #11070a;
+    --bg-2-base: #170a0d;
+    --bg-3-base: #1d0d11;
+    --bg-4-base: #261015;
+    --accent: #ff6b8b;
+    --accent-2: #c4344f;
+    --accent-glow: #ff6b8bbd;
+    --text: #f0d8dc;
+    --text-muted: #b08791;
+    --bright-text: #fff5f7;
+    --border: rgba(255, 200, 210, 0.22);
+    --border-2: rgba(255, 200, 210, 0.14);
+    --border-3: rgba(255, 200, 210, 0.09);
+    --border-4: rgba(255, 200, 210, 0.05);
+}
+
+[data-theme="midnight"] {
+  --bg-base: #04060f;
+  --bg-1-base: #070a17;
+  --bg-2-base: #0b0f23;
+  --bg-3-base: #11162e;
+  --bg-4-base: #181d3a;
+  --accent: #6ec1ff;
+  --accent-2: #4090c5;
+  --accent-glow: #6ec1ffbd;
+  --text: #d6dbe6;
+  --text-muted: #8d94a8;
+  --bright-text: #ffffff;
+  --border: rgba(180, 200, 255, 0.22);
+  --border-2: rgba(180, 200, 255, 0.14);
+  --border-3: rgba(180, 200, 255, 0.09);
+  --border-4: rgba(180, 200, 255, 0.05);
+}
+
+[data-theme="darker"] {
+  --bg-base: #000000;
+    --bg-1-base: #010101;
+    --bg-2-base: #030303;
+    --bg-3-base: #050505;
+    --bg-4-base: #070707;
+    --accent: #ff82e8;
+    --accent-2: #d94dbf;
+    --accent-glow: #ff82e8bd;
+    --text: #ddd;
+    --text-muted: #aaa;
+    --bright-text: #fff;
+    --border: rgba(255, 255, 255, 0.22);
+    --border-2: rgba(255, 255, 255, 0.14);
+    --border-3: rgba(255, 255, 255, 0.09);
+    --border-4: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="forest"] {
+  --bg-base: #050a07;
+  --bg-1-base: #08120c;
+  --bg-2-base: #0c1a12;
+  --bg-3-base: #112318;
+  --bg-4-base: #182f20;
+  --accent: #6ee7a8;
+  --accent-2: #3fa472;
+  --accent-glow: #6ee7a8bd;
+  --text: #d4e5db;
+  --text-muted: #8aa697;
+  --bright-text: #f0fff5;
+  --border: rgba(180, 240, 200, 0.22);
+  --border-2: rgba(180, 240, 200, 0.14);
+  --border-3: rgba(180, 240, 200, 0.09);
+  --border-4: rgba(180, 240, 200, 0.05);
+}
+
+[data-theme="sunset"] {
+  --bg-base: #0c0604;
+  --bg-1-base: #11090c;
+  --bg-2-base: #170c08;
+  --bg-3-base: #1d1109;
+  --bg-4-base: #25160c;
+  --accent: #ffaa6b;
+  --accent-2: #c8703b;
+  --accent-glow: #ffaa6bbd;
+  --text: #ecdac9;
+  --text-muted: #a88a73;
+  --bright-text: #fff7ee;
+  --border: rgba(255, 220, 190, 0.22);
+  --border-2: rgba(255, 220, 190, 0.14);
+  --border-3: rgba(255, 220, 190, 0.09);
+  --border-4: rgba(255, 220, 190, 0.05);
+}
+
+[data-theme="nord"] {
+  --bg-base: #0d1117;
+  --bg-1-base: #11161e;
+  --bg-2-base: #161c25;
+  --bg-3-base: #1c232e;
+  --bg-4-base: #232b38;
+  --accent: #88c0d0;
+  --accent-2: #5e81ac;
+  --accent-glow: #88c0d0bd;
+  --text: #d8dee9;
+  --text-muted: #8a93a4;
+  --bright-text: #eceff4;
+  --border: rgba(216, 222, 233, 0.22);
+  --border-2: rgba(216, 222, 233, 0.14);
+  --border-3: rgba(216, 222, 233, 0.09);
+  --border-4: rgba(216, 222, 233, 0.05);
+}
+
+[data-theme="mono"] {
+  --bg-base: #000000;
+  --bg-1-base: #060606;
+  --bg-2-base: #0c0c0c;
+  --bg-3-base: #131313;
+  --bg-4-base: #1c1c1c;
+  --accent: #e5e5e5;
+  --accent-2: #a3a3a3;
+  --accent-glow: #ffffffbd;
+  --text: #d4d4d4;
+  --text-muted: #888888;
+  --bright-text: #ffffff;
+  --border: rgba(255, 255, 255, 0.22);
+  --border-2: rgba(255, 255, 255, 0.14);
+  --border-3: rgba(255, 255, 255, 0.09);
+  --border-4: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="light"] {
+  --bg-base: #ffffff;
+  --bg-1-base: #fafafa;
+  --bg-2-base: #f3f3f3;
+  --bg-3-base: #eaeaea;
+  --bg-4-base: #dddddd;
+  --accent: #c63ea7;
+  --accent-2: #962e7f;
+  --accent-glow: #c63ea780;
+  --text: #2a2a2a;
+  --text-muted: #6b6b6b;
+  --bright-text: #000000;
+  --border: rgba(0, 0, 0, 0.22);
+  --border-2: rgba(0, 0, 0, 0.14);
+  --border-3: rgba(0, 0, 0, 0.09);
+  --border-4: rgba(0, 0, 0, 0.07);
+}
+
+[data-theme="abyss"] {
+  --bg-base: #02020f;
+  --bg-1-base: #06061a;
+  --bg-2-base: #0c0c28;
+  --bg-3-base: #131338;
+  --bg-4-base: #1e1d4e;
+  --accent: #6366f1;
+  --accent-2: #4f46e5;
+  --accent-glow: #6366f1bd;
+  --text: #a5b4fc;
+  --text-muted: #6d7fc4;
+  --bright-text: #e0e7ff;
+  --border: rgba(99, 102, 241, 0.22);
+  --border-2: rgba(99, 102, 241, 0.14);
+  --border-3: rgba(99, 102, 241, 0.09);
+  --border-4: rgba(99, 102, 241, 0.05);
+}
+
+[data-theme="matcha"] {
+  --bg-base: #050d07;
+  --bg-1-base: #0a1410;
+  --bg-2-base: #101c16;
+  --bg-3-base: #18271e;
+  --bg-4-base: #22362a;
+  --accent: #4ade80;
+  --accent-2: #22c55e;
+  --accent-glow: #4ade80bd;
+  --text: #86efac;
+  --text-muted: #5a8f6e;
+  --bright-text: #dcfce7;
+  --border: rgba(74, 222, 128, 0.22);
+  --border-2: rgba(74, 222, 128, 0.14);
+  --border-3: rgba(74, 222, 128, 0.09);
+  --border-4: rgba(74, 222, 128, 0.05);
+}
+
+[data-theme="ember"] {
+  --bg-base: #0f0500;
+  --bg-1-base: #1a0800;
+  --bg-2-base: #250d00;
+  --bg-3-base: #341400;
+  --bg-4-base: #451d04;
+  --accent: #f97316;
+  --accent-2: #ea6c0a;
+  --accent-glow: #f97316bd;
+  --text: #fdba74;
+  --text-muted: #b06b3a;
+  --bright-text: #fff7ed;
+  --border: rgba(249, 115, 22, 0.22);
+  --border-2: rgba(249, 115, 22, 0.14);
+  --border-3: rgba(249, 115, 22, 0.09);
+  --border-4: rgba(249, 115, 22, 0.05);
+}
+
+[data-theme="glacier"] {
+  --bg-base: #f0fbff;
+  --bg-1-base: #e0f7fe;
+  --bg-2-base: #baeffe;
+  --bg-3-base: #93e5fb;
+  --bg-4-base: #67d8f5;
+  --accent: #0891b2;
+  --accent-2: #0e7490;
+  --accent-glow: #0891b2bd;
+  --text: #164e63;
+  --text-muted: #4a7e8f;
+  --bright-text: #083344;
+  --border: rgba(8, 145, 178, 0.22);
+  --border-2: rgba(8, 145, 178, 0.14);
+  --border-3: rgba(8, 145, 178, 0.09);
+  --border-4: rgba(8, 145, 178, 0.05);
+}
+
+[data-theme="void"] {
+  --bg-base: #030007;
+  --bg-1-base: #07000f;
+  --bg-2-base: #0e0018;
+  --bg-3-base: #160024;
+  --bg-4-base: #200033;
+  --accent: #a855f7;
+  --accent-2: #9333ea;
+  --accent-glow: #a855f7bd;
+  --text: #d8b4fe;
+  --text-muted: #8b5cb8;
+  --bright-text: #f3e8ff;
+  --border: rgba(168, 85, 247, 0.22);
+  --border-2: rgba(168, 85, 247, 0.14);
+  --border-3: rgba(168, 85, 247, 0.09);
+  --border-4: rgba(168, 85, 247, 0.05);
+}
+
+[data-theme="peach"] {
+  --bg-base: #fff8f5;
+  --bg-1-base: #fff0ea;
+  --bg-2-base: #feddcf;
+  --bg-3-base: #fdc4ad;
+  --bg-4-base: #fba588;
+  --accent: #e8511a;
+  --accent-2: #d04010;
+  --accent-glow: #e8511abd;
+  --text: #7c2d12;
+  --text-muted: #a05a3a;
+  --bright-text: #431407;
+  --border: rgba(232, 81, 26, 0.22);
+  --border-2: rgba(232, 81, 26, 0.14);
+  --border-3: rgba(232, 81, 26, 0.09);
+  --border-4: rgba(232, 81, 26, 0.05);
+}
+
+[data-theme="synthwave"] {
+  --bg-base: #07000f;
+  --bg-1-base: #0f0020;
+  --bg-2-base: #180030;
+  --bg-3-base: #230042;
+  --bg-4-base: #300057;
+  --accent: #e879f9;
+  --accent-2: #d946ef;
+  --accent-glow: #e879f9bd;
+  --text: #f0abfc;
+  --text-muted: #a855c8;
+  --bright-text: #fae8ff;
+  --border: rgba(232, 121, 249, 0.22);
+  --border-2: rgba(232, 121, 249, 0.14);
+  --border-3: rgba(232, 121, 249, 0.09);
+  --border-4: rgba(232, 121, 249, 0.05);
+}
+
+[data-theme="fall"] {
+  --bg-base: #0d0806;
+  --bg-1-base: #140c08;
+  --bg-2-base: #1c120c;
+  --bg-3-base: #261911;
+  --bg-4-base: #322117;
+  --accent: #ec6a3c;
+  --accent-2: #b8451f;
+  --accent-glow: #ec6a3cbd;
+  --text: #e8d5b5;
+  --text-muted: #a88c6c;
+  --bright-text: #fff4e0;
+  --border: rgba(235, 200, 150, 0.22);
+  --border-2: rgba(235, 200, 150, 0.14);
+  --border-3: rgba(235, 200, 150, 0.09);
+  --border-4: rgba(235, 200, 150, 0.05);
+}
+
+/* Pine surfaces under a cranberry accent. The accent is held light enough
+   (about 6:1 against black) for the black text every accent fill carries. */
+[data-theme="christmas"] {
+  --bg-base: #04100a;
+  --bg-1-base: #071710;
+  --bg-2-base: #0b1f16;
+  --bg-3-base: #10291d;
+  --bg-4-base: #173526;
+  --accent: #f0505f;
+  --accent-2: #b82e3e;
+  --accent-glow: #f0505fbd;
+  --text: #ece3d2;
+  --text-muted: #a59d88;
+  --bright-text: #fffaf0;
+  --border: rgba(240, 225, 195, 0.22);
+  --border-2: rgba(240, 225, 195, 0.14);
+  --border-3: rgba(240, 225, 195, 0.09);
+  --border-4: rgba(240, 225, 195, 0.05);
+}
+
+[data-theme="winter"] {
+  --bg-base: #050a14;
+  --bg-1-base: #08101e;
+  --bg-2-base: #0c1628;
+  --bg-3-base: #121e34;
+  --bg-4-base: #1a2842;
+  --accent: #b4e1ff;
+  --accent-2: #5a9ccc;
+  --accent-glow: #b4e1ffbd;
+  --text: #d8e4f0;
+  --text-muted: #8d9db5;
+  --bright-text: #f4f9ff;
+  --border: rgba(190, 220, 255, 0.22);
+  --border-2: rgba(190, 220, 255, 0.14);
+  --border-3: rgba(190, 220, 255, 0.09);
+  --border-4: rgba(190, 220, 255, 0.05);
+}
+
+/* Winter's light side. The accent is also text on these surfaces (tags,
+   links), so it is a mid blue rather than a pale one: about 5:1 against black
+   and 4:1 against the page. */
+[data-theme="frost"] {
+  --bg-base: #f7fbff;
+  --bg-1-base: #eef5fc;
+  --bg-2-base: #e3edf8;
+  --bg-3-base: #d6e3f2;
+  --bg-4-base: #c5d6ea;
+  --accent: #2b86cc;
+  --accent-2: #1d6aa8;
+  --accent-glow: #2b86cc80;
+  --text: #1c2f45;
+  --text-muted: #52677f;
+  --bright-text: #0a1626;
+  --border: rgba(30, 80, 140, 0.22);
+  --border-2: rgba(30, 80, 140, 0.14);
+  --border-3: rgba(30, 80, 140, 0.09);
+  --border-4: rgba(30, 80, 140, 0.08);
+}
+
+/* Christmas's light side: snow-white surfaces under an evergreen accent. The
+   accent is also text on these surfaces, so it is a mid green: about 6:1
+   against black and 3.5:1 against the page, like frost's blue. */
+[data-theme="mistletoe"] {
+  --bg-base: #fbfdfb;
+  --bg-1-base: #f2f8f3;
+  --bg-2-base: #e7f1e9;
+  --bg-3-base: #d9e9dc;
+  --bg-4-base: #c8ddcc;
+  --accent: #1f9d55;
+  --accent-2: #157a40;
+  --accent-glow: #1f9d5580;
+  --text: #1b3324;
+  --text-muted: #557061;
+  --bright-text: #0a1d11;
+  --border: rgba(25, 100, 55, 0.22);
+  --border-2: rgba(25, 100, 55, 0.14);
+  --border-3: rgba(25, 100, 55, 0.09);
+  --border-4: rgba(25, 100, 55, 0.08);
+}
+
+/* Snow-white surfaces under a candy-cane red. Red is darker to the eye than
+   green or blue at the same brightness, so this is as deep as it can go and
+   still clear 4.5:1 under black text; it is about 4.5:1 against the page too. */
+[data-theme="candycane"] {
+  --bg-base: #fffbfb;
+  --bg-1-base: #fbf2f3;
+  --bg-2-base: #f5e6e8;
+  --bg-3-base: #eed8db;
+  --bg-4-base: #e5c6ca;
+  --accent: #d93a49;
+  --accent-2: #b0283a;
+  --accent-glow: #d93a4980;
+  --text: #3a1a1f;
+  --text-muted: #7a5a5f;
+  --bright-text: #22080d;
+  --border: rgba(140, 30, 45, 0.22);
+  --border-2: rgba(140, 30, 45, 0.14);
+  --border-3: rgba(140, 30, 45, 0.09);
+  --border-4: rgba(140, 30, 45, 0.08);
+}
+
+/* Fern's own theme, under the name applyTheme() puts on the page for it
+   (FERN_THEME_ATTR): what fernThemeVars() in src/lib/settings.ts derives from
+   the default accent. An accent picked in Settings re-derives all of it at run
+   time, so a value changed here by hand would hold for Mint only.
+   settings.test.ts fails when the two disagree. */
+[data-theme="mint"] {
+  --bg-base: hsl(150 34% 3%);
+  --bg-1-base: hsl(150 34% 5%);
+  --bg-2-base: hsl(150 34% 8%);
+  --bg-3-base: hsl(150 34% 11%);
+  --bg-4-base: hsl(150 34% 15%);
+  --accent: #c2ffe0;
+  --accent-2: color-mix(in srgb, #c2ffe0 72%, black);
+  --accent-glow: rgba(194, 255, 224, 0.74);
+  --text: hsl(150 18% 84%);
+  --text-muted: hsl(150 13% 62%);
+  --bright-text: hsl(150 30% 98%);
+  --border: rgba(194, 255, 224, 0.24);
+  --border-2: rgba(194, 255, 224, 0.16);
+  --border-3: rgba(194, 255, 224, 0.1);
+  --border-4: rgba(194, 255, 224, 0.06);
+}
+
+/* ---------------------------------------------------------------------------
+   Glass mode
+   ---------------------------------------------------------------------------
+   Every surface in the app paints itself from --bg .. --bg-4, so making the
+   whole UI translucent is a matter of redefining those five variables rather
+   than touching ~450 call sites. The theme blocks above therefore declare
+   --bg-base .. --bg-4-base (the solid colour), and the consumed --bg .. --bg-4
+   are aliases defined here. A custom property cannot reference itself, so the
+   -base indirection is what makes `--bg: color-mix(..., var(--bg-base), ...)`
+   legal at all.
+
+   Anything that sets --bg* directly at runtime (applyTheme's custom theme)
+   must write the -base names for the same reason: an inline --bg would win
+   over the [data-glass] rule and silently opt that theme out of glass. */
+/* Also on bare [data-theme]: a var() in a custom property resolves where it is
+   declared and inherits as the finished colour. In the SVG build :root is the
+   <svg>, which only has the default cherri -base values, so --bg arrived at the
+   themed <html> already resolved and only the directly-set tokens (accent,
+   text, borders) changed. */
+:root,
+[data-theme] {
+  --bg: var(--bg-base);
+  --bg-1: var(--bg-1-base);
+  --bg-2: var(--bg-2-base);
+  --bg-3: var(--bg-3-base);
+  --bg-4: var(--bg-4-base);
+}
+
+/* --glass-alpha and --glass-blur are written to the root element by
+   applyGlass() in lib/settings.ts; the values here are the fallbacks used if
+   the attribute is ever present without them. */
+/* Keyed on bare [data-glass], NOT :root[data-glass]: in the SVG build the
+   document root is the <svg> element, while applyGlass() writes the attribute
+   (via the shimmed document.documentElement) onto the <html> INSIDE the
+   foreignObject — :root[data-glass] matched nothing there, so glass silently
+   never applied (translucent --bg included). The [data-theme] blocks above
+   work in that build for the same reason: bare attribute selectors. */
+[data-glass] {
+  --glass-alpha: 72%;
+  --glass-blur: 18px;
+
+  --bg: color-mix(in srgb, var(--bg-base) var(--glass-alpha), transparent);
+  --bg-1: color-mix(in srgb, var(--bg-1-base) var(--glass-alpha), transparent);
+  --bg-2: color-mix(in srgb, var(--bg-2-base) var(--glass-alpha), transparent);
+  --bg-3: color-mix(in srgb, var(--bg-3-base) var(--glass-alpha), transparent);
+  --bg-4: color-mix(in srgb, var(--bg-4-base) var(--glass-alpha), transparent);
+}
+
+/* The blur itself is deliberately NOT applied to every translucent surface.
+   backdrop-filter makes an element a containing block for its fixed-position
+   descendants, and the app renders `fixed inset-0` modals inside these panes —
+   blurring all of them would reposition every modal against its parent instead
+   of the viewport. So only the handful of top-level panes that sit directly
+   over the wallpaper get a blur, and the panels stacked on top of them are
+   plain translucent tints. One or two compositor layers, same look. */
+/* Consumed as a bare .glass-pane rule driven by an inherited custom property,
+   NOT as `[data-glass] .glass-pane`. The panes live inside the closed shadow
+   root main.tsx mounts the app into, and the [data-glass] element (<html>) is
+   outside it — a descendant combinator cannot cross a shadow boundary, so the
+   ancestor-qualified form never matched a single pane in any build. Custom
+   properties *do* inherit through the boundary, which is why the --bg* tint
+   worked while the blur silently did nothing. Keep any future glass rule that
+   targets app markup in this form.
+
+   The `none` fallback is what turns the blur off: applyGlass() drops the
+   data-glass attribute, --glass-filter stops being defined, and the fallback
+   applies. It matters that it resolves to `none` rather than `blur(0px)` —
+   any real backdrop-filter value would make every pane a containing block for
+   the `fixed inset-0` modals rendered inside it. */
+[data-glass] {
+  --glass-filter: blur(var(--glass-blur)) saturate(1.6);
+
+  /* The shell's own background is what the panes were blurring: WallpaperLayer
+     is a -z-10 child of the shell, and negative-z descendants paint *below*
+     their ancestor's block background. So the wallpaper reached a pane only
+     after the shell's --bg fill, and with both at 72% the wallpaper was ~7.8%
+     of the final pixel — the blur applied correctly and was invisible, which
+     is exactly "the slider does nothing". Under glass the solid floor is
+     already painted by [data-glass] on the root below, so the shell has
+     nothing left to paint. Defined only under [data-glass] so .glass-shell's
+     var() fallback covers the glass-off case without a descendant selector,
+     which could not cross the shadow boundary. */
+  --shell-bg: transparent;
+}
+
+.glass-pane {
+  -webkit-backdrop-filter: var(--glass-filter, none);
+  backdrop-filter: var(--glass-filter, none);
+}
+
+.glass-shell {
+  background: var(--shell-bg, var(--bg));
+}
+
+/* Under glass the floor moves from <body> to the root element. The root's own
+   background paints below its negative-z-index children, so WallpaperLayer
+   (fixed, -z-10) covers it when the user has set one, and the solid theme
+   colour shows through unchanged when they haven't. Leaving <body> opaque
+   instead would bury the wallpaper. */
+[data-glass] {
+  background: var(--bg-base);
+  /* In the SVG build <html> sits inside a foreignObject, so it is not the
+     canvas root and its background is not propagated to the canvas: it paints
+     as an ordinary block, *above* any negative-z-index layer outside it. The
+     wallpaper (-z-10) was therefore hidden under the solid floor above, and
+     every pane read as opaque black instead of tinted wallpaper. Making the
+     root its own stacking context paints the floor first and the wallpaper on
+     top of it, as in the normal build, where this is already how it works. */
+  isolation: isolate;
+}
+
+[data-glass] body {
+  background: transparent;
+}
+
+body,
+html {
+  background: var(--bg);
+  font-family: var(--cherri-font, "SF Compact Text", "Adwaita Sans", ui-sans-serif, system-ui, sans-serif);
+}
+
+/* Tabs live in memory, so a pull-to-refresh on a phone throws all of them
+   away. `:root` as well because the SVG build's root element is not <html>. */
+:root,
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
+/* iOS Safari zooms the page when a field under 16px takes focus and does not
+   zoom back out. One rule here instead of a class on every field; !important
+   because Assistant styles its fields from its own unlayered classes. The
+   excluded types size their own glyph from font-size (the checkbox tick). */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+* {
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+/* Site-wide scrollbar styling, themed via CSS vars so it follows every
+   [data-theme]. Firefox uses scrollbar-color; everything else uses the
+   ::-webkit-scrollbar-* rules below. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-2) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--border-2);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--bg-4);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Site-wide checkbox styling, themed the same way as the scrollbar above.
+   Native checkboxes are drawn by the OS as a light box with a dark border, so
+   on every theme but "light" they sat as bright white squares that ignored
+   --bg/--border completely. accent-color (the `accent-(--accent)` utility on
+   each input) only ever recolours the tick and the checked fill — it cannot
+   touch the unchecked box — so the boxes are redrawn from scratch here.
+
+   The whole block is wrapped in :where() to give it zero specificity. A plain
+   `input[type="checkbox"]` selector is element+attribute (0,1,1) and would
+   outrank Tailwind's single-class .h-4/.w-4 utilities (0,1,0), silently
+   locking every checkbox in the app to one size. */
+:where(input[type="checkbox"]) {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  display: inline-grid;
+  place-content: center;
+  border: 1px solid var(--border-2);
+  border-radius: 0.3rem;
+  background: var(--bg-2);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+/* The tick is a square clipped to a checkmark, scaled from 0 so checking
+   animates instead of popping. Sized in em so it tracks whatever width/height
+   the utility class on the input ends up setting. */
+:where(input[type="checkbox"])::before {
+  content: "";
+  width: 0.65em;
+  height: 0.65em;
+  /* Deliberately not var(--bright-text): that flips per theme, but the fill
+     behind the tick is always --accent. White vanishes on mono (#e5e5e5);
+     black reads on every built-in accent, same rule as text-black on fills. */
+  background: #000;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  transform: scale(0);
+  transition: transform 120ms ease-out;
+}
+
+:where(input[type="checkbox"]:checked) {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+:where(input[type="checkbox"]:checked)::before {
+  transform: scale(1);
+}
+
+:where(input[type="checkbox"]:hover:not(:disabled)) {
+  border-color: var(--accent);
+}
+
+:where(input[type="checkbox"]:focus-visible) {
+  outline: 2px solid var(--accent-glow);
+  outline-offset: 2px;
+}
+
+:where(input[type="checkbox"]:disabled) {
+  cursor: not-allowed;
+}
+
+/* The other native controls, for the same reason as the checkbox and in the
+   same zero-specificity form, so a utility on the element still wins. Each is
+   drawn by the OS and ignores the theme: a grey slider, a white select with a
+   system arrow, a square colour well. */
+
+/* The input is the track, so the thumb centres on it by itself in both
+   engines and a height utility (h-1) sets the track's thickness. */
+:where(input[type="range"]) {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--bg-4);
+  cursor: pointer;
+}
+
+:where(input[type="range"])::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  transition: transform 120ms ease-out;
+}
+
+:where(input[type="range"])::-moz-range-thumb {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+:where(input[type="range"])::-moz-range-track {
+  background: transparent;
+}
+
+/* Firefox can colour the part before the thumb. Chrome has no such part. */
+:where(input[type="range"])::-moz-range-progress {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+:where(input[type="range"]:active)::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+:where(input[type="range"]:focus-visible) {
+  outline: 2px solid var(--accent-glow);
+  outline-offset: 4px;
+}
+
+:where(input[type="range"]:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* The arrow is two gradients in currentColor, so it follows the text colour
+   on every theme where an image would be one fixed colour. */
+:where(select) {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 0.9rem) 50%,
+    calc(100% - 0.6rem) 50%;
+  background-size: 0.3rem 0.3rem;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+/* Not in :where(): every select carries a px-* utility, which would win and
+   leave long option text running under the arrow. */
+select:not([multiple]) {
+  padding-right: 1.75rem;
+}
+
+/* The open list is the OS's, but it takes these two. */
+:where(select) option {
+  background: var(--bg-2-base);
+  color: var(--bright-text);
+}
+
+:where(input[type="color"]) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+:where(input[type="color"])::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+:where(input[type="color"])::-webkit-color-swatch {
+  border: 1px solid var(--border-2);
+  border-radius: 999px;
+}
+
+:where(input[type="color"])::-moz-color-swatch {
+  border: 1px solid var(--border-2);
+  border-radius: 999px;
+}
+
+/* The spin buttons are OS-drawn and unthemed; the field still takes arrows. */
+:where(input[type="number"]) {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+:where(input[type="number"])::-webkit-inner-spin-button,
+:where(input[type="number"])::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Tab/app switch fade. Re-runs every time a frame container goes from
+   display:none -> block (i.e. when its tab becomes active), so switching apps
+   in the shell fades in instead of snapping. No cost to inactive tabs. */
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

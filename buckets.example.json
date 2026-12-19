@@ -1,0 +1,4 @@
+{
+  "personal": ["my-cherri-bucket", "another-bucket/optional/key/prefix"],
+  "company": ["a-bucket-in-the-other-account"]
+}

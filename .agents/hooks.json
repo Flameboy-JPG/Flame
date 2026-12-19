@@ -1,0 +1,11 @@
+{
+  "shared-claude-memory": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ./hooks/load-memory.py",
+        "timeout": 5
+      }
+    ]
+  }
+}

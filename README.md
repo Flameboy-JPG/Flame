@@ -1,3 +1,10 @@
+
+hi! i, x8rr, am the original author of a major portion of this source. i founded cherri in november 2025, and released cherri v3 in august 2026. however, on september 10, 2026, i sold cherri to 4xmq/akane/rah, who owns fern. over the course of 3 months, i was progressively removed from the repo, the vps, and other aspects of the website. furthermore, fern v2 was also held on this repo shortly after acquisition, because fern v2 is just cherri v3 with layout and color tweaks. feel free to do whatever you would like with this code. cheers!
+
+p.s. i recommend checking out what i like to call the "cherri fed panel"
+
+---
+
 # Cherri v3
 
 A browser-style web shell and music player. React + TypeScript frontend, Bun + Fastify backend, SQLite via Drizzle, deployed behind Caddy.

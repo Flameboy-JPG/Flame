@@ -1,0 +1,30 @@
+:{$PORT:10000} {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:7001
+	}
+	handle /fruit/* {
+		reverse_proxy 127.0.0.1:7001
+	}
+	handle /socket/* {
+		reverse_proxy 127.0.0.1:7001
+	}
+	handle /livekit* {
+		reverse_proxy 127.0.0.1:7001
+	}
+	handle /uploads/* {
+		reverse_proxy 127.0.0.1:7001
+	}
+	handle /stores/* {
+		reverse_proxy 127.0.0.1:7001
+	}
+	handle /covers/* {
+		reverse_proxy 127.0.0.1:7001
+	}
+	handle {
+		root * /app/dist
+		try_files {path} /index.html
+		file_server
+	}
+}

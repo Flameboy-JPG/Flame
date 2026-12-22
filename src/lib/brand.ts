@@ -18,4 +18,4 @@ export const LOOK: "cherri" | "fern" = F ? "fern" : "cherri";
  * would read as the brand go by these, never by FERN. */
 export const FERN_BRAND: boolean = B;
 export const BRAND: "cherri" | "fern" = B ? "fern" : "cherri";
-export const NAME = B ? "Fern" : "Cherri";
+export const NAME = B ? "Fern" : "Flame";

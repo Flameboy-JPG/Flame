@@ -53,7 +53,7 @@ describe("screenDm", () => {
   });
   test("a link to this site, an in-app page and a manager's link go through", async () => {
     const deps = { aiEnabled: false, blockedHosts: async () => [] as string[] };
-    for (const text of ["new one: https://example.com/a", "open cherri://games", "its on fern://settings?s=look"]) {
+    for (const text of ["new one: https://example.com/a", "open flame://games", "its on fern://settings?s=look"]) {
       expect((await screenDm({ ...base, text, tier: "trusted" }, deps)).action).toBe("allow");
     }
     const r = await screenDm(

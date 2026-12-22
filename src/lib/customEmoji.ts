@@ -42,7 +42,7 @@ const DOMINUM: [file: string, keywords: string[]][] = [
 
 const WINTER_DIR = assetUrl("elements/emoji/winter");
 
-/** The dominum cat dressed for winter. Drawn for Cherri, prefixed `w_`. */
+/** The dominum cat dressed for winter. Drawn for Flame, prefixed `w_`. */
 const WINTER: [file: string, keywords: string[]][] = [
   ["wave", ["hi", "hello", "santa", "christmas", "hat"]],
   ["santa", ["christmas", "hat", "happy", "xmas", "jolly"]],

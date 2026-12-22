@@ -1,6 +1,6 @@
 # Fern v2: brief for everyone working on it
 
-Fern v2 is a second brand built from this tree: Cherri's features and backend, the UI of another site (Refract), themed like the old Fern site. One community, two sites. `bun run build` makes Cherri; the same source with `BRAND=fern` makes Fern. Read `CLAUDE.md` first; everything there still applies unless this file says otherwise.
+Fern v2 is a second brand built from this tree: Flame's features and backend, the UI of another site (Refract), themed like the old Fern site. One community, two sites. `bun run build` makes Flame; the same source with `BRAND=fern` makes Fern. Read `CLAUDE.md` first; everything there still applies unless this file says otherwise.
 
 What Fern looks like (its palette, shapes, recipes, shell, page layouts and motion) is in `docs/design-fern.md`, and that file is the one to keep current. This brief holds what building it needs on top of that: the rules for whoever is doing the work, and Refract's own class strings to translate from.
 
@@ -9,15 +9,15 @@ This file is excluded from Tailwind's scan (`@source not` in `src/tailwind.src.c
 ## Rules
 
 1. Edit only the files you were given. Do not stage, commit, stash, run `bun run tw`, start servers, or touch `src/index.css`. The orchestrator commits by path.
-2. **Cherri must not change.** Where a line differs by brand, the Cherri side is today's text byte for byte. No tidying, renaming, reformatting or reordering of anything you were not asked to change.
+2. **Flame must not change.** Where a line differs by brand, the Flame side is today's text byte for byte. No tidying, renaming, reformatting or reordering of anything you were not asked to change.
 3. **Picking a layout or an `import()` by brand tests the build-time global `__FERN__` in that file**, with both sides lazy:
    ```tsx
    const Shell = __FERN__ ? lazy(() => import("./v2/Shell")) : null;
    ```
    Do not gate a layout on a constant imported from `src/lib/brand.ts`: that ships both brands to both sites. `brand.ts` (`FERN`, `BRAND`, `NAME`) is for strings and small class choices.
-4. Fern-only modules live in `src/v2/` with neutral file names (`Shell.tsx`, `TopBar.tsx`). No file, chunk or asset name contains "fern" or "cherri".
-5. Do not rename `cherri_*` storage keys, `cherri:*` events, `cherri:music:*` messages or `__cherri*` globals. They are contracts with the server and with saved data.
-6. Colours are Cherri's tokens only, written `bg-(--bg-2)`. Text on an accent fill is `text-black`. Status colours are `rose` / `emerald` / `amber`. This is what lets every Cherri theme work inside Fern.
+4. Fern-only modules live in `src/v2/` with neutral file names (`Shell.tsx`, `TopBar.tsx`). No file, chunk or asset name contains "fern" or "flame".
+5. Do not rename `flame_*` storage keys, `flame:*` events, `flame:music:*` messages or `__flame*` globals. They are contracts with the server and with saved data.
+6. Colours are Flame's tokens only, written `bg-(--bg-2)`. Text on an accent fill is `text-black`. Status colours are `rose` / `emerald` / `amber`. This is what lets every Flame theme work inside Fern.
 7. Motion is `motion/react`. No new dependencies.
 8. `createPortal(node, appRoot())`. Refs, not `document.querySelector`. Outside-click listeners go on `appRoot()`, not `window` (the app is in a closed shadow root).
 9. State that changes several times a second lives in a small store read by the leaf that draws it. A poll stops while its tab is hidden.
@@ -30,7 +30,7 @@ This file is excluded from Tailwind's scan (`@source not` in `src/tailwind.src.c
 - **Tokens.** Fern's default theme is `[data-theme="mint"]` in `src/App.css` (the id in settings stays `fern`) (near-black `#111`, mint `#c2ffe0`).
 - **Radius.** `rounded-md` / `-lg` / `-xl` / `-2xl` resolve through CSS variables, and the Fern build sets larger values for those four on the shadow host. Existing page code therefore already renders controls as pills and cards with large corners in Fern. Leave existing `rounded-*` classes alone. New Fern-only code writes `rounded-full`, `rounded-3xl`, `rounded-4xl` or `rounded-[10px]` directly.
 - **Recipes.** `src/lib/ui.ts` exports resolve to Fern's strings in the Fern build. Import them; do not retype them.
-- **Scheme.** Fern shows `fern://`, Cherri shows `cherri://`, both accept either. Use `SCHEME`, `internalRest()` and `isInternalUrl()` from `src/lib/internalPages.ts`; do not compare against a literal scheme.
+- **Scheme.** Fern shows `fern://`, Flame shows `flame://`, both accept either. Use `SCHEME`, `internalRest()` and `isInternalUrl()` from `src/lib/internalPages.ts`; do not compare against a literal scheme.
 - **Text sizes allowed in Fern-only code:** `text-[13px]` for UI, `text-[15px]` for the new-tab input, plus the sizes in `CLAUDE.md`.
 
 ## Motion: the effects kit

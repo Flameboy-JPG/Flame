@@ -24,7 +24,7 @@ export const MEMBER_IDS_MAX = 100_000;
 export interface MemberFilters {
   text: string[];
   /** Handles from `@name` terms. Matched against the username in full, never
-   * as a substring, so `@cherri` finds cherri and not cherribot. */
+   * as a substring, so `@flame` finds flame and not flamebot. */
   exact: string[];
   roles: string[];
   badges: string[];
@@ -140,7 +140,7 @@ export function parseMemberQuery(input: string): MemberFilters {
   return f;
 }
 
-/** One cache key per meaning: `  cherri ` and `cherri` share a count. */
+/** One cache key per meaning: `  flame ` and `flame` share a count. */
 export function memberFilterKey(f: MemberFilters): string {
   return JSON.stringify({ ...f, unknown: undefined });
 }

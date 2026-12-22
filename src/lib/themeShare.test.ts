@@ -133,7 +133,7 @@ test("CSS smuggled into a colour is refused, whichever colour it is in", () => {
 test("only the theme variables there are may be overridden", () => {
   const wire = (v: unknown) => forge({ ...WIRE, c: { m: "d", a: "#ffffff", v } });
   expect(decodeShareCode(wire({ "--bg": "#000000" })).ok).toBe(true);
-  expect(decodeShareCode(wire({ "--bg": "#000000", "--cherri-font": "#000000" })).ok).toBe(false);
+  expect(decodeShareCode(wire({ "--bg": "#000000", "--flame-font": "#000000" })).ok).toBe(false);
   expect(decodeShareCode(wire({ "--bg-base": "#000000" })).ok).toBe(false);
   expect(decodeShareCode(wire({ __proto__: "#000000" })).ok).toBe(true);
   expect(decodeShareCode(wire(JSON.parse('{"__proto__":"#000000"}'))).ok).toBe(false);

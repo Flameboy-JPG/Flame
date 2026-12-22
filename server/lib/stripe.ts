@@ -13,7 +13,7 @@ export function getStripeConfigError(): string | null {
   return null;
 }
 
-// Cherri is served from many domains that all hit this same backend, so the
+// Flame is served from many domains that all hit this same backend, so the
 // return origin comes from the request itself (Origin header first, then
 // Host). Anything that doesn't parse as http(s) falls back to the request
 // host, and failing that, localhost — never to a caller-supplied string,

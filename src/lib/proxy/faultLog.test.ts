@@ -23,7 +23,7 @@ beforeEach(() => {
   (globalThis as unknown as { window: unknown }).window = Object.assign(target, {
     dispatchEvent: target.dispatchEvent.bind(target),
   });
-  target.addEventListener("cherri:proxy-fault", (e) => heard.push((e as CustomEvent).detail));
+  target.addEventListener("flame:proxy-fault", (e) => heard.push((e as CustomEvent).detail));
 });
 
 afterEach(() => {

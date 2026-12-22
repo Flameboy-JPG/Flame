@@ -14,9 +14,9 @@ import { ME_REFRESHED, getModAccess } from "../lib/me";
 import { getSessionToken } from "../lib/session";
 import { CATEGORIES, FILTER_CATS, isoDay, openInShell, type ActivityCat } from "../lib/staffActivity";
 
-// cherri://activity: managers and up trace what someone has been doing, or
+// flame://activity: managers and up trace what someone has been doing, or
 // watch everyone live. Every filter lives in the URL, so a view can be
-// linked (cherri://activity?u=kai&cat=sites) and survives a reload.
+// linked (flame://activity?u=kai&cat=sites) and survives a reload.
 
 const SECONDARY =
   "flex h-8 items-center gap-1.5 rounded-lg border border-(--border-4) bg-(--bg-2) px-3 text-xs font-medium text-(--bright-text) transition-colors hover:bg-(--bg-3) disabled:pointer-events-none disabled:opacity-50";

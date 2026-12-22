@@ -271,7 +271,7 @@ test("the copy a send stores is the post the log used to make", () => {
     pollId: "p1",
   } as Parameters<typeof sentLogRow>[1];
   const row = sentLogRow("chat-log", stored);
-  expect(row).toMatchObject({ room: "chat-log", fromUserId: "cherribot", imageUrl: "/uploads/a_b.webp" });
+  expect(row).toMatchObject({ room: "chat-log", fromUserId: "flamebot", imageUrl: "/uploads/a_b.webp" });
   expect(row.content).toBe(
     formatChatLogEvent({
       type: "message.sent",

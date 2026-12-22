@@ -107,7 +107,7 @@ export default function Shop() {
       ]);
       if (!shopRes.ok) throw new Error("Failed to load shop");
       const list = (await shopRes.json()) as ShopItem[];
-      // Fern only: Cherri's list goes in exactly as it arrived.
+      // Fern only: Flame's list goes in exactly as it arrived.
       setItems(
         __FERN__
           ? list.map((item) => ({ ...item, name: shopText(item.name), sub: item.sub && shopText(item.sub) }))
@@ -138,7 +138,7 @@ export default function Shop() {
   }, []);
 
   // `confirmed`: Fern's Buy is held down, which is the asking. A click, as
-  // on Cherri, is asked in a dialog.
+  // on Flame, is asked in a dialog.
   const buy = async (item: ShopItem, confirmed = false) => {
     if (busyId) return;
     const price = item.effectivePriceCoins ?? item.priceCoins;

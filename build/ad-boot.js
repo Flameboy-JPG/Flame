@@ -17,7 +17,7 @@
 //
 // ponytail: single remote source (photon's /v1/m.js), no bucket copy. Adcash
 // retires the ad hosts baked into the library within days, so a build-time
-// copy is dead weight; add a cherri API route if the photon host gets filtered.
+// copy is dead weight; add a flame API route if the photon host gets filtered.
 (function () {
   var ZONE = "__ZONE__";
   var TIMEOUT_MS = 8000;

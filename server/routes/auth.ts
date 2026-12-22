@@ -820,7 +820,7 @@ const [user] = await db
       const { sendMail, resetMailFor } = await import("../lib/mail");
       // The server can't tell the two sites apart by Origin (their CDN builds
       // share origins), so the client says which one asked. Anything but an
-      // exact "fern" is Cherri. The link's host comes from the server's own
+      // exact "fern" is Flame. The link's host comes from the server's own
       // settings and never from the request: a reset link built from a header
       // the asker controls is a phishing mail we send for them.
       const site = resetMailFor(brand === "fern");

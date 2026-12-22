@@ -12,26 +12,26 @@ afterEach(() => {
 
 test("goes through the shell when there is one and skips the fallback", () => {
   const seen: string[] = [];
-  g.window = { parent: { __cherriNavigate: (u: string) => void seen.push(u) } };
+  g.window = { parent: { __flameNavigate: (u: string) => void seen.push(u) } };
   let fell = false;
-  navigateShell("cherri://g", () => {
+  navigateShell("flame://g", () => {
     fell = true;
   });
-  expect(seen).toEqual(["cherri://g"]);
+  expect(seen).toEqual(["flame://g"]);
   expect(fell).toBe(false);
 });
 
 test("runs the fallback when the shell has no navigate", () => {
   g.window = { parent: {} };
   let fell = 0;
-  navigateShell("cherri://g", () => void fell++);
+  navigateShell("flame://g", () => void fell++);
   expect(fell).toBe(1);
 });
 
 test("runs the fallback when there is no parent window at all", () => {
   g.window = { parent: null };
   let fell = 0;
-  navigateShell("cherri://g", () => void fell++);
+  navigateShell("flame://g", () => void fell++);
   expect(fell).toBe(1);
 });
 

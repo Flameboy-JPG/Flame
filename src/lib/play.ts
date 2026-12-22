@@ -160,7 +160,7 @@ export function playShareUrl(code: string): string {
  * or mirror the reader is on, and the chat link rule has nothing to fetch. */
 export const playChatLink = (code: string): string => `${SCHEME}play?c=${code}`;
 
-const CHAT_LINK_RE = /^(?:cherri|fern):\/\/play\?c=([a-z0-9]{5})$/i;
+const CHAT_LINK_RE = /^(?:flame|fern):\/\/play\?c=([a-z0-9]{5})$/i;
 // A pasted "Copy link", from any site or mirror: /p?c=CODE or #/p?c=CODE.
 // ponytail: any host with that exact path counts. It can only ever open a room here, never that host.
 const SHARE_URL_RE = /^https?:\/\/[^/?#\s]+(?:\/[^?#\s]*)?(?:\/|#\/)p\?c=([a-z0-9]{5})$/i;
@@ -173,7 +173,7 @@ export function playLinkCode(link: string): string | null {
 
 /** Opens a room in a new shell tab; outside the shell, a new window. */
 export function openPlayTab(code: string): void {
-  const open = window.__cherriOpenTab ?? window.parent?.__cherriOpenTab;
+  const open = window.__flameOpenTab ?? window.parent?.__flameOpenTab;
   if (open) open(playChatLink(code));
   else window.open(playShareUrl(code), "_blank", "noopener");
 }

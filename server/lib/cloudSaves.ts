@@ -9,12 +9,12 @@ export const MAX_ORIGIN_LENGTH = 200;
 /** localStorage keys that are per-device state, not save data. The playback
  * queue is rewritten constantly and can run to hundreds of KB, which pushed
  * whole saves past the body limit so they stopped updating. The device ids
- * (cherri_dev* covers cherri_device, cherri_device_synced and the signed id;
- * cherri_visitor_token is the presence id) must not follow an account to other
+ * (flame_dev* covers flame_device, flame_device_synced and the signed id;
+ * flame_visitor_token is the presence id) must not follow an account to other
  * devices, and rows uploaded before the client skipped them are scrubbed here
  * on read. Keep in sync with SKIP_KEY_PREFIXES and isDeviceKey in
  * src/lib/cloudSave.ts and src/lib/storage.ts. */
-const DEVICE_LOCAL_KEY_PREFIXES = ["cherri_music_queue", "cherri_dev", "cherri_visitor_token"];
+const DEVICE_LOCAL_KEY_PREFIXES = ["flame_music_queue", "flame_dev", "flame_visitor_token"];
 
 export function isDeviceLocalKey(key: string): boolean {
   return DEVICE_LOCAL_KEY_PREFIXES.some((p) => key.startsWith(p));

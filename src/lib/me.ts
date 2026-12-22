@@ -32,7 +32,7 @@ export type ModAccess = {
 export type MyPermissions = { permissions: number; mediaRevoked: boolean };
 
 /** Fired on window by refreshMe(). Whoever holds a copy of an answer refetches. */
-export const ME_REFRESHED = "cherri:me";
+export const ME_REFRESHED = "flame:me";
 
 // Keyed on the token that asked, so a second account signing in on this page
 // never reads the first one's answer.

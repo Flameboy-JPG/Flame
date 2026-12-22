@@ -35,7 +35,7 @@ test('a pinned local provider starts without initializing third-party providers'
         cwd: malqRoot,
         env: {
             ...process.env,
-            MALQ_ONLY_PROVIDER: 'cherrion.top',
+            MALQ_ONLY_PROVIDER: 'flameon.top',
             ALLOW_PROVIDER_SPECIFY: '0',
         },
         stdout: 'pipe',
@@ -52,7 +52,7 @@ test('an inbox token reads mail for the email address created by its session', a
         cwd: malqRoot,
         env: {
             ...process.env,
-            MALQ_ONLY_PROVIDER: 'cherrion.top',
+            MALQ_ONLY_PROVIDER: 'flameon.top',
             ALLOW_PROVIDER_SPECIFY: '0',
         },
         stdout: 'pipe',

@@ -125,16 +125,16 @@ export const ASSIGNABLE_BADGES = [
   "VERIFIED",
   "PREMIUM",
   "PLUS",
-  "CHERRI+",
+  "FLAME+",
   "BETA",
   "VIP",
 ] as const;
 
-// Badges that grant Cherri Plus perks (image uploads, screen share, animated
+// Badges that grant Flame Plus perks (image uploads, screen share, animated
 // pfps, etc). Badges are otherwise cosmetic — this is the one place that
 // treats a badge as an entitlement, so keep every Plus-gated feature reading
 // from here instead of re-deriving its own badge list.
-export const PLUS_BADGES = new Set(["PREMIUM", "PLUS", "CHERRI+", "OWNER"]);
+export const PLUS_BADGES = new Set(["PREMIUM", "PLUS", "FLAME+", "OWNER"]);
 
 export function isPlusUser(badges?: BadgeEntry[] | null): boolean {
   return !!badges?.some(
@@ -142,7 +142,7 @@ export function isPlusUser(badges?: BadgeEntry[] | null): boolean {
   );
 }
 
-// Every Cherri Plus perk is free for everyone. isPlusUser() above stays an
+// Every Flame Plus perk is free for everyone. isPlusUser() above stays an
 // honest badge check because the member list, profile badges and the mod
 // search filter (is:plus / is:free) still need to know who actually holds the
 // badge -- it just no longer decides what anyone is allowed to do.

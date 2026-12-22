@@ -1,4 +1,4 @@
-// The class recipes of docs/design-cherri.md and docs/design-fern.md, byte
+// The class recipes of docs/design-flame.md and docs/design-fern.md, byte
 // for byte, so a component imports one instead of retyping it: hand-copied,
 // most buttons, inputs and modals had drifted from the table. Change a recipe
 // here and in its table together; ui.test.ts fails when the two disagree.
@@ -6,7 +6,7 @@
 // Whole literals, not pieces joined at run time: Tailwind finds its classes by
 // scanning source text.
 
-export const CHERRI_UI = {
+export const FLAME_UI = {
   BTN_PRIMARY:
     "h-9 px-3 rounded-xl bg-(--accent) text-xs font-semibold text-black hover:brightness-110 transition disabled:opacity-50 disabled:pointer-events-none",
   BTN_SECONDARY:
@@ -40,7 +40,7 @@ export const CHERRI_UI = {
     "w-full max-w-md rounded-2xl border border-(--border-4) bg-(--bg-1) shadow-2xl",
 };
 
-export const FERN_UI: Record<keyof typeof CHERRI_UI, string> = {
+export const FERN_UI: Record<keyof typeof FLAME_UI, string> = {
   BTN_PRIMARY:
     "h-9 px-4 rounded-pill bg-(--accent) text-[13px] font-medium text-black hover:opacity-85 transition-[opacity,scale] active:scale-95 disabled:opacity-50 disabled:pointer-events-none",
   BTN_SECONDARY:
@@ -76,9 +76,9 @@ export const FERN_UI: Record<keyof typeof CHERRI_UI, string> = {
 
 // Tested here, not imported from brand.ts: a constant behind an import keeps
 // both tables in both builds, while the build-time global lets each drop the
-// other. Bun tests have no define, so they run as Cherri.
+// other. Bun tests have no define, so they run as Flame.
 const F = typeof __FERN__ !== "undefined" && __FERN__;
-const ui = F ? FERN_UI : CHERRI_UI;
+const ui = F ? FERN_UI : FLAME_UI;
 
 export const BTN_PRIMARY = ui.BTN_PRIMARY;
 export const BTN_SECONDARY = ui.BTN_SECONDARY;
@@ -96,7 +96,7 @@ export const MODAL_BACKDROP = ui.MODAL_BACKDROP;
 export const MODAL_PANEL = ui.MODAL_PANEL;
 
 // Fern page patterns (docs/design-fern.md). Only Fern-only code
-// uses these; Cherri's pages keep their own markup.
+// uses these; Flame's pages keep their own markup.
 export const FERN_PAGE =
   "mx-auto flex min-h-full w-full max-w-2xl flex-col gap-5 p-6";
 export const FERN_PAGE_WIDE =
@@ -114,7 +114,7 @@ export const FERN_CHIP_ON =
 
 // Button heights other than the default h-9. The classes they swap in are
 // spelled out here, which is what puts them in the stylesheet. Each chain ends
-// up a no-op on the other brand's strings (Cherri: px-3 text-xs, Fern: px-4
+// up a no-op on the other brand's strings (Flame: px-3 text-xs, Fern: px-4
 // text-[13px]).
 
 /** A button recipe at h-8, for a toolbar or a dense row. */

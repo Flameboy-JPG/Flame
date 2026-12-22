@@ -13,20 +13,20 @@ export interface MailMessage {
 }
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const MAIL_FROM = process.env.MAIL_FROM ?? "Cherri <noreply@cherrion.top>";
+const MAIL_FROM = process.env.MAIL_FROM ?? "Flame <noreply@flameon.top>";
 
 /** Where a password-reset mail links to, what it calls the site, and who it
  * says it is from, for the site that asked. One backend and one mailbox serve
  * both: Fern's mail goes out from the same address under Fern's name (unless
  * FERN_MAIL_FROM gives it its own) and links to Fern, so nobody who asked on
- * one site is sent to the other. `from` is undefined for Cherri, which leaves
+ * one site is sent to the other. `from` is undefined for Flame, which leaves
  * sendMail on MAIL_FROM. */
 export function resetMailFor(
   fern: boolean,
   env: Record<string, string | undefined> = process.env,
 ): { name: string; appUrl: string; from: string | undefined } {
-  if (!fern) return { name: "Cherri", appUrl: env.APP_URL ?? "https://cherrion.top", from: undefined };
-  const shared = env.MAIL_FROM ?? "Cherri <noreply@cherrion.top>";
+  if (!fern) return { name: "Flame", appUrl: env.APP_URL ?? "https://flameon.top", from: undefined };
+  const shared = env.MAIL_FROM ?? "Flame <noreply@flameon.top>";
   return {
     name: "Fern",
     appUrl: env.FERN_APP_URL || "https://fern.best",

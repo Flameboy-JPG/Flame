@@ -73,7 +73,7 @@ import {
   type PartyRoster,
   type PartyCommand,
   PARTY_INVITE_KEY,
-  isCherriHostAvailable,
+  isFlameHostAvailable,
   getPreferredStreamSource,
   setPreferredStreamSource,
   onPreferredStreamSourceChange,
@@ -2620,8 +2620,8 @@ function DiscoverPlaylistsModal({ onClose }: { onClose: () => void }) {
                   key={pl.id}
                   type="button"
                   onClick={() => {
-                    window.__cherriNavigate?.(
-                      `cherri://music?playlist=${pl.id}`,
+                    window.__flameNavigate?.(
+                      `flame://music?playlist=${pl.id}`,
                     );
                     onClose();
                   }}
@@ -3561,7 +3561,7 @@ export default function Music() {
   const [recent, setRecent] = useState<Track[]>(loadRecent);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const [discoverOpen, setDiscoverOpen] = useState(false);
-  // Deep-link from cherri://music?playlist=<id> (used by profile carousel
+  // Deep-link from flame://music?playlist=<id> (used by profile carousel
   // and Discover). The shell runs MemoryRouter, so window.location.search
   // won't have the query — read it off the router's location instead.
   const routerLocation = useLocation();
@@ -3632,7 +3632,7 @@ export default function Music() {
     () => rootRef.current?.getClientRects().length === 0,
     [],
   );
-  const isEmbedded = useMemo(() => isCherriHostAvailable(), []);
+  const isEmbedded = useMemo(() => isFlameHostAvailable(), []);
   const dispatch = useCallback(
     (cmd: MusicCommand | PartyCommand) => {
       if (isEmbedded) {
@@ -3653,8 +3653,8 @@ export default function Music() {
   
   const hostAudio = useCallback((): HTMLAudioElement | undefined => {
     try {
-      return (window.parent as Window & { __cherriAudio?: HTMLAudioElement })
-        .__cherriAudio;
+      return (window.parent as Window & { __flameAudio?: HTMLAudioElement })
+        .__flameAudio;
     } catch {
       return undefined;
     }
@@ -3862,11 +3862,11 @@ export default function Music() {
         | undefined;
       // Lets the host send a bare position on a tick instead of cloning the
       // whole state, queue included, four times a second.
-      if (data?.type === "cherri:music:progress") {
+      if (data?.type === "flame:music:progress") {
         if (typeof data.progress === "number") progressStore.set(data.progress);
         return;
       }
-      if (data?.type !== "cherri:music:state" || !data.state) return;
+      if (data?.type !== "flame:music:state" || !data.state) return;
       const s = data.state;
       // The host re-posts everything on every progress tick. Each setter below
       // bails out on an unchanged value, and the queue, which arrives as a fresh
@@ -3889,7 +3889,7 @@ export default function Music() {
     };
     window.addEventListener("message", handler);
     try {
-      window.parent.postMessage({ type: "cherri:music:request-state" }, "*");
+      window.parent.postMessage({ type: "flame:music:request-state" }, "*");
     } catch {
       
     }
@@ -3902,12 +3902,12 @@ export default function Music() {
       const data = e.data as
         | { type?: string; roster?: PartyRoster | null }
         | undefined;
-      if (data?.type !== "cherri:party:state") return;
+      if (data?.type !== "flame:party:state") return;
       setPartyRoster(data.roster ?? null);
     };
     window.addEventListener("message", handler);
     try {
-      window.parent.postMessage({ type: "cherri:party:request-state" }, "*");
+      window.parent.postMessage({ type: "flame:party:request-state" }, "*");
     } catch {
       
     }
@@ -3923,7 +3923,7 @@ export default function Music() {
         if (a) a.pause();
         // Embedded, the shell owns the <audio> and audioRef is null: the timer
         // ended and the music played on. dispatch() is a no-op standalone.
-        dispatch({ type: "cherri:music:pause" });
+        dispatch({ type: "flame:music:pause" });
         setPlaying(false);
         setSleepEndsAt(null);
         showToast("Sleep timer ended");
@@ -3952,7 +3952,7 @@ export default function Music() {
         return;
       }
       ensureHostUnlocked();
-      dispatch({ type: "cherri:music:next" });
+      dispatch({ type: "flame:music:next" });
       return;
     }
     setIndex((i) => {
@@ -3976,7 +3976,7 @@ export default function Music() {
         return;
       }
       ensureHostUnlocked();
-      dispatch({ type: "cherri:music:prev" });
+      dispatch({ type: "flame:music:prev" });
       return;
     }
     setIndex((i) => {
@@ -3998,7 +3998,7 @@ export default function Music() {
           showToast("Only the host can control playback");
           return;
         }
-        dispatch({ type: "cherri:music:seek", seconds: s });
+        dispatch({ type: "flame:music:seek", seconds: s });
         return;
       }
       const a = audioRef.current;
@@ -4042,9 +4042,9 @@ export default function Music() {
         
         
         
-        dispatch({ type: wasPaused ? "cherri:music:resume" : "cherri:music:pause" });
+        dispatch({ type: wasPaused ? "flame:music:resume" : "flame:music:pause" });
       } else {
-        dispatch({ type: "cherri:music:toggle" });
+        dispatch({ type: "flame:music:toggle" });
       }
       return;
     }
@@ -4083,7 +4083,7 @@ export default function Music() {
 
   const toggleRepeat = useCallback(() => {
     if (isEmbedded) {
-      dispatch({ type: "cherri:music:toggle-repeat" });
+      dispatch({ type: "flame:music:toggle-repeat" });
       return;
     }
     setRepeat((r) => (r === "off" ? "all" : r === "all" ? "one" : "off"));
@@ -4094,7 +4094,7 @@ export default function Music() {
   // happened.
   const toggleShuffle = useCallback(() => {
     if (isEmbedded) {
-      dispatch({ type: "cherri:music:toggle-shuffle" });
+      dispatch({ type: "flame:music:toggle-shuffle" });
       return;
     }
     setShuffle((s) => !s);
@@ -4102,7 +4102,7 @@ export default function Music() {
 
   const toggleMute = useCallback(() => {
     if (isEmbedded) {
-      dispatch({ type: "cherri:music:toggle-mute" });
+      dispatch({ type: "flame:music:toggle-mute" });
       return;
     }
     setMuted((m) => !m);
@@ -4112,7 +4112,7 @@ export default function Music() {
     (v: number) => {
       setVolume(v);
       setMuted(false);
-      if (isEmbedded) dispatch({ type: "cherri:music:set-volume", volume: v });
+      if (isEmbedded) dispatch({ type: "flame:music:set-volume", volume: v });
     },
     [isEmbedded, dispatch],
   );
@@ -4129,7 +4129,7 @@ export default function Music() {
       });
       if (isEmbedded) {
         ensureHostUnlocked();
-        dispatch({ type: "cherri:music:play", track, queue: list });
+        dispatch({ type: "flame:music:play", track, queue: list });
         return;
       }
       const i = list.findIndex((t) => t.id === track.id);
@@ -4164,7 +4164,7 @@ export default function Music() {
       setQueue((prev) => [...prev, track]);
       showToast(`Added "${track.title}" to queue`);
       if (isEmbedded) {
-        dispatch({ type: "cherri:music:queue-add", track });
+        dispatch({ type: "flame:music:queue-add", track });
       }
     },
     [isEmbedded, showToast, dispatch],
@@ -4174,7 +4174,7 @@ export default function Music() {
     (tracks: Track[]) => {
       setQueue((prev) => [...prev, ...tracks]);
       showToast(`Added ${tracks.length} track${tracks.length === 1 ? "" : "s"} to queue`);
-      if (isEmbedded) for (const track of tracks) dispatch({ type: "cherri:music:queue-add", track });
+      if (isEmbedded) for (const track of tracks) dispatch({ type: "flame:music:queue-add", track });
     },
     [isEmbedded, showToast, dispatch],
   );
@@ -4193,7 +4193,7 @@ export default function Music() {
       }
       showToast(`"${track.title}" plays next`);
       if (isEmbedded) {
-        dispatch({ type: "cherri:music:queue-next", track });
+        dispatch({ type: "flame:music:queue-next", track });
       }
     },
     [isEmbedded, index, queue.length, showToast, dispatch],
@@ -4211,7 +4211,7 @@ export default function Music() {
         return idx;
       });
       if (isEmbedded) {
-        dispatch({ type: "cherri:music:queue-remove", index: i });
+        dispatch({ type: "flame:music:queue-remove", index: i });
       }
     },
     [isEmbedded, dispatch],
@@ -4221,7 +4221,7 @@ export default function Music() {
     (newQueue: Track[]) => {
       setQueue(newQueue);
       if (isEmbedded) {
-        dispatch({ type: "cherri:music:queue-reorder", queue: newQueue });
+        dispatch({ type: "flame:music:queue-reorder", queue: newQueue });
       }
     },
     [isEmbedded, dispatch],
@@ -4238,7 +4238,7 @@ export default function Music() {
       a.load();
     }
     if (isEmbedded) {
-      dispatch({ type: "cherri:music:queue-clear" });
+      dispatch({ type: "flame:music:queue-clear" });
     }
   }, [isEmbedded, dispatch]);
 
@@ -4250,7 +4250,7 @@ export default function Music() {
       value: TasteFeedback,
     ) => {
       if (!token) return;
-      if (isEmbedded) dispatch({ type: "cherri:music:feedback", ...target, value });
+      if (isEmbedded) dispatch({ type: "flame:music:feedback", ...target, value });
       else void sendFeedback(target, value);
     },
     [token, isEmbedded, dispatch],
@@ -4287,7 +4287,7 @@ export default function Music() {
       startRadio: isEmbedded
         ? (track) => {
             ensureHostUnlocked();
-            dispatch({ type: "cherri:music:radio-start", track });
+            dispatch({ type: "flame:music:radio-start", track });
           }
         : undefined,
       // A page, so it needs neither the shell's player nor an account. The
@@ -4324,13 +4324,13 @@ export default function Music() {
 
   const startDj = useCallback(() => {
     ensureHostUnlocked();
-    dispatch({ type: "cherri:music:dj-start" });
+    dispatch({ type: "flame:music:dj-start" });
   }, [ensureHostUnlocked, dispatch]);
-  const stopDj = useCallback(() => dispatch({ type: "cherri:music:dj-stop" }), [dispatch]);
+  const stopDj = useCallback(() => dispatch({ type: "flame:music:dj-stop" }), [dispatch]);
   const startArtistRadio = useCallback(
     (artistId: number, artist: string) => {
       ensureHostUnlocked();
-      dispatch({ type: "cherri:music:radio-start", artistId, artist });
+      dispatch({ type: "flame:music:radio-start", artistId, artist });
     },
     [ensureHostUnlocked, dispatch],
   );
@@ -4338,7 +4338,7 @@ export default function Music() {
   const askSignIn = useCallback(() => {
     // Fern signs in with a dialog the shell draws; asking the shell for the
     // login address opens it and leaves this tab where it is.
-    if (__FERN__ && window.__cherriNavigate) window.__cherriNavigate(SCHEME + "login");
+    if (__FERN__ && window.__flameNavigate) window.__flameNavigate(SCHEME + "login");
     else navigate(`/login?next=${encodeURIComponent("/music")}`);
   }, [navigate]);
 
@@ -4580,7 +4580,7 @@ export default function Music() {
       if (isEmbedded) {
         ensureHostUnlocked();
         dispatch({
-          type: "cherri:music:play",
+          type: "flame:music:play",
           track: shuffled[0],
           queue: shuffled,
         });
@@ -5133,7 +5133,7 @@ export default function Music() {
                       </p>
                       <button
                         onClick={() => {
-                          dispatch({ type: "cherri:party:create" });
+                          dispatch({ type: "flame:party:create" });
                           setPartyPanelOpen(false);
                         }}
                         className="w-full h-9 rounded-xl bg-(--accent) text-black text-sm font-medium hover:opacity-90 transition-opacity"
@@ -5150,7 +5150,7 @@ export default function Music() {
                         <button
                           aria-label="Leave party"
                           onClick={() => {
-                            dispatch({ type: "cherri:party:leave" });
+                            dispatch({ type: "flame:party:leave" });
                             setPartyPanelOpen(false);
                           }}
                           title="Leave party"
@@ -5194,7 +5194,7 @@ export default function Music() {
                           aria-checked={partyRoster.openControl}
                           onClick={() =>
                             dispatch({
-                              type: "cherri:party:set-open-control",
+                              type: "flame:party:set-open-control",
                               openControl: !partyRoster.openControl,
                             })
                           }
@@ -5221,7 +5221,7 @@ export default function Music() {
                           } catch {
                             
                           }
-                          dispatch({ type: "cherri:party:open-chat" });
+                          dispatch({ type: "flame:party:open-chat" });
                           setPartyPanelOpen(false);
                         }}
                         className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border-t border-(--border-4) text-sm font-medium text-(--accent) hover:bg-(--bg-2) transition-colors"
@@ -5725,7 +5725,7 @@ export default function Music() {
         onClose={() => setQueueOpen(false)}
         onSelect={(i) => {
           if (isEmbedded) {
-            dispatch({ type: "cherri:music:select-index", index: i });
+            dispatch({ type: "flame:music:select-index", index: i });
             return;
           }
           setIndex(i);

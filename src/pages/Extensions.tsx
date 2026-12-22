@@ -53,14 +53,14 @@ interface DisplayItem {
 // the proxy scripts), so ask for it and poll.
 function useSapphire(): Sapphire | null {
   const [sapphire, setSapphire] = useState<Sapphire | null>(
-    () => window.__cherriSapphire ?? null,
+    () => window.__flameSapphire ?? null,
   );
   useEffect(() => {
     if (sapphire) return;
-    window.__cherriLoadSapphire?.();
+    window.__flameLoadSapphire?.();
     let tries = 0;
     const timer = window.setInterval(() => {
-      const s = window.__cherriSapphire ?? null;
+      const s = window.__flameSapphire ?? null;
       if (s || tries++ > 100) {
         if (s) setSapphire(s);
         window.clearInterval(timer);
@@ -156,13 +156,13 @@ export default function Extensions() {
   const [signedIn, setSignedIn] = useState(() => !!getSessionToken());
   useEffect(() => {
     const sync = () => setSignedIn(!!getSessionToken());
-    window.addEventListener("cherri:session", sync);
-    return () => window.removeEventListener("cherri:session", sync);
+    window.addEventListener("flame:session", sync);
+    return () => window.removeEventListener("flame:session", sync);
   }, []);
   const signIn = () => {
     // Fern signs in with a dialog the shell draws; asking the shell for the
     // login address opens it and leaves this tab where it is.
-    if (__FERN__ && window.__cherriNavigate) window.__cherriNavigate(SCHEME + "login");
+    if (__FERN__ && window.__flameNavigate) window.__flameNavigate(SCHEME + "login");
     else navigate(`/login?next=${encodeURIComponent("/extensions")}`);
   };
 
@@ -343,7 +343,7 @@ export default function Extensions() {
               // With nothing installed, the shell only fetches Sapphire once
               // this page asks for it, so inside the shell a missing instance
               // means it is still downloading.
-              waiting={sapphire ? null : window.__cherriLoadSapphire ? "loading" : "outside"}
+              waiting={sapphire ? null : window.__flameLoadSapphire ? "loading" : "outside"}
               signedIn={signedIn}
               onSignIn={signIn}
               query={query}
@@ -392,7 +392,7 @@ export default function Extensions() {
             {/* With nothing installed, the shell only fetches Sapphire once
                 this page asks for it, so inside the shell a missing instance
                 means it is still downloading. */}
-            {window.__cherriLoadSapphire
+            {window.__flameLoadSapphire
               ? "Loading extensions…"
               : `Sapphire hasn't initialized yet — open this page inside ${NAME}.`}
           </p>

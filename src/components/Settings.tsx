@@ -111,7 +111,7 @@ import {
 } from "../lib/themeShare";
 
 // Fern's hold-to-confirm button. Lazy and behind the build-time global, so
-// Cherri's bundle never carries it.
+// Flame's bundle never carries it.
 const Hold = __FERN_BRAND__ ? lazy(() => import("../v2/Hold")) : null;
 
 interface SettingsModalProps {
@@ -180,7 +180,7 @@ const CUSTOM_VAR_LABELS: Record<CustomThemeVarName, string> = {
 };
 
 // Fern's vocabulary for a section drawn on its settings page. Each use sits
-// beside the modal's own classes, behind __FERN__, so Cherri's build drops
+// beside the modal's own classes, behind __FERN__, so Flame's build drops
 // these. A group of settings is one card, and whatever sits on a card is
 // filled a step lighter than it: the modal's controls are outlined for its
 // darker surface, and an outline on a card of its own colour is an empty box.
@@ -202,7 +202,7 @@ const F_TILE_SUB = "text-xs text-(--text-muted)";
 // card's own, so each moves one step up the surface ladder.
 const onCard = (recipe: string) =>
   recipe.replace("bg-(--bg-2)", "bg-(--bg-3)").replace("hover:bg-(--bg-3)", "hover:bg-(--bg-4)");
-// Marked pure: a call at the top of the module is otherwise kept in Cherri's
+// Marked pure: a call at the top of the module is otherwise kept in Flame's
 // build, which never reads what it returns.
 const F_CHIP = /* @__PURE__ */ onCard(FERN_CHIP);
 const F_BTN = /* @__PURE__ */ onCard(BTN_SECONDARY);
@@ -236,7 +236,7 @@ const PERF_CHOICES: { id: PerfSetting; label: string }[] = [
   { id: "off", label: "Off" },
 ];
 
-/** Three options: the elastic slider on Fern, the segmented row on Cherri
+/** Three options: the elastic slider on Fern, the segmented row on Flame
  * (same markup as the Background picker). Snow's, and performance mode's. */
 function SnowChoice({
   label,
@@ -1102,7 +1102,7 @@ function AppearanceSection({
 }
 
 // The sidebar's entries, each with a button to move it up and one to move it
-// down. The list is the one this build's shell draws: Cherri's two groups, or
+// down. The list is the one this build's shell draws: Flame's two groups, or
 // Fern's links.
 function SidebarCard({
   settings,
@@ -1131,7 +1131,7 @@ function SidebarCard({
     };
   }, []);
 
-  // ponytail: Extensions and Settings on Cherri's rail are drawn by hand after
+  // ponytail: Extensions and Settings on Flame's rail are drawn by hand after
   // the registry's entries (App.tsx), so they stay last and are not listed.
   // Make them `nav: "bottom"` entries in internalPages.ts if they should move.
   const groups = sidebarGroups(__FERN_SHELL__, settings.sidebarOrder).map((group) =>
@@ -2330,7 +2330,7 @@ function DataSection() {
     });
   };
 
-  // The two actions themselves. Cherri asks in a dialog before each; on
+  // The two actions themselves. Flame asks in a dialog before each; on
   // Fern the button is held down, which is the asking.
   const clearNow = () => {
     clearBrowsingData();
@@ -2588,7 +2588,7 @@ function AboutSection() {
         <ul className="flex flex-col gap-2.5">
           {[
             // Each site names its own owner first. The brand and not the look:
-            // Cherri wears the look too.
+            // Flame wears the look too.
             ...(__FERN_BRAND__
               ? [
                   ["akane", "Owner"],
@@ -2681,12 +2681,12 @@ export default function SettingsModal({ open, onClose }: SettingsModalProps) {
 
   useEffect(() => {
     if (open) {
-      document.body.dataset.cherriModalOpen = "true";
+      document.body.dataset.flameModalOpen = "true";
     } else {
-      delete document.body.dataset.cherriModalOpen;
+      delete document.body.dataset.flameModalOpen;
     }
     return () => {
-      delete document.body.dataset.cherriModalOpen;
+      delete document.body.dataset.flameModalOpen;
     };
   }, [open]);
 
@@ -2804,11 +2804,11 @@ export default function SettingsModal({ open, onClose }: SettingsModalProps) {
   );
 }
 
-// Fern only from here down. Each use tests __FERN__, so Cherri's build drops
+// Fern only from here down. Each use tests __FERN__, so Flame's build drops
 // all of it.
 
 // The pick is kept in customTheme.accent, which applyTheme() draws over
-// ACCENT_THEME and over no other: Fern's own theme, or Void on Cherri. Mint is
+// ACCENT_THEME and over no other: Fern's own theme, or Void on Flame. Mint is
 // the fern theme's own accent, so storing it there takes the pick off again.
 function FernAccents({
   settings,
@@ -2942,7 +2942,7 @@ function FernSettingsPage() {
           utility however specific. */}
       <motion.h1
         variants={PAGE_ITEM}
-        // The script face is Fern's. Cherri's title is in the app's own.
+        // The script face is Fern's. Flame's title is in the app's own.
         className={
           FERN_BRAND
             ? "h-12 shrink-0 select-none font-[family-name:'Euphoria_Script',cursive]! text-5xl leading-[3rem] font-normal text-(--bright-text)"
@@ -3049,8 +3049,8 @@ function FernSettingsPage() {
   );
 }
 
-// Fern's Settings is this page in a tab; Cherri's stays the modal and has no
-// route. The test is the bare global, so Cherri's build folds this to null and
+// Fern's Settings is this page in a tab; Flame's stays the modal and has no
+// route. The test is the bare global, so Flame's build folds this to null and
 // drops the page with it.
 export function SettingsPage() {
   return __FERN__ ? <FernSettingsPage /> : null;

@@ -46,7 +46,7 @@ import { Database } from "bun:sqlite";
 import { runMigrations } from "./migrate";
 
 const columnsOf = (table: string) => {
-  const sqlite = new Database("./server/data/db/cherri.db");
+  const sqlite = new Database("./server/data/db/flame.db");
   try {
     return (sqlite.query(`PRAGMA table_info('${table}')`).all() as { name: string }[]).map((c) => c.name);
   } finally {
@@ -1621,7 +1621,7 @@ git commit -m "feat(shop): group live collection items and count down their end"
 - Consumes: `splitByCollection`, `ShopCollectionRef` from `../lib/shop`; `Countdown` from `../components/Countdown`.
 - Produces: `ShopLayout` prop `onManageTags` is renamed `onManage`.
 
-- [ ] **Step 1: Cherri page (`Shop.tsx`)**
+- [ ] **Step 1: Flame page (`Shop.tsx`)**
 
 1. Import `splitByCollection` and `Countdown`.
 2. Replace the `grouped` memo so kind sections only see `rest`:
@@ -1758,12 +1758,12 @@ git commit -m "feat(shop): manage every item kind and show seasonal collections"
 ### Task 11: Changelog
 
 **Files:**
-- Modify: `src/pages/Changelog.tsx` (`CHERRI_LOG`)
+- Modify: `src/pages/Changelog.tsx` (`FLAME_LOG`)
 - Modify: `src/lib/version.ts` (`APP_VERSION`) if a new release is started
 
 - [ ] **Step 1: Add the entry**
 
-Read the newest release in `CHERRI_LOG`. If it is dated within the last few days, add to it; otherwise start a new release dated 2026-10-17 (bump the minor version and `APP_VERSION` to match). Member-visible lines only, plain language:
+Read the newest release in `FLAME_LOG`. If it is dated within the last few days, add to it; otherwise start a new release dated 2026-10-17 (bump the minor version and `APP_VERSION` to match). Member-visible lines only, plain language:
 - "Seasonal items now have their own section in the shop, with a timer showing when they leave."
 - "Items you own stay in your Wearing list after they leave the shop, so you can keep wearing them."
 

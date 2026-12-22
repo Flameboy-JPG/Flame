@@ -47,14 +47,14 @@ export interface MusicHostState {
   dj: MusicDjState;
 }
 
-export const MUSIC_VOLUME_KEY = "cherri_music_volume";
-export const MUSIC_FAVS_KEY = "cherri_music_favs_v2";
-export const MUSIC_RECENT_KEY = "cherri_music_recent_v2";
+export const MUSIC_VOLUME_KEY = "flame_music_volume";
+export const MUSIC_FAVS_KEY = "flame_music_favs_v2";
+export const MUSIC_RECENT_KEY = "flame_music_recent_v2";
 // Only read now, to move a pre-server library across once (see the migrated flag).
-export const MUSIC_PLAYLISTS_KEY = "cherri_music_playlists_v2";
-export const MUSIC_PLAYLISTS_MIGRATED_KEY = "cherri_music_playlists_migrated";
+export const MUSIC_PLAYLISTS_KEY = "flame_music_playlists_v2";
+export const MUSIC_PLAYLISTS_MIGRATED_KEY = "flame_music_playlists_migrated";
 // Device-local: cloud save skips this prefix (src/lib/cloudSave.ts).
-export const MUSIC_QUEUE_KEY = "cherri_music_queue_v1";
+export const MUSIC_QUEUE_KEY = "flame_music_queue_v1";
 
 export const initialMusicState = (): MusicHostState => ({
   current: null,
@@ -197,7 +197,7 @@ export async function playUrlFor(track: Track): Promise<string | null> {
 
 /** Posted by a player that refused to load a song for someone signed out.
  * The Music page that is showing asks them to sign in. */
-export const MUSIC_SIGN_IN_MESSAGE = "cherri:music:sign-in";
+export const MUSIC_SIGN_IN_MESSAGE = "flame:music:sign-in";
 
 const ARTWORK_CACHE_MAX = 500;
 const artworkCache = new Map<string, string>();
@@ -237,47 +237,47 @@ export function artworkUrl(raw: string | undefined | null): string {
 }
 
 export type MusicCommand =
-  | { type: "cherri:music:play"; track: MusicTrack; queue: MusicTrack[] }
-  | { type: "cherri:music:toggle" }
-  | { type: "cherri:music:pause" }
-  | { type: "cherri:music:resume" }
-  | { type: "cherri:music:next" }
-  | { type: "cherri:music:prev" }
-  | { type: "cherri:music:seek"; seconds: number }
-  | { type: "cherri:music:set-volume"; volume: number }
-  | { type: "cherri:music:toggle-mute" }
-  | { type: "cherri:music:toggle-shuffle" }
-  | { type: "cherri:music:toggle-repeat" }
-  | { type: "cherri:music:select-index"; index: number }
-  | { type: "cherri:music:queue-add"; track: MusicTrack }
-  | { type: "cherri:music:queue-next"; track: MusicTrack }
-  | { type: "cherri:music:queue-remove"; index: number }
-  | { type: "cherri:music:queue-clear" }
-  | { type: "cherri:music:queue-reorder"; queue: MusicTrack[] }
-  | { type: "cherri:music:request-state" }
+  | { type: "flame:music:play"; track: MusicTrack; queue: MusicTrack[] }
+  | { type: "flame:music:toggle" }
+  | { type: "flame:music:pause" }
+  | { type: "flame:music:resume" }
+  | { type: "flame:music:next" }
+  | { type: "flame:music:prev" }
+  | { type: "flame:music:seek"; seconds: number }
+  | { type: "flame:music:set-volume"; volume: number }
+  | { type: "flame:music:toggle-mute" }
+  | { type: "flame:music:toggle-shuffle" }
+  | { type: "flame:music:toggle-repeat" }
+  | { type: "flame:music:select-index"; index: number }
+  | { type: "flame:music:queue-add"; track: MusicTrack }
+  | { type: "flame:music:queue-next"; track: MusicTrack }
+  | { type: "flame:music:queue-remove"; index: number }
+  | { type: "flame:music:queue-clear" }
+  | { type: "flame:music:queue-reorder"; queue: MusicTrack[] }
+  | { type: "flame:music:request-state" }
   /** Play `track` and keep going with songs like it, or (with `artistId`)
    * an artist's radio. */
-  | { type: "cherri:music:radio-start"; track?: MusicTrack; artistId?: number; artist?: string }
-  | { type: "cherri:music:dj-start" }
-  | { type: "cherri:music:dj-stop" }
+  | { type: "flame:music:radio-start"; track?: MusicTrack; artistId?: number; artist?: string }
+  | { type: "flame:music:dj-start" }
+  | { type: "flame:music:dj-stop" }
   /** Like (1), not interested (-1) or neither (0), for a song or an artist.
    * The host drops a disliked song or artist from what is coming up and skips
    * it if it is playing. */
   | {
-      type: "cherri:music:feedback";
+      type: "flame:music:feedback";
       track?: MusicTrack;
       artist?: { name: string; artistId?: number };
       value: 1 | -1 | 0;
     };
 
 export interface MusicStateMessage {
-  type: "cherri:music:state";
+  type: "flame:music:state";
   state: MusicHostState;
 }
 
 /** Sent on every playback tick instead of the whole state, queue included. */
 export interface MusicProgressMessage {
-  type: "cherri:music:progress";
+  type: "flame:music:progress";
   progress: number;
 }
 
@@ -331,39 +331,39 @@ export interface PartyRoster {
 
 
 export const SYNCED_PARTY_COMMANDS: ReadonlySet<MusicCommand["type"]> = new Set([
-  "cherri:music:play",
-  "cherri:music:toggle",
-  "cherri:music:pause",
-  "cherri:music:resume",
-  "cherri:music:next",
-  "cherri:music:prev",
-  "cherri:music:seek",
-  "cherri:music:select-index",
-  "cherri:music:queue-add",
-  "cherri:music:queue-next",
-  "cherri:music:queue-remove",
-  "cherri:music:queue-clear",
-  "cherri:music:queue-reorder",
+  "flame:music:play",
+  "flame:music:toggle",
+  "flame:music:pause",
+  "flame:music:resume",
+  "flame:music:next",
+  "flame:music:prev",
+  "flame:music:seek",
+  "flame:music:select-index",
+  "flame:music:queue-add",
+  "flame:music:queue-next",
+  "flame:music:queue-remove",
+  "flame:music:queue-clear",
+  "flame:music:queue-reorder",
 ]);
 
 
 export type PartyCommand =
-  | { type: "cherri:party:create" }
-  | { type: "cherri:party:join"; partyId: string }
-  | { type: "cherri:party:leave" }
-  | { type: "cherri:party:set-open-control"; openControl: boolean }
-  | { type: "cherri:party:request-state" }
+  | { type: "flame:party:create" }
+  | { type: "flame:party:join"; partyId: string }
+  | { type: "flame:party:leave" }
+  | { type: "flame:party:set-open-control"; openControl: boolean }
+  | { type: "flame:party:request-state" }
   
-  | { type: "cherri:party:open-chat" }
+  | { type: "flame:party:open-chat" }
   
-  | { type: "cherri:party:open-music" };
+  | { type: "flame:party:open-music" };
 
 
-export const PARTY_INVITE_KEY = "cherri_pending_party_invite";
+export const PARTY_INVITE_KEY = "flame_pending_party_invite";
 
 
 export interface PartyStateMessage {
-  type: "cherri:party:state";
+  type: "flame:party:state";
   roster: PartyRoster | null;
 }
 
@@ -434,17 +434,17 @@ export function artistIdFor(track: Pick<Track, "artistId" | "artist">): Promise<
   return lookupId("artist", { name: track.artist });
 }
 
-export function isCherriHostAvailable(): boolean {
+export function isFlameHostAvailable(): boolean {
   try {
     const host = window.parent !== window ? window.parent : window;
-    const flag = (host as Window & { __cherriHost?: boolean }).__cherriHost;
+    const flag = (host as Window & { __flameHost?: boolean }).__flameHost;
     return flag === true;
   } catch {
     return false;
   }
 }
 
-export const PREFERRED_STREAM_SOURCE_KEY = "cherri_music_stream_source";
+export const PREFERRED_STREAM_SOURCE_KEY = "flame_music_stream_source";
 
 /**
  * The stream source the user last picked in the music source switcher.
@@ -469,7 +469,7 @@ export function getPreferredStreamSource(): string | null {
  * `storage` event never reaches the document that wrote the key, so an open
  * Music page learns of a pick made in Settings only through this.
  */
-export const PREFERRED_STREAM_SOURCE_EVENT = "cherri:music-source";
+export const PREFERRED_STREAM_SOURCE_EVENT = "flame:music-source";
 
 export function setPreferredStreamSource(source: string): void {
   try {

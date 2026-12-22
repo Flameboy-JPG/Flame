@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "cherri-v3",
+      "name": "flame-v3",
       "dependencies": {
         "@fastify/multipart": "^10.1.6",
         "@fingerprintjs/fingerprintjs": "5.2.0",

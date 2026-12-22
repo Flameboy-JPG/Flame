@@ -90,7 +90,7 @@ export default function ChannelSettings({
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
       // Settings raises this flag over the page but lets the key through.
-      if (document.body.dataset.cherriModalOpen === "true") return;
+      if (document.body.dataset.flameModalOpen === "true") return;
       // Hidden shell tabs share this window: Escape pressed in another tab
       // must not close a form nobody is looking at.
       if (!rootRef.current?.offsetParent) return;
@@ -396,7 +396,7 @@ export default function ChannelSettings({
               on={allowAnyLink}
               set={setAllowAnyLink}
               label="Allow any link"
-              desc={FERN_BRAND ? "Off allows only Fern links." : "Off allows only cherri links."}
+              desc={FERN_BRAND ? "Off allows only Fern links." : "Off allows only flame links."}
             />
             <Toggle
               on={trustedOnly}

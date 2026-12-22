@@ -206,7 +206,7 @@ A normal `bun run update`. Things to expect:
       file_server
   }
   handle /uploads/* {
-      root * /home/hvtrs/cherri-v3/public
+      root * /home/hvtrs/flame-v3/public
       @unique path_regexp unique ^/uploads/(pfps|banners|chat)/.+-\d{13}\.\w+$
       header @unique Cache-Control "public, max-age=31536000, immutable"
       file_server

@@ -9,7 +9,7 @@ import type { FaultDef } from "../lib/proxy/faultCodes";
 // Told by the proxy's boot (src/lib/proxy/faultLog.ts) over a window event
 // rather than a store both import: the store would be a chunk of its own beside
 // this entry code. The texts come with the first failure, not with the page.
-const EVENT = "cherri:proxy-fault";
+const EVENT = "flame:proxy-fault";
 
 // Mounted once at the app root, like WispVerifyNotice, whose surface this copies.
 export default function ProxyFaultNotice() {

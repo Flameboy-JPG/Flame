@@ -1,8 +1,8 @@
 /**
- * Cloudflare Email Worker — cherrion.top catch-all
+ * Cloudflare Email Worker — flameon.top catch-all
  *
- * Receives every email sent to any @cherrion.top address, parses it with
- * postal-mime, and POSTs the result to the Cherri backend which relays it
+ * Receives every email sent to any @flameon.top address, parses it with
+ * postal-mime, and POSTs the result to the Flame backend which relays it
  * to malq for the RaccoonGame account-creation flow.
  *
  * Secrets (set via `wrangler secret put`):

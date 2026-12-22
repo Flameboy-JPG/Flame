@@ -10,7 +10,7 @@ import { writeAuditEvent } from "./auditLog";
 import { chatImageStill } from "./chatImage";
 import { ConcurrencyGate, GateBusyError } from "./concurrencyGate";
 import { AUTO_MUTE_AT, INFRACTION_DAYS, NOT_EXCUSED, countActiveInfractions, infractionActive } from "./infractions";
-import { CHERRIBOT_ACTOR, MAX_BAN_DAYS, MAX_MUTE_MINUTES } from "./modActions";
+import { FLAMEBOT_ACTOR, MAX_BAN_DAYS, MAX_MUTE_MINUTES } from "./modActions";
 import { formatDuration } from "./modNotices";
 import { LEVEL, moderationLevel, staffUserIds } from "./moderationHierarchy";
 import { getEffectivePermissions } from "./permissions";
@@ -345,11 +345,11 @@ Reply with one JSON object inside <result></result> and nothing after it:
 /** `images` are URLs the provider can read, in the order formatEvidence
  * numbered them: images[0] is <image 1>. */
 export function buildMessages(evidence: string, guide: string, images: string[] = []): AiChatMessage[] {
-  const system = `You are the Report Assistant for Cherri, a chat community with many young members. A staff member will read
+  const system = `You are the Report Assistant for Flame, a chat community with many young members. A staff member will read
 your suggestion and decide whether to apply it, so be accurate, consistent and brief.
 
 Your job: read ONE chat report and recommend exactly what staff should do. The staff guide decides which punishment
-fits an offence and for how long; follow its levels and lengths. The house rules below are how Cherri staff triage
+fits an offence and for how long; follow its levels and lengths. The house rules below are how Flame staff triage
 reports, and cover what the guide doesn't: account age, whether the incident was already handled, who is never
 punished, and when to leave a report for a human. Prefer the lightest action the rules allow, except for the
 zero-tolerance cases.
@@ -638,7 +638,7 @@ async function askModels(
           : "The model failed";
     await writeAuditEvent({
       type: "report.assistant_failed",
-      actor: CHERRIBOT_ACTOR,
+      actor: FLAMEBOT_ACTOR,
       target: { label: report.id },
       note,
       at: new Date().toISOString(),

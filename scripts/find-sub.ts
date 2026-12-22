@@ -1,5 +1,5 @@
 /**
- * Look up a user's Cherri+ entitlement and the Stripe subscription behind it.
+ * Look up a user's Flame+ entitlement and the Stripe subscription behind it.
  *
  *   bun run scripts/find-sub.ts --user x8r2
  *   bun run scripts/find-sub.ts --user someone@example.com
@@ -7,7 +7,7 @@
  *   bun run scripts/find-sub.ts --user sub_1QabcXYZ       # Stripe subscription id
  *   bun run scripts/find-sub.ts --plus                    # every entitled account
  *   bun run scripts/find-sub.ts --broken                  # paid but NOT entitled
- *   bun run scripts/find-sub.ts --user x8r2 --db /path/to/cherri.db
+ *   bun run scripts/find-sub.ts --user x8r2 --db /path/to/flame.db
  *
  * --user matches a username, user id, email, account number, Stripe customer
  * id or Stripe subscription id, so a support ticket can be answered from
@@ -38,7 +38,7 @@ const argOf = (name: string) => {
 const USER = argOf("--user");
 const ALL_PLUS = args.includes("--plus");
 const BROKEN = args.includes("--broken");
-const DB_PATH = resolve(argOf("--db") ?? "./server/data/db/cherri.db");
+const DB_PATH = resolve(argOf("--db") ?? "./server/data/db/flame.db");
 
 if (!USER && !ALL_PLUS && !BROKEN) {
   console.error("Pass --user <name|email|id|cus_…|sub_…>, or --plus, or --broken.");
@@ -55,7 +55,7 @@ const SUB_LIVE = `stripe_status in ('active','trialing')
 const PASS_LIVE = `plus_until is not null and plus_until > $now`;
 const BADGE_PLUS = `upper(coalesce(badges,'')) like '%PLUS%'
   or upper(coalesce(badges,'')) like '%PREMIUM%'
-  or upper(coalesce(badges,'')) like '%CHERRI+%'
+  or upper(coalesce(badges,'')) like '%FLAME+%'
   or upper(coalesce(badges,'')) like '%OWNER%'`;
 
 const select = `

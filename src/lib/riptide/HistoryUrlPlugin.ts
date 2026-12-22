@@ -9,7 +9,7 @@ import { fillHistoryUrl } from "../proxy/historyUrl";
  */
 export class HistoryUrlPlugin extends ManagedPlugin {
   constructor() {
-    super("cherri-history-url", []);
+    super("flame-history-url", []);
   }
 
   install(frame: Frame): void {

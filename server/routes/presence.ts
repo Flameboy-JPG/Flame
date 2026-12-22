@@ -52,7 +52,7 @@ import {
   relayVisitor,
 } from "../lib/presenceRelay";
 
-const VISITOR_COOKIE = "cherri_visitor";
+const VISITOR_COOKIE = "flame_visitor";
 const VISITOR_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /** The heartbeat on its own, because a ROLE=api worker serves it too: there

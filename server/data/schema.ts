@@ -393,7 +393,7 @@ export const filterWords = sqliteTable("filter_words", {
   createdAt: text("created_at").notNull(),
 });
 
-/** Singleton destination for Cherribot's staff audit feed. The fixed id is
+/** Singleton destination for Flamebot's staff audit feed. The fixed id is
  * enforced by boot-time DDL; channelName is nullable so /stoplog can retain
  * who last changed the setting without enabling delivery. */
 export const auditLogConfig = sqliteTable("audit_log_config", {
@@ -403,7 +403,7 @@ export const auditLogConfig = sqliteTable("audit_log_config", {
   updatedAt: text("updated_at").notNull(),
 });
 
-/** Singleton destination for Cherribot's server-channel message feed. */
+/** Singleton destination for Flamebot's server-channel message feed. */
 export const chatLogConfig = sqliteTable("chat_log_config", {
   id: integer("id").primaryKey(),
   channelName: text("channel_name"),
@@ -433,7 +433,7 @@ export const siteSettings = sqliteTable("site_settings", {
   wordFilterAction: text("word_filter_action").notNull().default("block"),
   /** What a refused sender sees; null means the built-in text. */
   wordFilterMessage: text("word_filter_message"),
-  /** CherriBot's spam timeouts and filter-spam bans. Off is the kill switch
+  /** FlameBot's spam timeouts and filter-spam bans. Off is the kill switch
    * if it starts catching people it shouldn't. */
   automodEnabled: integer("automod_enabled", { mode: "boolean" })
     .notNull()
@@ -462,7 +462,7 @@ export const banAppeals = sqliteTable(
     reviewedBy: text("reviewed_by"),
     reviewedAt: text("reviewed_at"),
     createdAt: text("created_at").notNull(),
-    /** Set when this appeals one of CherriBot's infractions, not a ban. */
+    /** Set when this appeals one of FlameBot's infractions, not a ban. */
     warningId: text("warning_id"),
     /** What the ban said when they appealed, kept so staff still see it after
      * the ban is lifted (which clears users.ban_reason). */
@@ -686,7 +686,7 @@ export const channels = sqliteTable("channels", {
   allowMedia: integer("allow_media", { mode: "boolean" })
     .notNull()
     .default(true),
-  /** On lets any link through; off (the default) allows only cherri builds. */
+  /** On lets any link through; off (the default) allows only flame builds. */
   allowAnyLink: integer("allow_any_link", { mode: "boolean" })
     .notNull()
     .default(false),
@@ -1475,7 +1475,7 @@ export const musicTasteArtists = sqliteTable(
 );
 
 /** Structured copy of what the audit and chat log channels receive, so staff
- * can filter by actor or target instead of scrolling Cherribot posts. Written
+ * can filter by actor or target instead of scrolling Flamebot posts. Written
  * only while the matching channel log is on; no user FKs, because a
  * terminated account's history is exactly what a moderator looks up. */
 export const staffLog = sqliteTable(

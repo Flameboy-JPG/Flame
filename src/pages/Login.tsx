@@ -30,7 +30,7 @@ const HOUSE_RULES = [
 // Most of Login's visitors never open the legal text, so it isn't in this chunk.
 // Caught here and not with ErrorBoundary: a chunk that won't load after a deploy
 // must not take the form down, and importing the boundary would split it into a
-// chunk of its own that every Cherri visitor then loads.
+// chunk of its own that every Flame visitor then loads.
 const LegalSection = lazy(() =>
   import("../components/Legal").catch(() => ({
     default: () => <div className={ERROR_BANNER}>This couldn't load. Reload the page to read it.</div>,
@@ -45,7 +45,7 @@ const AGE_REFUSED = `You need to be 13 or older to make a ${NAME} account.`;
 // are underlined. Keep all of that when restyling it.
 const LEGAL_LINK = "text-(--accent) underline underline-offset-2";
 
-// A dialog and not a link away: the form sits in a tab on Cherri and in the
+// A dialog and not a link away: the form sits in a tab on Flame and in the
 // sign-in dialog on Fern, and leaving it would lose what has been typed.
 function LegalDialog({ doc, onClose }: { doc: "terms" | "privacy" | null; onClose: () => void }) {
   useEffect(() => {
@@ -110,7 +110,7 @@ export default function Login() {
   const navigate = useNavigate();
   
   
-  // Read through the router, not window.location: inside a Cherri browser
+  // Read through the router, not window.location: inside a Flame browser
   // tab this page runs on a memory router, where the address bar still
   // shows whatever the shell is on and carries none of our params.
   const [params] = useSearchParams();
@@ -196,7 +196,7 @@ export default function Login() {
         // The shell read the token once when it mounted. This is how it hears
         // of a sign-in made inside one of its tabs, instead of staying signed
         // out (no staff entries, no cloud save) until a manual reload.
-        window.dispatchEvent(new Event("cherri:session"));
+        window.dispatchEvent(new Event("flame:session"));
       }
 
       // Not awaited: the dialog sits over the page they land on.
@@ -244,7 +244,7 @@ export default function Login() {
             {isRegister
               ? FERN
                 ? `Join ${NAME}`
-                : "Join cherri"
+                : "Join flame"
               : "Sign in to continue"}
           </p>
         </div>

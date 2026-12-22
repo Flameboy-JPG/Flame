@@ -24,7 +24,7 @@ const ID_MAX_LENGTH = 64;
 
 // Derived, so the two processes need no new secret. Caddy forwards /api/*
 // from outside to chat, which is why the loopback address alone proves nothing.
-const key = createHmac("sha256", requireSecret("JWT_SECRET", "cherri_jwt_secret_placeholder"))
+const key = createHmac("sha256", requireSecret("JWT_SECRET", "flame_jwt_secret_placeholder"))
   .update("presence-relay")
   .digest("hex");
 

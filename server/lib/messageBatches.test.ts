@@ -3,7 +3,7 @@ import { randomBytes } from "crypto";
 import { eq, inArray, like } from "drizzle-orm";
 import { db } from "../data/db";
 import { channels, messages } from "../data/schema";
-import { CHERRIBOT_ID } from "./cherribot";
+import { FLAMEBOT_ID } from "./flamebot";
 import {
   RECENT_DELETE_CAP,
   deleteRecentUserMessages,
@@ -91,7 +91,7 @@ test("deleteRecentUserMessages takes one member's channel posts inside the windo
   const now = Date.now();
   const since = new Date(now - 3_600_000).toISOString();
   const at = (ms: number) => new Date(ms).toISOString();
-  await db.insert(channels).values([chan, log].map((name) => ({ name, createdBy: CHERRIBOT_ID, createdAt: at(now) })));
+  await db.insert(channels).values([chan, log].map((name) => ({ name, createdBy: FLAMEBOT_ID, createdAt: at(now) })));
   // Inserted oldest first: ids rise with send time, which the id bound relies on.
   const [before] = await db.insert(messages).values({ ...message(1, chan, from), sentAt: at(now - 3_600_001) }).returning();
   const [edge] = await db.insert(messages).values({ ...message(2, chan, from), sentAt: since }).returning();
@@ -116,21 +116,21 @@ test("deleteRecentUserMessages takes one member's channel posts inside the windo
   expect(left.sort()).toEqual([before.id, inLog.id, inDm.id, other.id].sort());
 });
 
-test("deleteRecentUserMessages stops at the cap and never takes CherriBot's posts", async () => {
+test("deleteRecentUserMessages stops at the cap and never takes FlameBot's posts", async () => {
   expect(RECENT_DELETE_CAP).toBe(200);
   const from = `${author}-capped`;
   const chan = `batch-test-cap-${tag}`;
   const since = new Date(Date.now() - 60_000).toISOString();
-  await db.insert(channels).values({ name: chan, createdBy: CHERRIBOT_ID, createdAt: since });
+  await db.insert(channels).values({ name: chan, createdBy: FLAMEBOT_ID, createdAt: since });
   const rows = await db.insert(messages).values([1, 2, 3, 4, 5].map((n) => message(n, chan, from))).returning();
   const seen: number[] = [];
   const opts = { skipRooms: [], onSlice: (r: RecentMessage[]) => void seen.push(...r.map((x) => x.id)) };
   expect(await deleteRecentUserMessages(from, since, { ...opts, cap: 3 })).toBe(3);
   expect(seen).toEqual(rows.slice(2).map((r) => r.id).reverse());
 
-  await db.insert(messages).values(message(9, chan, CHERRIBOT_ID));
-  expect(await deleteRecentUserMessages(CHERRIBOT_ID, since, opts)).toBe(0);
+  await db.insert(messages).values(message(9, chan, FLAMEBOT_ID));
+  expect(await deleteRecentUserMessages(FLAMEBOT_ID, since, opts)).toBe(0);
   const remaining = await db.select({ from: messages.fromUserId }).from(messages).where(eq(messages.room, chan));
-  expect(remaining.filter((r) => r.from === CHERRIBOT_ID)).toHaveLength(1);
+  expect(remaining.filter((r) => r.from === FLAMEBOT_ID)).toHaveLength(1);
   expect(remaining).toHaveLength(3);
 });

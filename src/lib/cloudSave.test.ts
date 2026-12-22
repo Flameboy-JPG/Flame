@@ -193,17 +193,17 @@ function browser(local: Record<string, string>, cloudLs: Record<string, string> 
   return { m, puts, server };
 }
 
-const SETTINGS = "cherri_settings";
+const SETTINGS = "flame_settings";
 
 test("a pull leaves settings alone while a change made here is unpushed", async () => {
   const { m } = browser(
-    { session_token: "unpushed", [SETTINGS]: "local", cherri_bookmarks: "local" },
-    { [SETTINGS]: "cloud", cherri_bookmarks: "cloud" },
+    { session_token: "unpushed", [SETTINGS]: "local", flame_bookmarks: "local" },
+    { [SETTINGS]: "cloud", flame_bookmarks: "cloud" },
   );
   markSettingsUnpushed(SETTINGS);
   await pullCloudSave();
   expect(m.get(SETTINGS)).toBe("local");
-  expect(m.get("cherri_bookmarks")).toBe("cloud");
+  expect(m.get("flame_bookmarks")).toBe("cloud");
 
   // The Restore button means it: the backup replaces settings too.
   await pullCloudSave(true);
@@ -232,23 +232,23 @@ test("a new browser, a logged-out change and another login all take the account'
 test("the wallpaper stays on the device it was uploaded on", async () => {
   const { m } = browser(
     { session_token: "wallpaper", [WALLPAPER_KEY]: "mine" },
-    { [WALLPAPER_KEY]: "theirs", cherri_bookmarks: "cloud" },
+    { [WALLPAPER_KEY]: "theirs", flame_bookmarks: "cloud" },
   );
   await pullCloudSave();
   expect(m.get(WALLPAPER_KEY)).toBe("mine");
-  expect(m.get("cherri_bookmarks")).toBe("cloud");
+  expect(m.get("flame_bookmarks")).toBe("cloud");
 });
 
 test("the cookie jar a removed feature left behind is neither uploaded nor restored", async () => {
   const { m, puts } = browser(
-    { session_token: "jar", cherri_proxy_cookies: "here", cherri_bookmarks: "here" },
-    { cherri_proxy_cookies: "cloud", cherri_bookmarks: "cloud" },
+    { session_token: "jar", flame_proxy_cookies: "here", flame_bookmarks: "here" },
+    { flame_proxy_cookies: "cloud", flame_bookmarks: "cloud" },
   );
   await pullCloudSave();
-  expect(m.get("cherri_proxy_cookies")).toBe("here");
-  expect(m.get("cherri_bookmarks")).toBe("cloud");
+  expect(m.get("flame_proxy_cookies")).toBe("here");
+  expect(m.get("flame_bookmarks")).toBe("cloud");
   await pushCloudSave();
-  expect(puts.map((p) => p.ls)).toEqual([{ cherri_bookmarks: "cloud" }]);
+  expect(puts.map((p) => p.ls)).toEqual([{ flame_bookmarks: "cloud" }]);
 });
 
 test("the mark and the wallpaper are never uploaded, and the mark goes once a push has carried the settings", async () => {
@@ -282,7 +282,7 @@ test("the mark and the wallpaper are never uploaded, and the mark goes once a pu
 });
 
 test("a push says whether the server has the data and when it was saved", async () => {
-  const { m, puts, server } = browser({ session_token: "stamps", cherri_bookmarks: "a" });
+  const { m, puts, server } = browser({ session_token: "stamps", flame_bookmarks: "a" });
   expect(lastCloudSaveAt()).toBeNull();
 
   server.at = "2026-10-01T10:00:00.000Z";
@@ -297,14 +297,14 @@ test("a push says whether the server has the data and when it was saved", async 
   expect(puts).toHaveLength(1);
 
   // Too large, then asked again with the same data: refused, not "unchanged".
-  m.set("cherri_bookmarks", "b");
+  m.set("flame_bookmarks", "b");
   server.status = 413;
   expect(await pushCloudSave()).toEqual({ ok: false });
   expect(await pushCloudSave()).toEqual({ ok: false });
   expect(puts).toHaveLength(2);
 
   // A server that sends no time still stored it.
-  m.set("cherri_bookmarks", "c");
+  m.set("flame_bookmarks", "c");
   server.status = 200;
   server.at = null;
   expect(await pushCloudSave()).toEqual({ ok: true, updatedAt: undefined });
@@ -314,7 +314,7 @@ test("a push says whether the server has the data and when it was saved", async 
   await pullCloudSave(true);
   expect(lastCloudSaveAt()).toBe("2026-10-02T10:00:00.000Z");
 
-  m.set("cherri_bookmarks", "d");
+  m.set("flame_bookmarks", "d");
   g.fetch = async () => {
     throw new Error("offline");
   };
@@ -328,7 +328,7 @@ test("a push says whether the server has the data and when it was saved", async 
 });
 
 test("a save the API is certain to refuse is not uploaded at all", async () => {
-  const { m, puts } = browser({ session_token: "big-save", cherri_bookmarks: "small" });
+  const { m, puts } = browser({ session_token: "big-save", flame_bookmarks: "small" });
   expect((await pushCloudSave()).ok).toBe(true);
   expect(puts).toHaveLength(1);
 
@@ -342,13 +342,13 @@ test("a save the API is certain to refuse is not uploaded at all", async () => {
 
   // Small again: it syncs as before.
   m.delete("emulator_state");
-  m.set("cherri_bookmarks", "smaller");
+  m.set("flame_bookmarks", "smaller");
   expect((await pushCloudSave()).ok).toBe(true);
   expect(puts).toHaveLength(2);
 });
 
 test("calls made while an upload is in flight get that upload's answer", async () => {
-  const { puts, server } = browser({ session_token: "joined", cherri_bookmarks: "joined" });
+  const { puts, server } = browser({ session_token: "joined", flame_bookmarks: "joined" });
   server.at = "2026-10-03T10:00:00.000Z";
   const answers = await Promise.all([pushCloudSave(), pushCloudSave(), pushCloudSave()]);
   expect(puts).toHaveLength(1);
@@ -357,31 +357,31 @@ test("calls made while an upload is in flight get that upload's answer", async (
 });
 
 const DEVICE_KEYS = {
-  cherri_dev: "id.sig",
-  cherri_dev_hello: "1",
-  cherri_dev_sync: "2",
-  cherri_device: "legacy",
-  cherri_device_synced: "1",
-  cherri_visitor_token: "v.sig",
+  flame_dev: "id.sig",
+  flame_dev_hello: "1",
+  flame_dev_sync: "2",
+  flame_device: "legacy",
+  flame_device_synced: "1",
+  flame_visitor_token: "v.sig",
 };
 
 test("device ids are never uploaded", async () => {
-  const { puts } = browser({ session_token: "dev-push", ...DEVICE_KEYS, cherri_bookmarks: "here" });
+  const { puts } = browser({ session_token: "dev-push", ...DEVICE_KEYS, flame_bookmarks: "here" });
   await pushCloudSave();
-  expect(puts.map((p) => p.ls)).toEqual([{ cherri_bookmarks: "here" }]);
+  expect(puts.map((p) => p.ls)).toEqual([{ flame_bookmarks: "here" }]);
 });
 
 test("a restore never writes a device id, even when the save holds one", async () => {
   const { m } = browser(
-    { session_token: "dev-pull", cherri_dev: "mine.sig", cherri_device: "mine" },
-    { ...DEVICE_KEYS, cherri_bookmarks: "cloud" },
+    { session_token: "dev-pull", flame_dev: "mine.sig", flame_device: "mine" },
+    { ...DEVICE_KEYS, flame_bookmarks: "cloud" },
   );
   await pullCloudSave(true);
-  expect(m.get("cherri_bookmarks")).toBe("cloud");
+  expect(m.get("flame_bookmarks")).toBe("cloud");
   // Present here: kept. Absent here: not created.
-  expect(m.get("cherri_dev")).toBe("mine.sig");
-  expect(m.get("cherri_device")).toBe("mine");
-  for (const k of ["cherri_dev_hello", "cherri_dev_sync", "cherri_device_synced", "cherri_visitor_token"])
+  expect(m.get("flame_dev")).toBe("mine.sig");
+  expect(m.get("flame_device")).toBe("mine");
+  for (const k of ["flame_dev_hello", "flame_dev_sync", "flame_device_synced", "flame_visitor_token"])
     expect(m.has(k)).toBe(false);
 });
 
@@ -396,7 +396,7 @@ test("the device id's IndexedDB database is neither restored nor read for a push
       ok: true,
       json: async () => ({
         ls: null,
-        idb: { ...cloud, cherri_dev: { version: 1, stores: { ids: [{ key: "did", value: "theirs.sig" }] } } },
+        idb: { ...cloud, flame_dev: { version: 1, stores: { ids: [{ key: "did", value: "theirs.sig" }] } } },
       }),
     }),
   });
@@ -407,7 +407,7 @@ test("the device id's IndexedDB database is neither restored nor read for a push
 test("a push does not read the device id's IndexedDB database", async () => {
   const opened: string[] = [];
   const indexedDB = {
-    databases: async () => [{ name: "cherri_dev", version: 1 }, { name: "game_saves", version: 1 }],
+    databases: async () => [{ name: "flame_dev", version: 1 }, { name: "game_saves", version: 1 }],
     open: (name: string) => {
       opened.push(name);
       const req = { result: undefined as unknown, error: null, onsuccess: null as (() => void) | null, onerror: null };

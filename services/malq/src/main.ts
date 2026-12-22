@@ -26,7 +26,7 @@ for (const subdir of providerSubdirs) {
 
 // A pinned provider is an operational isolation boundary, not only a choice
 // made when creating a session. Do not import or initialize dozens of remote
-// providers when production exclusively uses the local cherrion.top relay;
+// providers when production exclusively uses the local flameon.top relay;
 // one slow getDomains() call would otherwise prevent port 4400 from opening.
 if (configuredOnlyProvider) {
     providerFiles = providerFiles.filter((file) => file.replace(/\.(ts|js)$/, '') === configuredOnlyProvider);
@@ -137,7 +137,7 @@ app.get('/api/v1/session', async ({ query, server, request }) => {
 
     let provider: ProviderImpl;
 
-    // MALQ_ONLY_PROVIDER pins malq to a single provider (e.g. "cherrion.top").
+    // MALQ_ONLY_PROVIDER pins malq to a single provider (e.g. "flameon.top").
     // Useful when the upstream rejects known disposable domains and you want
     // to use a custom domain exclusively.
     if (query.provider && process.env.ALLOW_PROVIDER_SPECIFY === '1') {

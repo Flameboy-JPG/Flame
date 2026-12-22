@@ -228,7 +228,7 @@ describe("device bans in the database", () => {
       await recordIdentity(target, { did: browser });
       const handExpiry = hwBanExpiry(3)!;
       await ban(`did:${browser}`, handExpiry);
-      expect(await banDevicesOf(target, { days: 0, noAppeal: true, bannedBy: "CherriBot" })).toEqual([]);
+      expect(await banDevicesOf(target, { days: 0, noAppeal: true, bannedBy: "FlameBot" })).toEqual([]);
       expect(await activeHardwareBan(`did:${browser}`)).toMatchObject({
         reason: "test",
         bannedBy: "moderator",

@@ -1,4 +1,4 @@
-// CherriBot's spam sense. Pure bookkeeping over in-memory windows: the chat
+// FlameBot's spam sense. Pure bookkeeping over in-memory windows: the chat
 // routes report what happened and act on the verdict. A restart forgets every
 // window, which only ever lets someone off, never punishes twice.
 
@@ -110,7 +110,7 @@ export function spamStrike(userId: string, now = Date.now()): "warn" | "timeout"
   return last !== undefined && now - last < AUTOMOD_WARN_WINDOW_MS ? "timeout" : "warn";
 }
 
-// No "CherriBot:" prefix: the notice already says "by CherriBot", and the
+// No "FlameBot:" prefix: the notice already says "by FlameBot", and the
 // setter (users.muted_by, warnings.issued_by, the audit actor) records it.
 export function spamReason(kind: SpamKind): string {
   if (kind === "burst") return `Spam (${SPAM_BURST_COUNT} messages in ${SPAM_BURST_WINDOW_MS / 1000}s)`;

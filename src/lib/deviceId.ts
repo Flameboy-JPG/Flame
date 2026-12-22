@@ -12,8 +12,8 @@ import { apiOrigin, resolveApiBase } from "./api-origin";
 
 export type DidState = { did: string; mask: number };
 
-const KEY = "cherri_dev";
-const HELLO_KEY = "cherri_dev_hello";
+const KEY = "flame_dev";
+const HELLO_KEY = "flame_dev_hello";
 const FRESH_MS = 12 * 60 * 60_000;
 // Long enough that a client shipped before the server route exists makes two
 // requests an hour, not one per page.

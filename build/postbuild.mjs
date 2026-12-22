@@ -6,7 +6,7 @@ import { parseSync } from "vite";
 import { GLOBAL_NAMES, SUFFIX, VENDOR_FILES, loadManifest } from "./runtime-manifest.mjs";
 import { checkFlags } from "./flag-guard.mjs";
 
-const RAW_TARGET = process.env.CHERRI_BUILD_TARGET;
+const RAW_TARGET = process.env.FLAME_BUILD_TARGET;
 const target = RAW_TARGET === "svg" ? "svg" : "normal";
 const OUT_DIRS = { normal: "dist" + SUFFIX, svg: "dist-svg" + SUFFIX };
 const portable = target === "svg" || process.env.VITE_BASE === "./";
@@ -372,11 +372,11 @@ if (scrubbedNames.length) {
 // is copied into subdirectories as it is.
 const brandedNames = walk(assetsDir, () => true)
   .map((path) => path.slice(assetsDir.length + 1))
-  .filter((rel) => /cherri|fern/i.test(rel.includes("/") ? rel : rel.replace(/-[\w-]{8}(\.[^.]+)$/, "$1")));
+  .filter((rel) => /flame|fern/i.test(rel.includes("/") ? rel : rel.replace(/-[\w-]{8}(\.[^.]+)$/, "$1")));
 if (brandedNames.length) {
   console.error(
     `postbuild: an asset is named after a site (${brandedNames.map((rel) => `assets/${rel}`).join(", ")}). ` +
-      'No file, chunk or asset name may contain "cherri" or "fern": Fern-only modules belong in src/v2/ under neutral names (Shell.tsx, TopBar.tsx), ' +
+      'No file, chunk or asset name may contain "flame" or "fern": Fern-only modules belong in src/v2/ under neutral names (Shell.tsx, TopBar.tsx), ' +
       "and the same goes for a manualChunks name in vite.config.ts and for files in src/assets and public/assets.",
   );
   process.exit(1);

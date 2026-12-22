@@ -1,7 +1,7 @@
 # Database backups
 
 Everything that matters — accounts, messages, purchases, inventories, roles —
-is in one file: `server/data/db/cherri.db`. There is no other copy. If the VPS
+is in one file: `server/data/db/flame.db`. There is no other copy. If the VPS
 dies, that is the whole product gone.
 
 ## Taking a snapshot
@@ -9,14 +9,14 @@ dies, that is the whole product gone.
 ```bash
 bun run backup                    # ./backups, keeps the newest 14
 bun run backup -- --keep 30
-bun run backup -- --out /mnt/vol/cherri
+bun run backup -- --out /mnt/vol/flame
 ```
 
-Each run writes `backups/cherri-<timestamp>.db.gz`, verifies it opens and
+Each run writes `backups/flame-<timestamp>.db.gz`, verifies it opens and
 passes `PRAGMA integrity_check` before keeping it, then prunes older ones.
 
 **Do not back this database up with `cp`.** It runs in WAL mode, so recent
-commits live in `cherri.db-wal` and a plain file copy can capture a torn state
+commits live in `flame.db-wal` and a plain file copy can capture a torn state
 or silently drop them. The script uses `VACUUM INTO`, which asks SQLite for a
 consistent copy with the WAL already folded in.
 
@@ -31,7 +31,7 @@ crontab -e
 
 ```cron
 # Hourly snapshot, keep four days' worth.
-0 * * * * cd /path/to/cherri-v3 && /usr/local/bin/bun run scripts/backup-db.ts --keep 96 >> /var/log/cherri-backup.log 2>&1
+0 * * * * cd /path/to/flame-v3 && /usr/local/bin/bun run scripts/backup-db.ts --keep 96 >> /var/log/flame-backup.log 2>&1
 ```
 
 Use the absolute path to `bun`; cron's `PATH` is not your shell's, and a cron
@@ -45,10 +45,10 @@ being lost, which is the case that ends the project. Pick one:
 
 ```bash
 # rclone to any S3-compatible bucket (Backblaze B2, R2, S3)
-rclone sync ./backups remote:cherri-backups
+rclone sync ./backups remote:flame-backups
 
 # or scp to a machine you control
-scp -q backups/$(ls -1t backups | head -1) you@other-host:/backups/cherri/
+scp -q backups/$(ls -1t backups | head -1) you@other-host:/backups/flame/
 ```
 
 Append that to the same cron line so it runs after every snapshot.
@@ -57,11 +57,11 @@ Append that to the same cron line so it runs after every snapshot.
 
 ```bash
 pm2 stop v3
-gunzip -c backups/cherri-2026-07-28T20-40-01.db.gz > /tmp/restore.db
+gunzip -c backups/flame-2026-07-28T20-40-01.db.gz > /tmp/restore.db
 sqlite3 /tmp/restore.db "PRAGMA integrity_check;"    # expect: ok
-mv server/data/db/cherri.db server/data/db/cherri.db.broken
-mv /tmp/restore.db server/data/db/cherri.db
-rm -f server/data/db/cherri.db-wal server/data/db/cherri.db-shm
+mv server/data/db/flame.db server/data/db/flame.db.broken
+mv /tmp/restore.db server/data/db/flame.db
+rm -f server/data/db/flame.db-wal server/data/db/flame.db-shm
 pm2 start v3
 ```
 

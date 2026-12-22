@@ -52,7 +52,7 @@ test("a view-as window gets storage of its own and leaves the owner's alone", as
   const calls: string[] = [];
   Object.assign(g, {
     window: g,
-    name: `cherri-view-as:${JSON.stringify(view)}`,
+    name: `flame-view-as:${JSON.stringify(view)}`,
     opener: {},
     sessionStorage: session,
     localStorage: own,

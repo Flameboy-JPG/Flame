@@ -50,7 +50,7 @@ export default function Wearing({
 
   useEffect(() => {
     getJson<ShopItem[]>("/api/shop")
-      // Fern only: names that carry Cherri's are read as Fern's (shopText).
+      // Fern only: names that carry Flame's are read as Fern's (shopText).
       .then((list) => setItems(__FERN__ ? list.map((item) => ({ ...item, name: shopText(item.name) })) : list))
       .catch(() => setError("Couldn't load what you own. Reload to try again."));
     void loadInventory();

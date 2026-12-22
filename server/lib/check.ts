@@ -267,13 +267,13 @@ export const checks = (): Ahki | null => ahki;
 // lists/gate-meta.json on the gate page so <title>, link previews and the
 // decoy study page always match one topic; each site's own index metadata is
 // revealed only once the visitor passes the gate.
-const SITE_INDEX: Record<string, string | null> = { cherri: null, fern: null };
+const SITE_INDEX: Record<string, string | null> = { flame: null, fern: null };
 const heads = new Map<string, { mtimeMs: number; head: string }>();
 
 /** The metadata of a site's own index.html, read again whenever a deploy
  * replaces the file. Empty when the build is not there. */
 export function siteHead(site: string): string {
-  const index = site in SITE_INDEX ? SITE_INDEX[site] : SITE_INDEX.cherri;
+  const index = site in SITE_INDEX ? SITE_INDEX[site] : SITE_INDEX.flame;
   if (!index) return "";
   const file = path.join(process.cwd(), index);
   try {

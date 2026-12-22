@@ -40,7 +40,7 @@ export default class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: { componentStack?: string | null }) {
-    console.error("[cherri] tree error:", error, info.componentStack);
+    console.error("[flame] tree error:", error, info.componentStack);
   }
 
   reset = () => window.location.reload();

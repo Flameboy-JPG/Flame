@@ -1,5 +1,5 @@
 {
-  "name": "cherri-v3",
+  "name": "flame-v3",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -34,7 +34,7 @@
     "deploy:s3:fern": "BRAND=fern bun run scripts/deploy-s3.ts",
     "lint": "eslint .",
     "preview": "vite preview",
-    "update": "git pull && bun install && (sh scripts/fruit-sync.sh || echo '!! the games library did not update: /fruit/ serves the copy it has') && (sh scripts/ahki-sync.sh || echo '!! the browser check package did not update: the server runs the copy it has') && sh scripts/deploy-build.sh && (BRAND=fern sh scripts/deploy-build.sh || echo '!! the fern build failed: dist-fern is left as it was, cherri carries on') && pm2 restart v3 v3-media v3-api v3-api-2",
+    "update": "git pull && bun install && (sh scripts/fruit-sync.sh || echo '!! the games library did not update: /fruit/ serves the copy it has') && (sh scripts/ahki-sync.sh || echo '!! the browser check package did not update: the server runs the copy it has') && sh scripts/deploy-build.sh && (BRAND=fern sh scripts/deploy-build.sh || echo '!! the fern build failed: dist-fern is left as it was, flame carries on') && pm2 restart v3 v3-media v3-api v3-api-2",
     "postinstall": "bun install --cwd server",
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true"
   },

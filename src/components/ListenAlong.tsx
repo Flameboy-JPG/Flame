@@ -2,12 +2,12 @@ import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Play } from "lucide-react";
 import type { ActivityTrack } from "../lib/activity";
-import { isCherriHostAvailable } from "../lib/music";
+import { isFlameHostAvailable } from "../lib/music";
 import { cardSurface, useCardHasGradient } from "../lib/cardSurface";
 
 /** Handoff slot for the standalone case. Same-origin sessionStorage, read and
  * cleared by the Music page on mount. */
-export const LISTEN_ALONG_KEY = "cherri_listen_along";
+export const LISTEN_ALONG_KEY = "flame_listen_along";
 
 // Deliberately hands the track to the real player rather than owning an
 // <audio> of its own. Tidal streams are DASH behind shaka plus a
@@ -42,10 +42,10 @@ export default function ListenAlong({
         isDash: track.isDash,
       };
 
-      if (isCherriHostAvailable()) {
+      if (isFlameHostAvailable()) {
         try {
           window.parent.postMessage(
-            { type: "cherri:music:play", track: payload, queue: [payload] },
+            { type: "flame:music:play", track: payload, queue: [payload] },
             "*",
           );
           return;

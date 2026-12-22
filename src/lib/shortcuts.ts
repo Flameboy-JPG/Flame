@@ -1,4 +1,4 @@
-// The new tab's shortcut tiles: Cherri's Home and Fern's new tab read and
+// The new tab's shortcut tiles: Flame's Home and Fern's new tab read and
 // write the same saved list.
 import { SCHEME, internalRest, isInternalUrl } from "./internalPages";
 import { writeJson } from "./storage";
@@ -59,7 +59,7 @@ const defaultShortcuts = () => withPinned(
     : OWN_PAGES,
 );
 
-const STORAGE_KEY = "cherri_shortcuts";
+const STORAGE_KEY = "flame_shortcuts";
 
 export function getFaviconUrl(url: string): string {
   try {
@@ -81,7 +81,7 @@ export function loadShortcuts(): Shortcut[] {
           // saved lists still carry them, and a pinned entry has no remove
           // button.
           (shortcut) =>
-            shortcut?.url !== "cherri://youtube" &&
+            shortcut?.url !== "flame://youtube" &&
             shortcut?.id !== "hellfire" &&
             shortcut?.id !== "aether" &&
             shortcut?.id !== "toustream" &&

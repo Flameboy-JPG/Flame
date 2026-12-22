@@ -11,7 +11,7 @@ import { hash64 } from "./stableHash";
  * reload right after changing the theme or muting a channel put the old value
  * back.
  */
-export const UNPUSHED_SETTINGS_KEY = "cherri_settings_unpushed";
+export const UNPUSHED_SETTINGS_KEY = "flame_settings_unpushed";
 
 /**
  * The uploaded wallpaper, as a data URL. It stays on the device it was
@@ -19,7 +19,7 @@ export const UNPUSHED_SETTINGS_KEY = "cherri_settings_unpushed";
  * was parsed and rewritten on every settings change and put every cloud save
  * over the API's 1 MiB body limit, game saves included.
  */
-export const WALLPAPER_KEY = "cherri_wallpaper";
+export const WALLPAPER_KEY = "flame_wallpaper";
 
 // Which login wrote them, and under which key (it is salted per build).
 function mark(settingsKey: string): string | null {

@@ -7,7 +7,7 @@ export function getSessionToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
 }
 
-/** Stores it and nothing more: telling the shell (the cherri:session event)
+/** Stores it and nothing more: telling the shell (the flame:session event)
  * is the caller's, since a rotated token must not reload every tab. */
 export function setSessionToken(token: string): void {
   localStorage.setItem(TOKEN_KEY, token);

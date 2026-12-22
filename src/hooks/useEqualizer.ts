@@ -31,7 +31,7 @@ export const EQ_PRESETS: Record<string, EqPreset> = {
   podcast:        { name: "Podcast",        gains: [-3,-2,-1,0,1,2,3,4,4,3,2,1,0,-1,-2,-3] },
 };
 
-const EQ_STORAGE_KEY = "cherri_eq_v1";
+const EQ_STORAGE_KEY = "flame_eq_v1";
 
 function loadStoredEq(): { enabled: boolean; gains: number[]; preset: string } {
   const v = readJson<{ enabled: boolean; gains: number[]; preset: string } | null>(EQ_STORAGE_KEY, null);
@@ -43,7 +43,7 @@ function loadStoredEq(): { enabled: boolean; gains: number[]; preset: string } {
  * fires in *other* documents on the origin. The music page is a route in the
  * shell, not an iframe, so the sliders and the filter graph are two hooks in
  * one document and `storage` never reaches the second one. */
-const EQ_CHANGE_EVENT = "cherri:eq-change";
+const EQ_CHANGE_EVENT = "flame:eq-change";
 
 /** How many playback-host copies of the hook are mounted. The UI copy uses
  * this to avoid building a second graph on an element that never plays:

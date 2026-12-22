@@ -8,8 +8,8 @@ import { authHeaders, sessionUserId, setSessionToken } from "./session";
 // per account so a different account on the same browser is reported too.
 // The key is new with the device id, so every browser reports once after the
 // rollout instead of waiting out a day stamped by the old report.
-const SYNCED_KEY = "cherri_dev_sync";
-const OLD_SYNCED_KEY = "cherri_device_synced";
+const SYNCED_KEY = "flame_dev_sync";
+const OLD_SYNCED_KEY = "flame_device_synced";
 const INTERVAL_MS = 24 * 60 * 60_000;
 // Off the boot path: the library's collection is the slowest thing a page
 // runs, and the first seconds belong to whatever the person opened.
@@ -63,7 +63,7 @@ async function report(): Promise<void> {
     const data = (await res.json().catch(() => ({}))) as { did?: unknown; token?: unknown };
     void adoptDid(data.did);
     // A token re-issued to carry the device id. Not announced with the
-    // cherri:session event: that reloads every tab for a sign-in, and this is
+    // flame:session event: that reloads every tab for a sign-in, and this is
     // the same session. Dropped if the person signed out while it was in flight.
     if (typeof data.token === "string" && sessionUserId(data.token) === userId && sessionUserId() === userId)
       setSessionToken(data.token);

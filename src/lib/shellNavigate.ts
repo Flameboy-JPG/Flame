@@ -2,10 +2,10 @@
  * bar and history follow, or runs `fallback` (the router's navigate, or a new
  * window) when there is no shell. The shell is `window.parent`: a shell tab is
  * its own parent, and a page in a frame inside the shell finds the shell
- * there. `target` is what the shell understands (cherri://x or a search), and
+ * there. `target` is what the shell understands (flame://x or a search), and
  * is usually not the route the fallback goes to. */
 export function navigateShell(target: string, fallback: () => void): void {
-  if (window.parent?.__cherriNavigate) window.parent.__cherriNavigate(target);
+  if (window.parent?.__flameNavigate) window.parent.__flameNavigate(target);
   else fallback();
 }
 

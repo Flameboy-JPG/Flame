@@ -172,7 +172,7 @@ describe("slurs", () => {
     });
     expect(spies.ban).toHaveBeenCalledTimes(1);
     const [actor, target, opts] = spies.ban.mock.calls[0];
-    expect(actor).toBe(modActions.CHERRIBOT_ACTOR);
+    expect(actor).toBe(modActions.FLAMEBOT_ACTOR);
     expect(target).toBe(u.id);
     expect(opts).toMatchObject({ days: 0, noAppeal: false, room: ctx.room });
     const [ev] = await events(u.id, "autoban");

@@ -69,7 +69,7 @@ describe("tokenSubject", () => {
       (Buffer.isBuffer(v) ? v : Buffer.from(JSON.stringify(v))).toString("base64url");
     const head = b64({ alg: "HS256", typ: "JWT" });
     const body = b64({ sub: "user-9", username: "late", va: "owner-1", iat: 1, exp: 2 });
-    const secret = process.env.JWT_SECRET || "cherri_jwt_secret_placeholder";
+    const secret = process.env.JWT_SECRET || "flame_jwt_secret_placeholder";
     const expired = `${head}.${body}.${b64(createHmac("sha256", secret).update(`${head}.${body}`).digest())}`;
     // Read with expiry ignored first, which is what remembers it.
     expect(viewAsClaims(expired)).toEqual({ owner: "owner-1", user: "user-9" });
@@ -198,9 +198,9 @@ describe("device ids", () => {
     expect(a.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7/);
     expect(a.token.startsWith(`${a.id}.`)).toBe(true);
     expect(readDid(req(), a.token)).toBe(a.id);
-    expect(readDid(req({ cherri_dev: b.token }), a.token)).toBe(a.id);
-    expect(readDid(req({ cherri_dev: b.token }))).toBe(b.id);
-    expect(readDid(req({ cherri_dev: b.token }), "junk")).toBe(b.id);
+    expect(readDid(req({ flame_dev: b.token }), a.token)).toBe(a.id);
+    expect(readDid(req({ flame_dev: b.token }))).toBe(b.id);
+    expect(readDid(req({ flame_dev: b.token }), "junk")).toBe(b.id);
   });
 
   test("a tampered, unsigned, v4 or junk token reads as nothing", () => {
@@ -245,7 +245,7 @@ describe("device ids", () => {
       (Buffer.isBuffer(v) ? v : Buffer.from(JSON.stringify(v))).toString("base64url");
     const head = b64({ alg: "HS256", typ: "JWT" });
     const body = b64({ sub: "u1", username: "someone", did: id, iat: 1, exp: 2 });
-    const secret = process.env.JWT_SECRET || "cherri_jwt_secret_placeholder";
+    const secret = process.env.JWT_SECRET || "flame_jwt_secret_placeholder";
     const sig = b64(createHmac("sha256", secret).update(`${head}.${body}`).digest());
     expect(tokenSubject(`${head}.${body}.${sig}`)).toBeNull();
     expect(tokenDid(`${head}.${body}.${sig}`)).toBe(id);
@@ -297,7 +297,7 @@ describe("play tickets", () => {
     expect(verifyPlayTicket(`${head}.${sig}`)).toBeNull();
     // A ticket's body signed the way a session token is: the keys differ.
     const body = createPlayTicket("user-123").split(".")[0];
-    const secret = process.env.JWT_SECRET || "cherri_jwt_secret_placeholder";
+    const secret = process.env.JWT_SECRET || "flame_jwt_secret_placeholder";
     for (const signed of [body, `${head}.${body}`]) {
       const forged = createHmac("sha256", secret).update(signed).digest("base64url");
       expect(verifyPlayTicket(`${body}.${forged}`)).toBeNull();

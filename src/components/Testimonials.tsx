@@ -31,13 +31,13 @@ interface Testimonial {
 const testimonials: Testimonial[] = [
   {
     author: "snake • Vortex Jr. Moderator",
-    message: "cherri is prob one of the best proxy/game site ive ever seen",
+    message: "flame is prob one of the best proxy/game site ive ever seen",
     pfp: "snake.webp",
   },
   {
     author: "Evicly • Owner of Vortex Chat",
     message:
-      "Cherri is one of, if not the most modern proxy site. It has all the latest feature, good speeds, smooth UI, and overall just works",
+      "Flame is one of, if not the most modern proxy site. It has all the latest feature, good speeds, smooth UI, and overall just works",
     pfp: "evicly.webp",
   },
   {
@@ -47,7 +47,7 @@ const testimonials: Testimonial[] = [
   },
   {
     author: "ZXS • Owner of Luna",
-    message: "cherri is clean imo",
+    message: "flame is clean imo",
     pfp: "zxs.webp",
   },
   {
@@ -57,22 +57,22 @@ const testimonials: Testimonial[] = [
   },
   {
     author: "TestUser • Co-Owner of Hydra Network",
-    message: "i like cherri because it is ugly",
+    message: "i like flame because it is ugly",
     pfp: "testuser.webp",
   },
   {
     author: "JOSH • User",
-    message: "i like cherries",
+    message: "i like flamees",
     pfp: "josh.webp",
   },
   {
     author: "4xmq • Owner of Fern",
-    message: "cherri, like cherry ice cream? delicious",
+    message: "flame, like cherry ice cream? delicious",
     pfp: "4xmq.webp",
   },
   {
     author: "ap5z • Owner of Lucide",
-    message: "cherri has upgraded my unblocking experience",
+    message: "flame has upgraded my unblocking experience",
     pfp: "ap5z.webp",
   },
   {
@@ -83,17 +83,17 @@ const testimonials: Testimonial[] = [
   {
     author: "CompactAI • Dev at Nautilus Labs",
     message:
-      "Cherri brings in very smart and intelligent children. I bring in not as smart people. https://huggingface.co/CompactAI-O",
+      "Flame brings in very smart and intelligent children. I bring in not as smart people. https://huggingface.co/CompactAI-O",
     pfp: "compact.webp",
   },
   {
     author: "carbon06 • A guy",
-    message: "i love x8r's cherries",
+    message: "i love x8r's flamees",
     pfp: "carbon.webp",
   },
   {
     author: "NC • Owner of Shadow",
-    message: "i like cherries (nc's version)",
+    message: "i like flamees (nc's version)",
     pfp: "nc.webp",
   },
   {
@@ -104,12 +104,12 @@ const testimonials: Testimonial[] = [
   },
   {
     author: "duderucool • Owner of Flux",
-    message: "el cherri is el good",
+    message: "el flame is el good",
     pfp: "duderucool.webp",
   },
   {
     author: "NebuLord • Owner of NebuliOS",
-    message: "Cherri got me through 6-7 years of white room torture. 10/10",
+    message: "Flame got me through 6-7 years of white room torture. 10/10",
     pfp: "nebulord.webp",
   },
   {
@@ -120,13 +120,13 @@ const testimonials: Testimonial[] = [
   {
     author: "Beetlejuice • Vortex Jr. Mod",
     message:
-      "i love finally being able to cherri pick the web your school blocked",
+      "i love finally being able to flame pick the web your school blocked",
     pfp: "beetlejuice.webp",
   },
   {
     author: "jrdn • Owner of Celestial",
     message:
-      "cherri is a REALLY great competitor to sites like lucide, fern, and even celestial! (cannot be beaten trust)",
+      "flame is a REALLY great competitor to sites like lucide, fern, and even celestial! (cannot be beaten trust)",
     pfp: "jrdn.webp",
   },
   {
@@ -136,7 +136,7 @@ const testimonials: Testimonial[] = [
   },
   {
     author: "spark • CEO of Cloudflare",
-    message: "cherri chat has the best community ever",
+    message: "flame chat has the best community ever",
     pfp: "spark.webp"
   },
   {
@@ -146,7 +146,7 @@ const testimonials: Testimonial[] = [
   },
   {
     author: "ODXD • User",
-    message: "Cherri on top",
+    message: "Flame on top",
     pfp: "odxd.webp",
   },
 ];

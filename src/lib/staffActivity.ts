@@ -15,7 +15,7 @@ import {
 import { appUrl } from "./assetUrl";
 import { formatMinutes } from "./duration";
 
-// Everything the staff activity console (cherri://activity) needs to turn
+// Everything the staff activity console (flame://activity) needs to turn
 // server rows into words. Categories mirror server/lib/activitySessions.ts,
 // which assigns them.
 
@@ -266,10 +266,10 @@ export function activityUrl(path: string, params: Record<string, string | number
   return text ? `${path}?${text}` : path;
 }
 
-/** Opens a cherri:// page in a new shell tab; outside the shell, a new window. */
+/** Opens a flame:// page in a new shell tab; outside the shell, a new window. */
 export function openInShell(internal: string): void {
-  const open = window.__cherriOpenTab ?? window.parent?.__cherriOpenTab;
-  if (open) open(`cherri://${internal}`);
+  const open = window.__flameOpenTab ?? window.parent?.__flameOpenTab;
+  if (open) open(`flame://${internal}`);
   else window.open(appUrl(`/${internal}`), "_blank", "noopener");
 }
 

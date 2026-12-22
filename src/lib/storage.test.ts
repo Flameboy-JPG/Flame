@@ -68,8 +68,8 @@ test("writeJson lets a failed setItem throw", () => {
 });
 
 test("isDeviceKey is true for the device ids and nothing else", () => {
-  for (const k of ["cherri_dev", "cherri_dev_hello", "cherri_dev_sync", "cherri_device", "cherri_device_synced", "cherri_visitor_token"])
+  for (const k of ["flame_dev", "flame_dev_hello", "flame_dev_sync", "flame_device", "flame_device_synced", "flame_visitor_token"])
     expect(isDeviceKey(k)).toBe(true);
-  for (const k of ["", "cherri_settings", "cherri_visitor_token2", "cherri_visitor", "xcherri_dev", "Cherri_dev", "session_token", "cherri_music_queue_v1"])
+  for (const k of ["", "flame_settings", "flame_visitor_token2", "flame_visitor", "xflame_dev", "Flame_dev", "session_token", "flame_music_queue_v1"])
     expect(isDeviceKey(k)).toBe(false);
 });

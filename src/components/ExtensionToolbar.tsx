@@ -345,7 +345,7 @@ export default function ExtensionToolbar({
               onClick={() => {
                 setOverflowOpen(false);
                 if (onOpenManager) onOpenManager();
-                else window.__cherriOpenTab?.(SCHEME + "extensions");
+                else window.__flameOpenTab?.(SCHEME + "extensions");
               }}
               className={
                 compact

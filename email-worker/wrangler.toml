@@ -1,11 +1,11 @@
-name = "cherrion-email"
+name = "flameon-email"
 main = "src/index.ts"
 compatibility_date = "2024-09-23"
 compatibility_flags = ["nodejs_compat"]
 
-# Email routing trigger — routes all @cherrion.top mail to this worker.
+# Email routing trigger — routes all @flameon.top mail to this worker.
 # Set up the catch-all rule in Cloudflare Dashboard:
-#   Email > Email Routing > Routing Rules > Catch-all > Send to Worker > cherrion-email
+#   Email > Email Routing > Routing Rules > Catch-all > Send to Worker > flameon-email
 # (no wrangler config needed for email routing — it's configured in the dashboard)
 
 # Secrets are NOT stored here — set them with:

@@ -28,9 +28,9 @@ type Member = {
 };
 
 const MEMBERS: Member[] = [
-  { id: "1", username: "cherri", display: "Cherri", bio: "", createdAt: "2026-01-01T00:00:00.000Z", roles: [3], badges: ["OWNER"], online: true },
-  { id: "2", username: "CherriBot", display: "Cherri Bot", bio: "I am a bot", createdAt: "2025-01-01T00:00:00.000Z", badges: ["BOT"] },
-  { id: "3", username: "x8r2", display: "cherri", bio: "hello there", createdAt: "2025-03-10T12:00:00.000Z", roles: [1, 2], online: true },
+  { id: "1", username: "flame", display: "Flame", bio: "", createdAt: "2026-01-01T00:00:00.000Z", roles: [3], badges: ["OWNER"], online: true },
+  { id: "2", username: "FlameBot", display: "Flame Bot", bio: "I am a bot", createdAt: "2025-01-01T00:00:00.000Z", badges: ["BOT"] },
+  { id: "3", username: "x8r2", display: "flame", bio: "hello there", createdAt: "2025-03-10T12:00:00.000Z", roles: [1, 2], online: true },
   { id: "4", username: "testuser_30104", display: "New Display Name", bio: null, createdAt: "2024-12-31T23:59:59.999Z", roles: [2] },
   { id: "5", username: "jose", display: "JOSÉ Ángel", bio: "Ünïcödé bio", createdAt: "2025-06-01T00:00:00.000Z", badges: ["PLUS"], online: true },
   { id: "6", username: "ivan", display: "Привет Мир", bio: "   ", createdAt: "2025-01-01T00:00:00.001Z", badges: [{ title: "Bug Hunter" }] },
@@ -48,7 +48,7 @@ const ROLES = [
   { id: 3, name: "Admin" },
   { id: 4, name: "" },
 ];
-const PLUS = new Set(["PREMIUM", "PLUS", "CHERRI+", "OWNER"]);
+const PLUS = new Set(["PREMIUM", "PLUS", "FLAME+", "OWNER"]);
 const badgeNames = (m: Member) =>
   (m.badges ?? []).map((b) => (typeof b === "string" ? b : b.title).toLowerCase());
 const isPlus = (m: Member) =>
@@ -127,19 +127,19 @@ const oracle = (query: string) =>
 const QUERIES = [
   "",
   "   ",
-  "cherri",
-  "CHERRI",
+  "flame",
+  "FLAME",
   "bot",
-  "@cherri",
-  "@CHERRI",
-  "@cherribot",
-  "@cherri @x8r2",
+  "@flame",
+  "@FLAME",
+  "@flamebot",
+  "@flame @x8r2",
   "@nobody",
   "@",
-  '"@cherri"',
+  '"@flame"',
   "@testuser_30104",
-  "@cherri is:online",
-  "@cherribot is:online",
+  "@flame is:online",
+  "@flamebot is:online",
   "new name",
   "name new",
   "new missing",
@@ -190,7 +190,7 @@ const QUERIES = [
   "привет",
   "ПРИВЕТ",
   "мир привет",
-  "мир cherri",
+  "мир flame",
   "ünï",
   "josé is:online",
   "josé no:role bio",
@@ -203,7 +203,7 @@ const QUERIES = [
   "under-score",
   "%_",
   "foo:bar",
-  "is:nope cherri",
+  "is:nope flame",
   "role:mod is:online has:bio",
   "bot is:offline",
   ":x",
@@ -230,10 +230,10 @@ test("no query is the whole directory by display name, ties in insertion order",
 });
 
 test("@handle matches the username in full, whatever its case, and never the display name", () => {
-  expect(find("@cherri")).toEqual(["1"]);
-  expect(find("@CherriBot")).toEqual(["2"]);
-  expect(find("@cherri @x8r2")).toEqual(["1", "3"]);
-  expect(find("@cherri is:offline")).toEqual([]);
+  expect(find("@flame")).toEqual(["1"]);
+  expect(find("@FlameBot")).toEqual(["2"]);
+  expect(find("@flame @x8r2")).toEqual(["1", "3"]);
+  expect(find("@flame is:offline")).toEqual([]);
 });
 
 test("a bare @ constrains nothing", () => {
@@ -254,7 +254,7 @@ test("LIKE wildcards in a word are literal", () => {
 });
 
 test("a word with a non-ASCII letter still folds case, through the JS pass", () => {
-  const { residual } = memberWhere(parseMemberQuery("josé cherri"), CTX);
+  const { residual } = memberWhere(parseMemberQuery("josé flame"), CTX);
   expect(residual).toEqual(["josé"]);
   expect(find("josé")).toEqual(["5", "10"]);
   expect(find("ПРИВЕТ")).toEqual(["10", "6"]);
@@ -318,11 +318,11 @@ test("an unfiltered page reads the display index in order and sorts nothing", ()
 });
 
 test("@handle is a seek on the username index", () => {
-  expect(plan("@cherri")).toContain("SEARCH u USING INDEX users_username_unique (username=?)");
+  expect(plan("@flame")).toContain("SEARCH u USING INDEX users_username_unique (username=?)");
 });
 
 test("the context is only needed for the filters that read it", () => {
-  expect(memberQueryNeeds(parseMemberQuery("cherri @x has:bio after:2025-01-01"))).toEqual({
+  expect(memberQueryNeeds(parseMemberQuery("flame @x has:bio after:2025-01-01"))).toEqual({
     roles: false,
     online: false,
     holders: false,
@@ -336,8 +336,8 @@ test("the context is only needed for the filters that read it", () => {
 
 test("the cache key ignores spacing and unknown filters, not meaning", () => {
   const key = (q: string) => memberFilterKey(parseMemberQuery(q));
-  expect(key("  cherri   is:online ")).toBe(key("cherri is:online"));
-  expect(key("cherri foo:bar")).toBe(key("cherri"));
-  expect(key("cherri")).not.toBe(key("@cherri"));
+  expect(key("  flame   is:online ")).toBe(key("flame is:online"));
+  expect(key("flame foo:bar")).toBe(key("flame"));
+  expect(key("flame")).not.toBe(key("@flame"));
   expect(key("is:online")).not.toBe(key("is:offline"));
 });

@@ -37,7 +37,7 @@ export function requireSecret(name: "JWT_SECRET" | "COOKIE_SECRET", devFallback:
   return devFallback;
 }
 
-const JWT_SECRET = requireSecret("JWT_SECRET", "cherri_jwt_secret_placeholder");
+const JWT_SECRET = requireSecret("JWT_SECRET", "flame_jwt_secret_placeholder");
 const REFRESH_TOKEN_TTL_SECONDS = Math.floor(SESSION_TTL_MS / 1000);
 
 const ACCESS_TOKEN_TTL_SECONDS = REFRESH_TOKEN_TTL_SECONDS;
@@ -141,11 +141,11 @@ export async function hashPassword(password: string): Promise<string> {
   return `${salt}:${derived.toString("hex")}`;
 }
 
-/** bcrypt, as written by cherri-v2 (Bun.password.hash, cost 10). */
+/** bcrypt, as written by flame-v2 (Bun.password.hash, cost 10). */
 const BCRYPT_RE = /^\$2[aby]?\$/;
 
 export async function verifyPassword(password: string, storedHash: string): Promise<boolean> {
-  // Accounts migrated from cherri-v2 carry bcrypt hashes. Without this they
+  // Accounts migrated from flame-v2 carry bcrypt hashes. Without this they
   // fall through to the plaintext-compare branch below, which can never match
   // a bcrypt string — every migrated user would be locked out of an account
   // whose password is actually correct. The login route re-hashes to scrypt on
@@ -200,7 +200,7 @@ export function tokenDid(token: string | null | undefined, sub?: string): string
 // keeps a visitor token from passing as a device id.
 const DID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 // Own-domain builds also keep the signed id in this cookie (Path=/api).
-export const DID_COOKIE = "cherri_dev";
+export const DID_COOKIE = "flame_dev";
 export const MAX_DID_TOKEN_LENGTH = 200;
 
 export function isDid(value: unknown): value is string {

@@ -4,7 +4,7 @@ import { db } from "../data/db";
 import { channels } from "../data/schema";
 import { leaveVoicePresence } from "./voicePresence";
 
-// LiveKit room names are namespaced so they can't collide with cherri-v2's
+// LiveKit room names are namespaced so they can't collide with flame-v2's
 // rooms on the same shared LiveKit instance (it uses bare channel names /
 // conversation ids as room names).
 export const livekitRoomName = (room: string) => `v3-channel-${room}`;

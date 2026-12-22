@@ -1,6 +1,6 @@
-# Building Cherri
+# Building Flame
 
-Cherri builds two different frontend artifacts from the same source:
+Flame builds two different frontend artifacts from the same source:
 
 | Target | Command | Output | Served from | Router |
 |--------|---------|--------|-------------|--------|
@@ -297,7 +297,7 @@ on the command line is rejected.
   request never appears in the page's network panel, runs it as a `blob:`
   script and calls `aclib.runPop({ zoneId: adZone })`. Leave both out for no ads.
 - `brand` — `"fern"` for a profile that belongs to the second site; see
-  [Two brands](#two-brands). Leave it out for Cherri.
+  [Two brands](#two-brands). Leave it out for Flame.
 - A profile must use one shape: flat `api`/`wisp`, or `pool` — not both.
 - Everything here ships in a **public** bundle, so put only public URLs in it.
 
@@ -341,7 +341,7 @@ present. Override the target with `SVG_REPO=…` / `SVG_BRANCH=…`.
 
 `build:svg` also writes `svg/version.json` (`{"id": "<build id>"}`), and a
 build with no bucket `cdn` asks the official mirror
-(`cdn.jsdelivr.net/gh/cherriunblocked/svg@main/version.json`) for it once per
+(`cdn.jsdelivr.net/gh/flameunblocked/svg@main/version.json`) for it once per
 tab (`src/lib/updateCheck.ts`). On the official host a newer id offers a reload;
 anywhere else (a fork, a copy on another host) it offers the official link.
 This can only reach builds shipped after it landed, and S3 builds skip it (their
@@ -365,7 +365,7 @@ Without it, every request from the published build is blocked.
 
 ## Loader mirror
 
-A profile with a `loader` block (Cherri's `prod` and Fern's `fern`) is
+A profile with a `loader` block (Flame's `prod` and Fern's `fern`) is
 published as a loader mirror. What a link points at is no longer the build but a small page
 and a worker that fetch the current build, so a copy of the mirror never goes
 stale and does not need the build's files itself:
@@ -497,7 +497,7 @@ can be changed without touching copies. Wisp addresses are written reversed
 and base64'd there and in the worker, as the bundle keeps its own.
 
 ```bash
-bun scripts/loader-key.ts                # once: writes build/.release-key.json (Cherri), prints the public key
+bun scripts/loader-key.ts                # once: writes build/.release-key.json (Flame), prints the public key
 BRAND=fern bun scripts/loader-key.ts     # Fern's: build/.release-key-fern.json
 ```
 
@@ -510,8 +510,8 @@ the old one), and sign with the new one from then on.
 ### Building and publishing
 
 ```bash
-bun run build:svg              # Cherri: the build, then scripts/loader-pack.ts moves it under b/
-bun run deploy:svg             # to github.com/cherriunblocked/svg, signed
+bun run build:svg              # Flame: the build, then scripts/loader-pack.ts moves it under b/
+bun run deploy:svg             # to github.com/flameunblocked/svg, signed
 bun run build:svg:fern         # Fern, the same
 bun run deploy:svg:fern        # to github.com/frnlol/frn, signed
 ```
@@ -623,7 +623,7 @@ A release is, in this order:
 
 ```bash
 bun run build:s3
-bun run deploy:svg      # pushes svg/ to cherriunblocked/svg@s3 and records the commit
+bun run deploy:svg      # pushes svg/ to flameunblocked/svg@s3 and records the commit
 bun run deploy:s3       # uploads, with index.html and the worker pinned to that commit
 ```
 
@@ -689,7 +689,7 @@ Bytes are most of the bill (for September 2026, 5.5 TB out = 91% of it), so:
 - Nothing under the proxy prefix ever reaches the bucket. A worker the browser
   stopped for idling restarts with no proxy controller attached; it waits up
   to 5s for the page to reattach, then routes the request, and a proxied URL
-  with no cherri page behind it (opened in its own tab) gets a small page from
+  with no flame page behind it (opened in its own tab) gets a small page from
   the worker, as does that tab's `favicon.ico`. The page itself creates no
   proxy frame until the worker controls it (`src/lib/serviceWorker.ts`).
 - The worker's own `importScripts()` are inlined at build time, so installing
@@ -772,7 +772,7 @@ with a copy of `backends.json` whose `s3` profile has `"cdn":
 
 The same source builds a second site, Fern. `BRAND=fern` in the environment of
 a build command selects it. With `BRAND` unset, every command on this page
-builds Cherri exactly as described above. `build/runtime-manifest.mjs` reads
+builds Flame exactly as described above. `build/runtime-manifest.mjs` reads
 the variable once and Vite, postbuild and the scripts import it from there; any
 other value stops the build.
 
@@ -781,7 +781,7 @@ A Fern build sets the `__FERN__` global (Fern's shell and defaults, see
 (`build/fern/favicon.svg`), and writes every output
 under its own name, so the two sites' builds sit side by side:
 
-| | Cherri | Fern |
+| | Flame | Fern |
 |---|--------|------|
 | Normal build | `bun run build` → `dist/` | `bun run build:fern` → `dist-fern/` |
 | Build on the server | `sh scripts/deploy-build.sh` → `dist/` (through `dist-next/`, old one in `dist-prev/`) | `BRAND=fern sh scripts/deploy-build.sh` → `dist-fern/` (`dist-fern-next/`, `dist-fern-prev/`) |
@@ -795,10 +795,10 @@ under its own name, so the two sites' builds sit side by side:
 The `*:fern` scripts take the same flags, e.g.
 `bun run build:svg:fern -- --profile same-origin`.
 
-`bun run update` builds both on the server: Cherri into `dist/`, then Fern into
+`bun run update` builds both on the server: Flame into `dist/`, then Fern into
 `dist-fern/`, each built aside and swapped in. If the Fern build fails it says
 so, leaves the `dist-fern/` that was there, and the deploy carries on: Fern must
-never be able to stop a Cherri deploy.
+never be able to stop a Flame deploy.
 
 ### Serving Fern
 
@@ -817,7 +817,7 @@ processes:
 }
 
 http://:7080 {
-	import cherri_shared
+	import flame_shared
 
 	handle_errors {
 		header Cache-Control "no-store"
@@ -825,7 +825,7 @@ http://:7080 {
 	}
 
 	handle {
-		root * /home/hvtrs/cherri-v3/dist-fern
+		root * /home/hvtrs/flame-v3/dist-fern
 		@static path /assets/* /elements/* *.js *.css *.wasm *.map *.png *.svg *.ico *.woff *.woff2 *.ttf *.json *.txt
 		handle @static {
 			file_server
@@ -841,7 +841,7 @@ http://:7080 {
 
 It is a port and not a named site because Fern's hostnames cannot be listed
 (people bring their own), and any hostname pointed straight at this server falls
-through to the `:443` catch-all and is served Cherri. Without `trusted_proxies`
+through to the `:443` catch-all and is served Flame. Without `trusted_proxies`
 Caddy rewrites `X-Forwarded-Proto` to `http` and the voice and cloud-save socket
 addresses the backend hands out become `ws://`, which an https page cannot open.
 
@@ -884,7 +884,7 @@ knows a Fern build by its page, and a password reset asked for on Fern links to
 Neither site's build can be published onto the other's mirror or buckets:
 
 - Each `backends.json` profile belongs to one site: `"brand": "fern"`, or no
-  `brand` for Cherri. `build:svg` refuses a profile of the other site. A
+  `brand` for Flame. `build:svg` refuses a profile of the other site. A
   profile that names no host and no ad zone (`same-origin`) builds for both.
   With `BRAND=fern` and no `--profile`, the profile named `fern` is used, not
   `default`.
@@ -893,14 +893,14 @@ Neither site's build can be published onto the other's mirror or buckets:
   build, use a copy of `backends.json` as in [Rehearsing it](#rehearsing-it).
 - `deploy:svg:fern` has no default repo. Name it on every run, as
   `FERN_SVG_REPO=<git url>` or `bun run deploy:svg:fern -- <git url>`; it
-  refuses Cherri's. Cherri's deploy reads `SVG_REPO` and Fern's does not, so a
+  refuses Flame's. Flame's deploy reads `SVG_REPO` and Fern's does not, so a
   variable left exported in a shell cannot redirect the other site's deploy.
 - `deploy:s3` and `deploy:s3:fern` refuse a bucket (or a prefix inside one)
   that the other site's bucket file also lists.
 - A Fern SVG build skips the [out-of-date check](#out-of-date-copies) until
   its mirror exists (`OFFICIAL_BASE` in `scripts/build-svg.ts`); asking
-  Cherri's mirror would offer every Fern visitor Cherri's link.
-- Postbuild fails when a file under `assets/` has `cherri` or `fern` in its
+  Flame's mirror would offer every Fern visitor Flame's link.
+- Postbuild fails when a file under `assets/` has `flame` or `fern` in its
   name. Fern-only modules live in `src/v2/` under neutral names.
 
 ### Fern in development
@@ -922,14 +922,14 @@ Set automatically by the build scripts; you normally don't touch these directly.
 |----------|--------|--------|
 | `VITE_BASE` | build script | `"/"` normal, `"./"` for SVG (portable base) |
 | `VITE_OUT_DIR` | build script | `dist` or `svg` |
-| `CHERRI_BUILD_TARGET` | build script | `svg` selects the single-file pipeline in Vite + postbuild |
+| `FLAME_BUILD_TARGET` | build script | `svg` selects the single-file pipeline in Vite + postbuild |
 | `VITE_HASH_ROUTER` | `build:svg` | `1` → HashRouter (needed on a CDN path) |
 | `VITE_API_BASE` | `backends.json` | backend origin the bundle calls |
 | `VITE_WISP_URL` | `backends.json` | Wisp WebSocket URL, baked encoded as `__WISP_URL__` so the host isn't greppable in the bundle |
 | `VITE_WISP_POOL` | `backends.json` | Pool builds only: each entry's Wisp URL, in the pool's order, baked encoded as `__WISP_POOL__` so the proxy can follow the api to the entry that answered |
 | `VITE_API_POOL` | optional env | comma-separated fallback API origins (portable builds) |
 | `BUILD_ID` | optional env | overrides the git-derived build id (set in CI / tarball deploys) |
-| `BRAND` | optional env, the `*:fern` scripts | `fern` builds the second site into its own output directories; unset (or `cherri`) builds Cherri. See [Two brands](#two-brands) |
+| `BRAND` | optional env, the `*:fern` scripts | `fern` builds the second site into its own output directories; unset (or `flame`) builds Flame. See [Two brands](#two-brands) |
 | `STABLE_VENDOR_CHUNKS` | optional env, off by default | `1` → third-party chunks that are identical across builds keep their name across deploys; the runtime chunk is left unobfuscated and third-party chunks skip the id rename. Normal build only. See [Keeping vendor chunk names](#keeping-vendor-chunk-names-across-deploys-stable_vendor_chunks) |
 
 ### `backends.json`

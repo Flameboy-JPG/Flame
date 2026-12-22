@@ -26,7 +26,7 @@ import {
 import { matchPath } from "react-router-dom";
 import { BRAND, LOOK, NAME } from "./brand";
 
-// Every cherri:// page, declared once. The shell's routes, tab titles and
+// Every flame:// page, declared once. The shell's routes, tab titles and
 // sidebar (App.tsx), the standalone routes (main.tsx), Home's drawer and
 // shortcut icons, and the address-bar suggestions are all read from this list;
 // they used to be five hand-kept lists that had drifted apart. Adding a page is
@@ -37,9 +37,9 @@ import { BRAND, LOOK, NAME } from "./brand";
 // the places where those lists already differed, so nothing on screen moved.
 
 export type InternalPage = {
-  /** cherri://<id>, and what a tab's internalPath holds. */
+  /** flame://<id>, and what a tab's internalPath holds. */
   id: string;
-  /** Its route, in a tab's router and standalone. Only Cherri's Settings has
+  /** Its route, in a tab's router and standalone. Only Flame's Settings has
    * none: there it is a modal the shell opens, not a page. */
   path?: string;
   /** Tab title. */
@@ -65,11 +65,11 @@ export type InternalPage = {
   hidden?: true;
   /** Fern's sidebar: the position there (1 is first) and its label where it
    * differs from the tab title. `own` marks a label that is Fern's name for
-   * the page and not the look's: Cherri wearing the look keeps its own. */
+   * the page and not the look's: Flame wearing the look keeps its own. */
   fern?: { nav: number; label?: string; own?: true };
   /** A page that exists on one site only. The other brand's registry, routes
    * and lookups skip it, so its address falls through to Home there. */
-  only?: "cherri" | "fern";
+  only?: "flame" | "fern";
 };
 
 // Exported for the test, which reads both sites' lists out of it.
@@ -80,7 +80,7 @@ export const PAGES = [
   { id: "chat", path: "/chat", label: "Chatrooms", icon: MessagesSquare, nav: "top", navLabel: "Chat", navIcon: MessageSquare, drawer: 4, suggest: true, fern: { nav: 2 } },
   { id: "assistant", path: "/assistant", label: "AI", appLabel: "AI Assistant", icon: Bot, nav: "top", drawer: 3, suggest: true, fern: { nav: 1, label: `${NAME} AI` } },
   { id: "shop", path: "/shop", label: "Shop", icon: ShoppingBag, nav: "top", drawer: 8, suggest: true, fern: { nav: 6, label: "Marketplace", own: true } },
-  { id: "settings", label: "Settings", icon: Star, suggest: true, suggestIcon: Settings, fern: { nav: 7 }, only: "cherri" },
+  { id: "settings", label: "Settings", icon: Star, suggest: true, suggestIcon: Settings, fern: { nav: 7 }, only: "flame" },
   { id: "settings", path: "/settings", label: "Settings", icon: Settings, suggest: true, only: "fern", fern: { nav: 7 } },
   { id: "play", path: "/p", label: "Playables", icon: Dices, nav: "bottom", drawer: 12, suggest: true, fern: { nav: 5 } },
   { id: "members", path: "/members", label: "Members", icon: Users, nav: "bottom", drawer: 9, suggest: true },
@@ -109,11 +109,11 @@ export type RoutedPageId = Routed["id"];
 
 /** The pages that exist on `brand`. Pure and taking the brand, so the filter is
  * testable without a Fern build. `site` is whose site it is, where that is not
- * the look: Cherri in Fern's look is `("fern", "cherri")`. */
+ * the look: Flame in Fern's look is `("fern", "flame")`. */
 export function pagesFor<T extends InternalPage>(
   pages: readonly T[],
-  brand: "cherri" | "fern",
-  site: "cherri" | "fern" = brand,
+  brand: "flame" | "fern",
+  site: "flame" | "fern" = brand,
 ): T[] {
   return pages
     .filter((p) => !p.only || p.only === brand)
@@ -157,7 +157,7 @@ export function orderPages<T extends { id: string }>(
 }
 
 /** The sidebar's entries as each shell draws them, in the person's order:
- * Cherri's rail is two groups with a rule between them and an entry stays in
+ * Flame's rail is two groups with a rule between them and an entry stays in
  * its own, Fern's link list is one. Both shells and the Settings list read
  * this, so they cannot disagree about what is in the sidebar. Who may see a
  * gated entry is not known here; the caller filters on `gate` as it draws. */
@@ -176,9 +176,9 @@ export function sidebarGroups(
  * addresses are pasted between them. */
 export const SCHEME = BRAND + "://";
 
-const ANY_SCHEME = /^(?:cherri|fern):\/\//i;
+const ANY_SCHEME = /^(?:flame|fern):\/\//i;
 
-/** What follows cherri:// or fern:// (the scheme in any case), or null for an
+/** What follows flame:// or fern:// (the scheme in any case), or null for an
  * address that uses neither. */
 export function internalRest(url: string): string | null {
   const m = ANY_SCHEME.exec(url);
@@ -189,7 +189,7 @@ export function isInternalUrl(url: string): boolean {
   return internalRest(url) !== null;
 }
 
-/** The route a cherri:// or fern:// address renders, query included. An address
+/** The route a flame:// or fern:// address renders, query included. An address
  * nothing answers to gets Home, as it always has. */
 export function routeForAddress(url: string): string {
   const rest = internalRest(url) ?? "";
@@ -199,7 +199,7 @@ export function routeForAddress(url: string): string {
   const path = BY_ID.get(name)?.path;
   if (path && !path.includes(":")) return path + query;
   // A pattern with its parameters filled in is spelled as the route itself:
-  // cherri://profile/view/@name.
+  // flame://profile/view/@name.
   const filled = `/${name}`;
   const pattern = ROUTED_PAGES.some(
     (p) => p.path.includes(":") && matchPath(p.path, filled),

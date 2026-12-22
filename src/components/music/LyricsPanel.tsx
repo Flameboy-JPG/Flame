@@ -128,10 +128,10 @@ export default function LyricsPanel({
       const root = el.shadowRoot;
       if (!root) return false;
 
-      let style = root.getElementById("cherri-lyrics-tweaks");
+      let style = root.getElementById("flame-lyrics-tweaks");
       if (!style) {
         style = document.createElement("style");
-        style.id = "cherri-lyrics-tweaks";
+        style.id = "flame-lyrics-tweaks";
         root.appendChild(style);
       }
 

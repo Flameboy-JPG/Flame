@@ -30,7 +30,7 @@ const SHOW_FIELD: FormField = {
   label: "Where it shows up",
   defaultValue: "all",
   options: [
-    { value: "all", label: "Announce and log", sub: "CherriBot posts it in chat, and it goes in the audit log." },
+    { value: "all", label: "Announce and log", sub: "FlameBot posts it in chat, and it goes in the audit log." },
     { value: "log", label: "Audit log only", sub: "No chat notice." },
     { value: "chat", label: "Announce only", sub: "Nothing in the audit log." },
     { value: "none", label: "Silent", sub: "No chat notice, nothing in the audit log." },

@@ -10,7 +10,7 @@ const CHECKPOINT_EVERY_MS = 30_000;
 // After the post-deploy reconnect storm.
 const ANALYZE_AFTER_MS = 60_000;
 
-const db = new Database("./server/data/db/cherri.db");
+const db = new Database("./server/data/db/flame.db");
 db.exec("PRAGMA busy_timeout = 5000");
 
 setTimeout(() => {

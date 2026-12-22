@@ -174,7 +174,7 @@ interface Appeal {
   reviewedBy: string | null;
   reviewedAt: string | null;
   createdAt: string;
-  /** Set when this appeals one of CherriBot's infractions instead of a ban. */
+  /** Set when this appeals one of FlameBot's infractions instead of a ban. */
   warningId: string | null;
   infractionReason: string | null;
   /** What the ban said when they appealed. */
@@ -281,9 +281,9 @@ interface Props {
   onClose: () => void;
   onJumpToMessage?: (room: string, messageId: number) => void;
   onOpenProfile?: (username: string) => void;
-  /** "page" fills the cherri://mod tab instead of floating over chat. */
+  /** "page" fills the flame://mod tab instead of floating over chat. */
   variant?: "modal" | "page";
-  /** Opens straight onto this member's card (cherri://mod?u=name). */
+  /** Opens straight onto this member's card (flame://mod?u=name). */
   initialUser?: string;
 }
 
@@ -735,8 +735,8 @@ export default function ModTools({
   useEffect(() => {
     if (tab !== "deletions") return;
     const refresh = () => void loadDeletions(true);
-    window.addEventListener("cherri:account-deletions", refresh);
-    return () => window.removeEventListener("cherri:account-deletions", refresh);
+    window.addEventListener("flame:account-deletions", refresh);
+    return () => window.removeEventListener("flame:account-deletions", refresh);
   }, [tab, loadDeletions]);
 
   // The card goes first, then the panel. Bubble phase, so a dialog open on
@@ -887,7 +887,7 @@ export default function ModTools({
       const ok = await confirmDialog({
         title: "Approve appeal?",
         message: appeals.find((a) => a.id === id)?.warningId
-          ? "This excuses CherriBot's infraction and lifts any timeout it set."
+          ? "This excuses FlameBot's infraction and lifts any timeout it set."
           : "This lifts the matching device ban and clears the user's chat ban.",
         confirmText: "Approve",
         cancelText: "Cancel",
@@ -1724,7 +1724,7 @@ export default function ModTools({
                           {a.warningId && (
                             <p className="mt-2 text-[11px] text-(--text-muted)">
                               {a.infractionReason
-                                ? `CherriBot: ${a.infractionReason}. Approving excuses it and lifts its timeout.`
+                                ? `FlameBot: ${a.infractionReason}. Approving excuses it and lifts its timeout.`
                                 : "The infraction is already gone."}
                             </p>
                           )}
@@ -2018,8 +2018,8 @@ export default function ModTools({
                 </span>
                 <span className="block text-[11px] text-(--text-muted)">
                   {filterSettings.automod
-                    ? "CherriBot warns spammers, then times them out for 10 minutes, and bans anyone spamming filtered words. Staff are exempt."
-                    : "CherriBot takes no automatic action. Turn it back on once it stops misfiring."}
+                    ? "FlameBot warns spammers, then times them out for 10 minutes, and bans anyone spamming filtered words. Staff are exempt."
+                    : "FlameBot takes no automatic action. Turn it back on once it stops misfiring."}
                 </span>
               </span>
               <button

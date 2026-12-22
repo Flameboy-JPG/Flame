@@ -130,7 +130,7 @@ export default function PlayHub({
   const signUp = useCallback(() => {
     // Fern signs in with a dialog the shell draws; asking the shell for the login
     // address opens it and leaves this tab where it is.
-    if (__FERN__ && window.__cherriNavigate) window.__cherriNavigate(`${SCHEME}login?register=1`);
+    if (__FERN__ && window.__flameNavigate) window.__flameNavigate(`${SCHEME}login?register=1`);
     else navigate(`/login?register=1&next=${encodeURIComponent(matchId ? `/p?m=${matchId}` : "/p")}`);
   }, [matchId, navigate]);
 

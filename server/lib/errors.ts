@@ -12,7 +12,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 // Read per call, not once at load: bun test shares one module registry across
 // files, so a constant would freeze whatever the first importer saw.
 const webhook = () => process.env.ALERT_WEBHOOK_URL;
-const APP_URL = process.env.APP_URL ?? "cherri";
+const APP_URL = process.env.APP_URL ?? "flame";
 
 // A failing route can throw on every request. Alerting on each one would rate
 // limit the webhook, bury the first (most useful) report, and in the worst

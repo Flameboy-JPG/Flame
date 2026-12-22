@@ -167,7 +167,7 @@ const SPRING = { type: "spring", duration: 0.45, bounce: 0.18 } as const;
 const SIDE_SPRING = { type: "spring", duration: 0.5, bounce: 0.2 } as const;
 
 // One key for both halves, so a cloud-save pull restores them together.
-const SIDE_KEY = "cherri_sidebar";
+const SIDE_KEY = "flame_sidebar";
 const SIDE_DEFAULT = 248;
 const SIDE_MIN = 200;
 const SIDE_MAX = 400;
@@ -202,7 +202,7 @@ function saveSide(patch: Partial<Side>) {
   }
 }
 
-// One tab per page, as in Cherri's sidebar: a link pressed twice comes back to
+// One tab per page, as in Flame's sidebar: a link pressed twice comes back to
 // the tab it opened instead of stacking up copies.
 function goTo(s: Shell, id: string) {
   const open = s.tabs.find((t) => t.internalPath === id);
@@ -311,7 +311,7 @@ const TAB_PICK =
 const TAB_BUTTON =
   "size-6 shrink-0 items-center justify-center rounded-chip outline-none transition-all sm:group-data-[rail]/side:hidden";
 
-// ponytail: not memoised. `s` is new on every App render, as Cherri's inline
+// ponytail: not memoised. `s` is new on every App render, as Flame's inline
 // strip is; give this primitive props and memo() if a profile shows the rows.
 function TabRow({ s, tab, partner }: { s: Shell; tab: Tab; partner?: Tab }) {
   const active = tab.id === s.activeId;
@@ -506,7 +506,7 @@ function Sidebar({ s, open }: { s: Shell; open: boolean }) {
             {s.tabs.map((tab) => {
               const partnerId = s.splits[tab.id];
               // The second tab of a split is drawn in its partner's row, as
-              // in Cherri's strip.
+              // in Flame's strip.
               if (partnerId === undefined && partners.includes(tab.id)) return null;
               return (
                 <TabRow
@@ -576,7 +576,7 @@ function Sidebar({ s, open }: { s: Shell; open: boolean }) {
   );
 }
 
-// ponytail: appears and goes without the height spring Cherri's bar has; each
+// ponytail: appears and goes without the height spring Flame's bar has; each
 // frame of that reflows the page under it.
 function BookmarksBar({ s }: { s: Shell }) {
   if (s.bookmarks.length === 0) return null;

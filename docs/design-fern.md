@@ -2,7 +2,7 @@
 
 How Fern looks, and the class strings that make it look that way. This is the one place Fern's look is written down: `CLAUDE.md` imports this file, and `src/lib/ui.test.ts` fails if the tables below and `FERN_UI` / the `FERN_*` constants in `src/lib/ui.ts` disagree, so change both together.
 
-Fern is the same tree as Cherri built with `BRAND=fern`: the same features, backend, accounts and tokens under a different shell and skin. Cherri's look is in `docs/design-cherri.md`. Rules that hold on both sites (tokens only, status colors, icons, dialogs, phones, the shadow root, performance) are in `CLAUDE.md` and are not repeated here.
+Fern is the same tree as Flame built with `BRAND=fern`: the same features, backend, accounts and tokens under a different shell and skin. Flame's look is in `docs/design-flame.md`. Rules that hold on both sites (tokens only, status colors, icons, dialogs, phones, the shadow root, performance) are in `CLAUDE.md` and are not repeated here.
 
 ## Character
 Soft and roomy. Controls are pills, cards are large-radius and borderless, and one pastel accent fills whatever is selected: the active tab, the picked option, the primary button. A mint-tinted near-black with mint by default. The shell is a sidebar of tabs and links, a slim top bar with the address pill in its middle, and one rounded content panel. Things move on a spring. The new tab is a script wordmark, a search pill and a dock of shortcuts over a starfield, and nothing else: no AI button, no widgets.
@@ -10,13 +10,13 @@ Soft and roomy. Controls are pills, cards are large-radius and borderless, and o
 ## How Fern gets its look
 Five mechanisms, in the order to reach for them. The further down the list, the more there is to maintain.
 
-1. **Tokens.** Fern's theme block in `src/App.css` (`[data-theme="mint"]`: the page never carries the site's name as a theme, see `FERN_THEME_ATTR` in `src/lib/settings.ts`) sets the same 15 tokens every Cherri theme sets. Fern code uses tokens only, which is why every Cherri theme also works in Fern.
+1. **Tokens.** Fern's theme block in `src/App.css` (`[data-theme="mint"]`: the page never carries the site's name as a theme, see `FERN_THEME_ATTR` in `src/lib/settings.ts`) sets the same 15 tokens every Flame theme sets. Fern code uses tokens only, which is why every Flame theme also works in Fern.
 2. **Radius remap.** `rounded-md` / `-lg` / `-xl` / `-2xl` compile to CSS variables, and the Fern build sets four larger values on the shadow host (`src/main.tsx`: .875rem, 1.125rem, 1.5rem, 2rem). Every shared page is re-rounded with no edit. Leave existing `rounded-*` classes in shared files alone.
 3. **Recipes.** In a Fern build the exports of `src/lib/ui.ts` are the strings below. Shared code that imports a recipe gets the right one for free.
-4. **A class ternary** in a shared file, for the few places 1 to 3 do not reach: `__FERN__ ? "…" : "…"`, the Cherri side unchanged byte for byte.
-5. **A Fern layout.** A module in `src/v2/` (neutral file name), picked with the build-time global and a lazy import so Cherri's bundle drops it: `const Shell = __FERN__ ? lazy(() => import("./v2/Shell")) : null`. Never gate a layout on a constant imported from `src/lib/brand.ts`; that ships both sites' code to both.
+4. **A class ternary** in a shared file, for the few places 1 to 3 do not reach: `__FERN__ ? "…" : "…"`, the Flame side unchanged byte for byte.
+5. **A Fern layout.** A module in `src/v2/` (neutral file name), picked with the build-time global and a lazy import so Flame's bundle drops it: `const Shell = __FERN__ ? lazy(() => import("./v2/Shell")) : null`. Never gate a layout on a constant imported from `src/lib/brand.ts`; that ships both sites' code to both.
 
-A change that only Fern should see is made with one of these and never by editing what Cherri renders.
+A change that only Fern should see is made with one of these and never by editing what Flame renders.
 
 ## Color
 The default theme, `fern`:
@@ -46,7 +46,7 @@ The default theme, `fern`:
 - The script face is Euphoria Script, loaded from Google Fonts with only the letters a word needs (`&text=`). It is for the "fern" wordmark and a page's one script title ("settings"). Never for body text.
 
 ## Shape and depth
-- `rounded-pill` for a button, an input and a search bar; `rounded-chip` for what is 32px tall or less: an icon button, a menu row, a chip, a tooltip. Both are a full pill on Fern. They read `--radius-pill` and `--radius-chip`, which only Cherri sets (`src/main.tsx`: .75rem and .5rem, with its cards at 1rem and dialogs at 1.25rem), so Cherri wears the look squarer with no edit here. A control nested in another takes the smaller one (the send button in the search bar, a step in the tour's track). `rounded-full` is for what is round on both sites: avatars, switches, dots, count badges. A tag is `rounded-md`. `rounded-3xl` cards and popovers, `rounded-4xl` dialogs, `rounded-[10px]` for the content panel, `rounded-[18px]` for a two-line tile (a pill that tall turns into a stadium).
+- `rounded-pill` for a button, an input and a search bar; `rounded-chip` for what is 32px tall or less: an icon button, a menu row, a chip, a tooltip. Both are a full pill on Fern. They read `--radius-pill` and `--radius-chip`, which only Flame sets (`src/main.tsx`: .75rem and .5rem, with its cards at 1rem and dialogs at 1.25rem), so Flame wears the look squarer with no edit here. A control nested in another takes the smaller one (the send button in the search bar, a step in the tour's track). `rounded-full` is for what is round on both sites: avatars, switches, dots, count badges. A tag is `rounded-md`. `rounded-3xl` cards and popovers, `rounded-4xl` dialogs, `rounded-[10px]` for the content panel, `rounded-[18px]` for a two-line tile (a pill that tall turns into a stadium).
 - Cards have no border. A surface is told from the one under it by its fill, one step up the ladder.
 - One shadow, for what floats (popover, dialog, toast): `shadow-[0_14px_32px_rgb(0_0_0/0.4)]`. Floating panels are `bg-(--bg-base)/90` with `backdrop-blur-xl`.
 - Selected is the accent fill with black text, or `ring-1 ring-(--accent)` on a tile.
@@ -97,14 +97,14 @@ Page patterns (Fern-only code; exported from `src/lib/ui.ts`)
 - **Content panel**: every tab stays mounted; the panel is the only thing between the bars and the page.
 - **Media pill**: cover, a title that loops if it is too long, the position as a stroke round the pill's outline, controls that open on hover, lyrics in a popout. It follows the player or a tab's own audio or video.
 - **Settings** is a page in a tab (`fern://settings`), not a modal. **Sign-in** is a dialog, never a page in a tab.
-- **The first-run tour** is a numbered stepper (`src/v2/Tour.tsx`): a track of steps with the accent pill sliding to the current one and showing its name, a tick drawn on each finished step, the text sliding across while the card eases to its new height, Back and Next below. What the steps say, and when the tour opens, is shared with Cherri in `src/components/Onboarding.tsx`. Reach for the same pattern for any short sequence of screens.
+- **The first-run tour** is a numbered stepper (`src/v2/Tour.tsx`): a track of steps with the accent pill sliding to the current one and showing its name, a tick drawn on each finished step, the text sliding across while the card eases to its new height, Back and Next below. What the steps say, and when the tour opens, is shared with Flame in `src/components/Onboarding.tsx`. Reach for the same pattern for any short sequence of screens.
 - **Phones**: below `sm` the tab list is a strip under the top bar and the links are the bottom bar. Same markup, `max-sm:` classes.
 
 ## Page layouts
 - **Centred pages** (Games, Marketplace, Profile, Members, Tools, Extensions, Changelog, Achievements): `FERN_PAGE` or `FERN_PAGE_WIDE`, a title, a `FERN_SEARCH` pill, chips with counts for categories, then `rounded-3xl` cards. List pages use `max-w-2xl`; grids take the wide column.
 - **Settings**: a script title, a 220px section list beside one open section (`?s=` in the address), groups as cards. Below `sm` the list is a chip row.
 - **Fern AI**: a conversation rail (264px, or 56px), a centred 48rem column, a pill composer.
-- **Chat, Music, Profile**: Cherri's layouts, kept as they are. They get Fern's look from the tokens, the radius remap and the recipes, and are not redesigned (the owner looked at them on the beta and called them fine). A change to one of them is a change to both sites.
+- **Chat, Music, Profile**: Flame's layouts, kept as they are. They get Fern's look from the tokens, the radius remap and the recipes, and are not redesigned (the owner looked at them on the beta and called them fine). A change to one of them is a change to both sites.
 - **Mod panel, Activity**: stay wide and dense; only surfaces change.
 
 ## Motion
@@ -130,9 +130,9 @@ One thing loops while it is on screen, because it stands for waiting: the lattic
 | Wordmark blur-in | already in `src/v2/NewTab.tsx` | new tab |
 | Accent cross-fade | already in `src/main.tsx` | whole app |
 
-In a file both sites share, gate each use on the build-time global so Cherri's bundle drops the kit: `{__FERN__ && on && <Glide id="..." />}`, `className={__FERN__ ? "spot ..." : "..."}`.
+In a file both sites share, gate each use on the build-time global so Flame's bundle drops the kit: `{__FERN__ && on && <Glide id="..." />}`, `className={__FERN__ ? "spot ..." : "..."}`.
 
-## What Fern-only code may write that Cherri's rules forbid
+## What Fern-only code may write that Flame's rules forbid
 - `text-[13px]` for UI and `text-[15px]` for the new-tab input.
 - `rounded-pill` and `rounded-chip` controls, `rounded-3xl` cards, `rounded-4xl` dialogs, `rounded-[10px]` and `rounded-[18px]` as above.
 - `hover:opacity-85` on accent fills, `active:scale-*` for press feedback, `size-*` on buttons.
@@ -144,11 +144,11 @@ Tokens, status colors, `text-black` on a `bg-(--accent)` fill and `disabled:opac
 ## Do
 - Reach for the mechanisms in order: tokens, the radius remap and the recipes cover most of a page before any Fern-only class is written.
 - Give a page one title, one search pill and cards; put choices in chips or the slider.
-- Say "Fern" through `NAME` from `src/lib/brand.ts`, and the scheme through `SCHEME` / `isInternalUrl()` from `src/lib/internalPages.ts`. Both sites accept `fern://` and `cherri://`. No screen on Fern names Cherri, apart from the theme called Cherri and the bot called CherriBot: text the server sends with the other name in it (shop item names) goes through a helper like `shopText()` in `src/lib/shop.ts`, and a list that is one site's own (the changelog) is picked with `__FERN__`.
+- Say "Fern" through `NAME` from `src/lib/brand.ts`, and the scheme through `SCHEME` / `isInternalUrl()` from `src/lib/internalPages.ts`. Both sites accept `fern://` and `flame://`. No screen on Fern names Flame, apart from the theme called Flame and the bot called FlameBot: text the server sends with the other name in it (shop item names) goes through a helper like `shopText()` in `src/lib/shop.ts`, and a list that is one site's own (the changelog) is picked with `__FERN__`.
 
 ## Do not
 - Do not put a border on a card, or an outline-only control on one.
-- Do not write a `rounded-md` to `rounded-2xl` in Fern-only code expecting Cherri's size; it is remapped. Write the Fern radius you mean.
-- Do not rename `cherri_*` storage keys, `cherri:*` events or `__cherri*` globals. They are contracts with the server and saved data, on both sites.
-- Do not put "fern" or "cherri" in a file, chunk or asset name.
-- Do not put `{NAME}` in the middle of JSX text that Cherri also renders: it splits the text node and shifts Cherri's pixels. Build the sentence as one template string.
+- Do not write a `rounded-md` to `rounded-2xl` in Fern-only code expecting Flame's size; it is remapped. Write the Fern radius you mean.
+- Do not rename `flame_*` storage keys, `flame:*` events or `__flame*` globals. They are contracts with the server and saved data, on both sites.
+- Do not put "fern" or "flame" in a file, chunk or asset name.
+- Do not put `{NAME}` in the middle of JSX text that Flame also renders: it splits the text node and shifts Flame's pixels. Build the sentence as one template string.

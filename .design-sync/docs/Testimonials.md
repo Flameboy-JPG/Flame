@@ -1,12 +1,12 @@
 ---
 category: Parts
 ---
-Cherri's home marquee: a row of quote cards that scrolls sideways and pauses on hover.
+Flame's home marquee: a row of quote cards that scrolls sideways and pauses on hover.
 
 ```jsx
-const { SiteFrame, Testimonials } = window.CherriFern;
+const { SiteFrame, Testimonials } = window.FlameFern;
 
-<SiteFrame site="cherri" style={{ height: 200 }}>
+<SiteFrame site="flame" style={{ height: 200 }}>
   <div className="w-full mask-x-from-90% mask-x-to-100%">
     <Testimonials />
   </div>

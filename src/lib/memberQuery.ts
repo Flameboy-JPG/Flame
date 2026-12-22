@@ -15,7 +15,7 @@
 export interface MemberFilters {
   text: string[];
   /** Handles from `@name` terms. Matched against the username in full, never
-   * as a substring, so `@cherri` finds cherri and not cherribot. */
+   * as a substring, so `@flame` finds flame and not flamebot. */
   exact: string[];
   roles: string[];
   badges: string[];

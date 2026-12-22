@@ -27,12 +27,12 @@ test("notices name the member and outcome, never the moderator", () => {
   expect(modNoticeText("excused", "sam")).toBe("✅ @sam had an infraction excused.");
 });
 
-test("CherriBot names itself on automatic actions", () => {
-  expect(modNoticeText("muted", "sam", { minutes: 1440, by: "CherriBot", reason: "spam" })).toBe(
-    "🔇 @sam was timed out for 1 day by CherriBot. Reason: spam",
+test("FlameBot names itself on automatic actions", () => {
+  expect(modNoticeText("muted", "sam", { minutes: 1440, by: "FlameBot", reason: "spam" })).toBe(
+    "🔇 @sam was timed out for 1 day by FlameBot. Reason: spam",
   );
-  expect(modNoticeText("banned", "sam", { by: "CherriBot" })).toBe(
-    "🔨 @sam was permanently banned by CherriBot.",
+  expect(modNoticeText("banned", "sam", { by: "FlameBot" })).toBe(
+    "🔨 @sam was permanently banned by FlameBot.",
   );
 });
 

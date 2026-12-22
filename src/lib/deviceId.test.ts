@@ -42,7 +42,7 @@ function install(seed: Seed = {}, reply: Reply = () => ({ status: 200, did: MINT
   const ls = new Map(Object.entries(seed.ls ?? {}));
   const idb = new Map<string, unknown>(seed.idb ? [["did", new TextEncoder().encode(seed.idb)]] : []);
   const cache = new Map<string, string>(seed.cache ? [["https://app.test/__k/d", seed.cache]] : []);
-  const jar = new Map<string, string>(seed.cookie ? [["cherri_dev", encodeURIComponent(seed.cookie)]] : []);
+  const jar = new Map<string, string>(seed.cookie ? [["flame_dev", encodeURIComponent(seed.cookie)]] : []);
   const calls: string[][] = [];
   const request = <T,>(value: () => T) => {
     const req = { result: undefined as T | undefined, onsuccess: null as (() => void) | null, onerror: null };
@@ -108,10 +108,10 @@ function install(seed: Seed = {}, reply: Reply = () => ({ status: 200, did: MINT
     },
   });
   const stores = () => ({
-    ls: ls.get("cherri_dev"),
+    ls: ls.get("flame_dev"),
     idb: idb.has("did") ? new TextDecoder().decode(idb.get("did") as Uint8Array) : undefined,
     cache: cache.get("https://app.test/__k/d"),
-    cookie: jar.has("cherri_dev") ? decodeURIComponent(jar.get("cherri_dev")!) : undefined,
+    cookie: jar.has("flame_dev") ? decodeURIComponent(jar.get("flame_dev")!) : undefined,
   });
   return { calls, stores, ls };
 }
@@ -130,7 +130,7 @@ test("empty stores: hello with nothing, then the minted token goes into all four
 });
 
 test("localStorage cleared but IndexedDB kept: reseeded with no request while the last hello is fresh", async () => {
-  const env = install({ idb: OLD, ls: { cherri_dev_hello: String(Date.now() - HOUR) } });
+  const env = install({ idb: OLD, ls: { flame_dev_hello: String(Date.now() - HOUR) } });
   const { ensureDid, readDidSync } = await fresh("reseed");
   expect(await ensureDid()).toEqual({ did: OLD, mask: 2 });
   expect(env.calls).toEqual([]);
@@ -139,14 +139,14 @@ test("localStorage cleared but IndexedDB kept: reseeded with no request while th
 });
 
 test("a stale hello is repeated even when every store agrees", async () => {
-  const env = install({ ...{ idb: OLD, cache: OLD, cookie: OLD }, ls: { cherri_dev: OLD, cherri_dev_hello: String(Date.now() - 13 * HOUR) } }, () => ({ status: 200, did: OLD }));
+  const env = install({ ...{ idb: OLD, cache: OLD, cookie: OLD }, ls: { flame_dev: OLD, flame_dev_hello: String(Date.now() - 13 * HOUR) } }, () => ({ status: 200, did: OLD }));
   const { ensureDid } = await fresh("stale");
   expect(await ensureDid()).toEqual({ did: OLD, mask: 15 });
   expect(env.calls).toEqual([[OLD]]);
 });
 
 test("two different tokens: hello gets both and its answer overwrites every store", async () => {
-  const env = install({ ls: { cherri_dev: NEW, cherri_dev_hello: String(Date.now()) }, idb: OLD, cookie: NEW }, (have) => ({
+  const env = install({ ls: { flame_dev: NEW, flame_dev_hello: String(Date.now()) }, idb: OLD, cookie: NEW }, (have) => ({
     status: 200,
     did: have.includes(OLD) ? OLD : MINTED,
   }));
@@ -157,7 +157,7 @@ test("two different tokens: hello gets both and its answer overwrites every stor
 });
 
 test("a store that throws does not stop the other three", async () => {
-  const env = install({ cache: OLD, ls: { cherri_dev_hello: String(Date.now()) } }, undefined, "idb");
+  const env = install({ cache: OLD, ls: { flame_dev_hello: String(Date.now()) } }, undefined, "idb");
   const { ensureDid } = await fresh("broken");
   expect(await ensureDid()).toEqual({ did: OLD, mask: 4 });
   expect(env.calls).toEqual([]);
@@ -171,7 +171,7 @@ test("a 404 backs off for 30 minutes and still answers with the local token", as
   const first = await fresh("backoff-1");
   expect(await first.ensureDid()).toEqual({ did: OLD, mask: 8 });
   expect(env.calls.length).toBe(1);
-  expect(env.ls.get("cherri_dev_hello")).toMatch(/^\d+!$/);
+  expect(env.ls.get("flame_dev_hello")).toMatch(/^\d+!$/);
   // The one local token is still spread to the other stores.
   expect(env.stores()).toEqual(all(OLD));
 
@@ -181,7 +181,7 @@ test("a 404 backs off for 30 minutes and still answers with the local token", as
   expect(env.calls.length).toBe(1);
 
   // Past the window it asks again.
-  env.ls.set("cherri_dev_hello", `${Date.now() - 31 * 60_000}!`);
+  env.ls.set("flame_dev_hello", `${Date.now() - 31 * 60_000}!`);
   const third = await fresh("backoff-3");
   await third.ensureDid();
   expect(env.calls.length).toBe(2);
@@ -194,7 +194,7 @@ test("with nothing local and no server the answer is empty, not a made-up token"
 });
 
 test("adoptDid writes all four without a request, after the tab's own settle", async () => {
-  const env = install({ ls: { cherri_dev: NEW, cherri_dev_hello: String(Date.now()) } });
+  const env = install({ ls: { flame_dev: NEW, flame_dev_hello: String(Date.now()) } });
   const { adoptDid, ensureDid, readDidSync } = await fresh("adopt");
   const settling = ensureDid();
   const adopting = adoptDid(OLD);
@@ -227,10 +227,10 @@ test("with no token at all a failed hello is asked again after two minutes, give
   const random = Math.random;
   const stampWith = async (r: number, tag: string) => {
     Math.random = () => r;
-    env.ls.delete("cherri_dev_hello");
+    env.ls.delete("flame_dev_hello");
     const before = Date.now();
     await (await fresh(tag)).ensureDid();
-    return parseInt(env.ls.get("cherri_dev_hello")!, 10) - before;
+    return parseInt(env.ls.get("flame_dev_hello")!, 10) - before;
   };
   try {
     // The stamp moves, not the wait: 36 s early to 36 s late.
@@ -243,17 +243,17 @@ test("with no token at all a failed hello is asked again after two minutes, give
   }
   const calls = env.calls.length;
 
-  env.ls.set("cherri_dev_hello", `${Date.now() - 60_000}!`);
+  env.ls.set("flame_dev_hello", `${Date.now() - 60_000}!`);
   await (await fresh("new-1m")).ensureDid();
   expect(env.calls.length).toBe(calls);
 
-  env.ls.set("cherri_dev_hello", `${Date.now() - 3 * 60_000}!`);
+  env.ls.set("flame_dev_hello", `${Date.now() - 3 * 60_000}!`);
   await (await fresh("new-3m")).ensureDid();
   expect(env.calls.length).toBe(calls + 1);
 });
 
 test("with a local token the same failure still waits 30 minutes", async () => {
-  const env = install({ idb: OLD, ls: { cherri_dev_hello: `${Date.now() - 3 * 60_000}!` } }, () => ({ status: 503 }));
+  const env = install({ idb: OLD, ls: { flame_dev_hello: `${Date.now() - 3 * 60_000}!` } }, () => ({ status: 503 }));
   const { ensureDid } = await fresh("local-3m");
   expect((await ensureDid()).did).toBe(OLD);
   expect(env.calls).toEqual([]);
@@ -285,7 +285,7 @@ test("hello waits for the API base before asking", async () => {
 });
 
 test("adoptDid keeps an older token the browser already has", async () => {
-  const env = install({ ls: { cherri_dev: OLD, cherri_dev_hello: String(Date.now()) }, idb: OLD, cache: OLD, cookie: OLD });
+  const env = install({ ls: { flame_dev: OLD, flame_dev_hello: String(Date.now()) }, idb: OLD, cache: OLD, cookie: OLD });
   const { adoptDid, ensureDid, readDidSync } = await fresh("adopt-keep");
   await ensureDid();
   await adoptDid(NEW);
@@ -296,7 +296,7 @@ test("adoptDid keeps an older token the browser already has", async () => {
 
 test("adoptDid during a settle compares with the token the settle lands on", async () => {
   // localStorage was cleared; IndexedDB still has the older token.
-  const env = install({ idb: OLD, ls: { cherri_dev_hello: String(Date.now()) } }, (have) => ({
+  const env = install({ idb: OLD, ls: { flame_dev_hello: String(Date.now()) } }, (have) => ({
     status: 200,
     did: [...have].sort()[0] ?? MINTED,
   }));
@@ -328,7 +328,7 @@ function heldLock() {
 describe("adoptDid never replaces an older id held in any store", () => {
   test("after a settle that timed out on another tab's lock", async () => {
     // localStorage was cleared; IndexedDB has the older token.
-    const env = install({ idb: OLD, ls: { cherri_dev_hello: String(Date.now()) } }, (have) => ({
+    const env = install({ idb: OLD, ls: { flame_dev_hello: String(Date.now()) } }, (have) => ({
       status: 200,
       did: [...have].sort()[0] ?? MINTED,
     }));
@@ -345,7 +345,7 @@ describe("adoptDid never replaces an older id held in any store", () => {
   });
 
   test("when that settle's hello failed too", async () => {
-    const env = install({ idb: OLD, ls: { cherri_dev_hello: String(Date.now()) } }, () => ({ status: 503 }));
+    const env = install({ idb: OLD, ls: { flame_dev_hello: String(Date.now()) } }, () => ({ status: 503 }));
     const release = heldLock();
     const { adoptDid, ensureDid, readDidSync } = await fresh("adopt-timeout-offline");
     await ensureDid();

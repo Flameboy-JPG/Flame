@@ -4,7 +4,7 @@ import * as schema from "./schema";
 
 // Exported for the shutdown path only (PRAGMA optimize on the way out).
 // Everything else goes through drizzle.
-export const sqlite = new Database("./server/data/db/cherri.db");
+export const sqlite = new Database("./server/data/db/flame.db");
 // WAL allows one writer at a time. Without a busy timeout SQLite gives up the
 // instant it hits a held write lock and throws SQLITE_BUSY ("database is
 // locked") rather than waiting -- with chat, presence and SSE all writing

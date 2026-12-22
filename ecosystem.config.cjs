@@ -1,5 +1,5 @@
 /**
- * pm2 process definition for the Cherri backend.
+ * pm2 process definition for the Flame backend.
  *
  *   pm2 start ecosystem.config.cjs     # first run
  *   pm2 reload v3                      # after a deploy

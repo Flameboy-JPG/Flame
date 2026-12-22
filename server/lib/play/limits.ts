@@ -5,7 +5,7 @@
 export const SOCKETS_PER_IDENTITY = 4;
 export const SOCKETS_PER_ADDRESS = 300;
 export const JOINS_PER_ADDRESS_PER_MINUTE = 240;
-// Cards one account may have CherriBot post in #playables: a public match started, or a
+// Cards one account may have FlameBot post in #playables: a public match started, or a
 // code room's thread opened. One a minute is faster than any real game fills and ends.
 // ponytail: per process, so each server process that takes these routes allows this many.
 export const CARDS_PER_WINDOW = 5;

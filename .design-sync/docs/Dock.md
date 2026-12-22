@@ -4,7 +4,7 @@ category: Parts
 Fern's row of round shortcut icons on a pill, which grow as the mouse nears them; the new tab's shortcuts.
 
 ```jsx
-const { SiteFrame, Dock } = window.CherriFern;
+const { SiteFrame, Dock } = window.FlameFern;
 
 <SiteFrame site="fern" style={{ height: 200 }}>
   <Dock

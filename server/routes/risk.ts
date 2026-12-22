@@ -64,7 +64,7 @@ import { invalidateUser } from "../lib/userCache";
 import { CROWDED_DEVICE_ACCOUNTS, cleanDeviceKey, findStrongAltLinks, hwUsable } from "../lib/userDevices";
 import { deviceHoldersAccess, isAutobanReason, liftAccountBan } from "./moderation";
 
-// The risk console and dossier (cherri://mod → Risk, and the dossier on a
+// The risk console and dossier (flame://mod → Risk, and the dossier on a
 // profile). What each staff tier may read is decided in lib/riskView.ts, never
 // here: every response goes through its shapers.
 //
@@ -1099,7 +1099,7 @@ export async function riskRoutes(fastify: FastifyInstance) {
       .limit(PAGE_MAX);
     if (undos.some((u) => Number(obj(parseJson(u.detail)).eventId) === eventId))
       return reply.status(409).send({ error: "Already undone" });
-    // Undo lifts the ban in force, so it must still be CherriBot's: a ban a
+    // Undo lifts the ban in force, so it must still be FlameBot's: a ban a
     // person placed since is theirs to lift.
     const [current] = await db
       .select({ until: users.chatBannedUntil, reason: users.banReason })

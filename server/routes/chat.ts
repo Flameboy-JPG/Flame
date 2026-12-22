@@ -53,7 +53,7 @@ import {
   spamStrike,
 } from "../lib/automod";
 import {
-  CHERRIBOT_ACTOR,
+  FLAMEBOT_ACTOR,
   automodTimeout,
   automodWarn,
   automodWarnInfraction,
@@ -80,7 +80,7 @@ import { scanImageForLinks } from "../lib/imageLinkScan";
 import { shrinkChatImage } from "../lib/chatImage";
 import { checkForbiddenContent, hasSuspicionSignal, refusalMessage } from "../lib/contentFilter";
 import { classifyErp } from "../lib/contentFilterAi";
-import { CHERRIBOT_ID, isBotCommand, MAX_QUESTION, postAsCherribot, runBotCommand } from "../lib/cherribot";
+import { FLAMEBOT_ID, isBotCommand, MAX_QUESTION, postAsFlamebot, runBotCommand } from "../lib/flamebot";
 import {
   canManageAudit,
   canUseAsAuditChannel,
@@ -340,7 +340,7 @@ export async function canViewChannel(
   return userHasAnyRole(userId, viewRoleIds);
 }
 
-// Cherribot's log entries are authored by an account with no permissions, so
+// Flamebot's log entries are authored by an account with no permissions, so
 // the hierarchy check that protects staff messages waves through anyone with
 // MANAGE_MESSAGES. Only whoever may configure a log may delete from it.
 async function logChannelDeleteError(
@@ -647,11 +647,11 @@ async function ensureDefaultChannel(userId: string) {
 }
 
 // Someone who keeps throwing filtered words at the filter is trying to get
-// past it, not slipping up: CherriBot bans them, appealably. Staff are
+// past it, not slipping up: FlameBot bans them, appealably. Staff are
 // exempt, and the permission lookup only runs on the rare trip.
 async function automodFilterSpam(userId: string, room: string) {
   if (can(await getEffectivePermissions({ id: userId }), MODERATOR_PERMISSIONS)) return;
-  await banAccount(CHERRIBOT_ACTOR, userId, {
+  await banAccount(FLAMEBOT_ACTOR, userId, {
     days: 0,
     reason: FILTER_SPAM_REASON,
     noAppeal: false,
@@ -701,7 +701,7 @@ function reportFilterHit(
     .catch(() => {});
 }
 
-// Only cherri builds (and silently jitsi) may be linked, in every channel
+// Only flame builds (and silently jitsi) may be linked, in every channel
 // that hasn't opted into any link. A blocked attempt reaches staff like a
 // word-filter hit, but doesn't count toward the automod ban: someone retrying
 // an ordinary link shouldn't get banned for not knowing the rule.
@@ -1520,8 +1520,8 @@ export async function chatRoutes(fastify: FastifyInstance) {
       if (mentions.length)
         conds.push(or(...mentions.map((name) => likeContains(messages.content, `@${name}`)))!);
       if (has.length) conds.push(or(...has.map((h) => SEARCH_HAS[h as SearchHas]))!);
-      if (author === "bot") conds.push(eq(messages.fromUserId, CHERRIBOT_ID));
-      if (author === "user") conds.push(ne(messages.fromUserId, CHERRIBOT_ID));
+      if (author === "bot") conds.push(eq(messages.fromUserId, FLAMEBOT_ID));
+      if (author === "user") conds.push(ne(messages.fromUserId, FLAMEBOT_ID));
       if (afterMs !== null) conds.push(gte(messages.id, await messageIdBound(new Date(afterMs).toISOString())));
       if (beforeMs !== null) conds.push(lt(messages.id, await messageIdBound(new Date(beforeMs).toISOString())));
       if (cursor) conds.push(lt(messages.id, cursor));
@@ -1936,7 +1936,7 @@ export async function chatRoutes(fastify: FastifyInstance) {
       const screened = await screenContent(screenUser, perms, arg, screenCtx);
       if (screened) return reply.status(screened.status).send(screened.body);
     }
-    const inserted = await postAsCherribot(
+    const inserted = await postAsFlamebot(
       channel.name,
       result.content,
       body?.replyToId ?? null,

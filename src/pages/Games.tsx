@@ -42,11 +42,11 @@ import { BTN_ICON, CARD } from "../lib/ui";
 import { Pop } from "../v2/Fx";
 
 // Fern arranges this page differently. The bare global, so each build drops
-// the other arrangement. The brand and not the look: Cherri wearing the look
+// the other arrangement. The brand and not the look: Flame wearing the look
 // keeps its own games page.
 const GamesLayout = __FERN_BRAND__ ? lazy(() => import("../v2/GamesLayout")) : null;
 
-const RECENT_KEY = "cherri_recent";
+const RECENT_KEY = "flame_recent";
 const MAX_RECENT = 12;
 
 interface Game {
@@ -81,28 +81,28 @@ const ARCADE_SYSTEM_LABELS: Record<string, string> = {
 };
 const ARCADE_SYSTEM_ORDER = Object.keys(ARCADE_SYSTEM_LABELS);
 
-// Static catalogs mirrored from the cherrigames repo. The JSON lives in
+// Static catalogs mirrored from the flamegames repo. The JSON lives in
 // public/assets/json/*.json; each entry's `img`/`url` is a repo-root
-// path. On the server the cherrigames repo is cloned into
+// path. On the server the flamegames repo is cloned into
 // `public/stores/`, so every path is prefixed with `/stores` at load
 // time — that keeps the JSON files identical to the upstream repo.
-// Game HTML lives under /stores (cherrigames repo mirrored server-side);
+// Game HTML lives under /stores (flamegames repo mirrored server-side);
 // cover artwork lives under /covers on the same host. The JSON files ship
 // upstream-style paths like `/img/<catalog>/foo.png` and `/<catalog>/foo.html`,
 // so we rewrite `/img/...` → `/covers/...` and prefix the rest with /stores.
-const CHERRIGAMES_HTML_BASE = "/stores";
-const CHERRIGAMES_COVER_BASE = "/covers";
-const CHERRIGAMES_CATALOGS: { id: string; label: string }[] = [
+const FLAMEGAMES_HTML_BASE = "/stores";
+const FLAMEGAMES_COVER_BASE = "/covers";
+const FLAMEGAMES_CATALOGS: { id: string; label: string }[] = [
   { id: "ckv", label: "CKV" },
   { id: "seraph", label: "Seraph" },
   { id: "truffled", label: "Truffled" },
   { id: "ugs", label: "UGS" },
   { id: "gn-math", label: "GN Math" },
 ];
-const CHERRIGAMES_IDS = new Set(CHERRIGAMES_CATALOGS.map((c) => c.id));
+const FLAMEGAMES_IDS = new Set(FLAMEGAMES_CATALOGS.map((c) => c.id));
 
-type CherrigamesId = (typeof CHERRIGAMES_CATALOGS)[number]["id"];
-type SourceId = "fruit" | "gmshelf" | "emulator" | "arcade" | CherrigamesId;
+type FlamegamesId = (typeof FLAMEGAMES_CATALOGS)[number]["id"];
+type SourceId = "fruit" | "gmshelf" | "emulator" | "arcade" | FlamegamesId;
 
 // The games library (x8rr/games). Its list ships with the app
 // (scripts/build-fruit.ts); the backend serves the files at /fruit/.
@@ -111,7 +111,7 @@ const FRUIT_BASE = "/fruit/";
 type FilterId = "all" | "favorites" | "recent";
 
 // Fern's layout: the three filters as its sections, in its order and under its
-// names, and the sources of Cherri's dropdown as chips (the catalogs follow).
+// names, and the sources of Flame's dropdown as chips (the catalogs follow).
 const VIEWS: [FilterId, string][] = [
   ["all", "Browse"],
   ["recent", "Recents"],
@@ -126,7 +126,7 @@ const SOURCES: { id: SourceId; label: string }[] = [
 // "Display legacy games" is on in Settings.
 const LEGACY_SOURCES: { id: SourceId; label: string }[] = [
   { id: "gmshelf", label: "GMShelf" },
-  ...CHERRIGAMES_CATALOGS,
+  ...FLAMEGAMES_CATALOGS,
 ];
 const LEGACY_IDS = new Set(LEGACY_SOURCES.map((s) => s.id));
 
@@ -137,7 +137,7 @@ export interface RecentGame {
   system?: string;
 }
 
-// Older clients stored `cherri_recent` as a bare array of launch strings; a
+// Older clients stored `flame_recent` as a bare array of launch strings; a
 // string entry here is migrated in-place to a card with no artwork.
 function getRecent(): RecentGame[] {
   const raw = readJson<unknown>(RECENT_KEY, []);
@@ -203,9 +203,9 @@ function gameHref(game: Game): string {
 
 // Fern opens a game in a tab of its own and leaves this page where it was.
 // False when there is no shell to ask (the page on its own route); the caller
-// then moves this page to the game, as Cherri always does.
+// then moves this page to the game, as Flame always does.
 function openInTab(href: string): boolean {
-  const open = window.__cherriOpenTab ?? window.parent?.__cherriOpenTab;
+  const open = window.__flameOpenTab ?? window.parent?.__flameOpenTab;
   const url = addressForRoute(href)?.url;
   if (!open || !url) return false;
   open(url);
@@ -344,7 +344,7 @@ function GameCard({
       </Link>
     );
   return (
-    // Link, not a bare <a>: inside a Cherri tab the page runs under that tab's
+    // Link, not a bare <a>: inside a Flame tab the page runs under that tab's
     // MemoryRouter, and a native anchor would navigate the top frame and drop
     // the user out of the shell. Link still renders an <a href>, so
     // middle/ctrl-click to open a real browser tab keeps working.
@@ -641,12 +641,12 @@ export default function Games() {
     }
   }, []);
 
-  const loadCherrigames = useCallback(async (catalog: CherrigamesId) => {
+  const loadFlamegames = useCallback(async (catalog: FlamegamesId) => {
     setLoading(true);
     setError(null);
     try {
       const res = await fetch(assetUrl(`assets/json/${catalog}.json`));
-      if (!res.ok) throw new Error(`cherrigames ${catalog} ${res.status}`);
+      if (!res.ok) throw new Error(`flamegames ${catalog} ${res.status}`);
       const list = (await res.json()) as Array<{
         name: string;
         img: string;
@@ -662,11 +662,11 @@ export default function Games() {
           // at whatever origin the bundle happens to be sitting on.
           img: mediaUrl(
             g.img.startsWith("/img/")
-              ? `${CHERRIGAMES_COVER_BASE}${g.img.slice(4)}`
+              ? `${FLAMEGAMES_COVER_BASE}${g.img.slice(4)}`
               : g.img,
           ),
           launch: mediaUrl(
-            g.url.startsWith("/") ? `${CHERRIGAMES_HTML_BASE}${g.url}` : g.url,
+            g.url.startsWith("/") ? `${FLAMEGAMES_HTML_BASE}${g.url}` : g.url,
           ),
           store: catalog,
         })),
@@ -690,7 +690,7 @@ export default function Games() {
       const body = (await res.json()) as {
         games: Array<{ id: string; title: string; cover: string | null; path: string }>;
       };
-      // mediaUrl() for the same reason as the cherrigames catalogs below: the
+      // mediaUrl() for the same reason as the flamegames catalogs below: the
       // files come from the API host, not from whatever origin served the bundle.
       setData(
         body.games.map((g) => ({
@@ -760,8 +760,8 @@ export default function Games() {
     if (source === "emulator") loadEmulatorRoms();
     else if (source === "fruit") loadFruit();
     else if (source === "gmshelf") loadGmshelf();
-    else if (CHERRIGAMES_IDS.has(source)) loadCherrigames(source as CherrigamesId);
-  }, [source, loadEmulatorRoms, loadFruit, loadCherrigames, loadGmshelf, attempt]);
+    else if (FLAMEGAMES_IDS.has(source)) loadFlamegames(source as FlamegamesId);
+  }, [source, loadEmulatorRoms, loadFruit, loadFlamegames, loadGmshelf, attempt]);
 
   const handleFavToggle = useCallback((launch: string) => {
     setFavs((prev) => {
@@ -931,7 +931,7 @@ export default function Games() {
 
   // A bare `if ... return`, no block and nothing declared for it out here:
   // that is the shape a bundler reads as the end of the function, so Fern's
-  // build drops everything below it and Cherri's keeps nothing of this.
+  // build drops everything below it and Flame's keeps nothing of this.
   if (__FERN_BRAND__)
     return (
       // Its own boundary: without one the page would suspend as a whole and
@@ -944,7 +944,7 @@ export default function Games() {
             onSearch={setSearch}
             onRandom={list.length > 0 ? handleRandom : null}
             notice={notice}
-            // Cherri swaps its All / Favorites / Recent row for the consoles
+            // Flame swaps its All / Favorites / Recent row for the consoles
             // under Arcade and ignores the filter there. This row stays where
             // it is, so there it reads Browse and the other two are off.
             views={VIEWS.map(([id, label]) => ({

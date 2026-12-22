@@ -17,11 +17,11 @@ import {
   UserPlus,
 } from "lucide-react";
 
-const KEY = "cherri_onboarded";
+const KEY = "flame_onboarded";
 
 // Fern draws the tour as a stepper of its own. Lazy and behind the build-time
-// global, so Cherri's bundle never carries it. The brand and not the look:
-// Cherri wearing the look keeps its own welcome.
+// global, so Flame's bundle never carries it. The brand and not the look:
+// Flame wearing the look keeps its own welcome.
 const FernTour = __FERN_BRAND__ ? lazy(() => import("../v2/Tour")) : null;
 
 // /p too: someone opening a friend's game link has come to play, right now.
@@ -92,7 +92,7 @@ export default function Onboarding({ onNavigate }: { onNavigate?: (url: string) 
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  // Shown to signed-out visitors too — it's the pitch for what Cherri is,
+  // Shown to signed-out visitors too — it's the pitch for what Flame is,
   // so it has to land before anyone decides whether to make an account.
   // Suppressed only on the auth pages, where a modal over the form would
   // block the thing the tour is trying to talk you into.
@@ -127,7 +127,7 @@ export default function Onboarding({ onNavigate }: { onNavigate?: (url: string) 
     return () => window.removeEventListener(CLOUD_SAVE_RESTORED, onRestored);
   }, []);
 
-  // Inside the browser shell, cherri:// URLs open a tab. Everywhere else
+  // Inside the browser shell, flame:// URLs open a tab. Everywhere else
   // (e.g. /profile, where signup drops you) there's no shell, so hand the
   // URL to the shell as its launch target instead.
   const go = (href: string) => {
@@ -135,7 +135,7 @@ export default function Onboarding({ onNavigate }: { onNavigate?: (url: string) 
     // aren't shell tabs and must not be wrapped in ?w=.
     if (href.startsWith("/")) return navigate(href);
     if (onNavigate) return onNavigate(href);
-    if (window.__cherriNavigate) return window.__cherriNavigate(href);
+    if (window.__flameNavigate) return window.__flameNavigate(href);
     navigate(`/?${launchQuery(href)}`);
   };
 

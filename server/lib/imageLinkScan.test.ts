@@ -67,14 +67,14 @@ test("decideImageLinkResult blocks QR codes, prompt injection, obfuscated links,
   );
   expect(invite.blocked).toBe(true);
 
-  // Verified Cherri link allowed in chat, blocked in profile.
-  const cherriVerdict: ImageLinkVerdict = {
+  // Verified Flame link allowed in chat, blocked in profile.
+  const flameVerdict: ImageLinkVerdict = {
     ...base,
     hasLink: true,
-    urls: ["https://cherrion.top"],
+    urls: ["https://flameon.top"],
   };
-  expect(await decideImageLinkResult(cherriVerdict, "chat", async () => [])).toEqual({ blocked: false });
-  expect((await decideImageLinkResult(cherriVerdict, "profile", async () => [])).blocked).toBe(true);
+  expect(await decideImageLinkResult(flameVerdict, "chat", async () => [])).toEqual({ blocked: false });
+  expect((await decideImageLinkResult(flameVerdict, "profile", async () => [])).blocked).toBe(true);
 
   // External link blocked in chat when blockedHosts refuses it.
   const external = await decideImageLinkResult(

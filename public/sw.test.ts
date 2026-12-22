@@ -41,7 +41,7 @@ describe("service worker routing", () => {
     let response: Response | undefined;
     const event = {
       request: new Request(
-        "https://cdn.jsdelivr.net/gh/cherriunblocked/svg@main/fn5315/frame/url",
+        "https://cdn.jsdelivr.net/gh/flameunblocked/svg@main/fn5315/frame/url",
       ),
       respondWith(value: Response) {
         response = value;

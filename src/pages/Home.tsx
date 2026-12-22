@@ -39,7 +39,7 @@ const splashes = [
   "and for you sir?",
   "i love my gf <3",
   "i switched to linux",
-  "cherri on top fr",
+  "flame on top fr",
   "betrayal...",
   "fatality",
   "taste the spaghetti code",
@@ -52,14 +52,14 @@ const splashes = [
   "totally not for profit",
   "tech no night",
   "made by x8r",
-  "cherri voted best ubg of 2026",
+  "flame voted best ubg of 2026",
   "counting games....",
   "zzz",
   "that's it for now",
   "penguins !",
   "you have a 0.01% chance of getting this message",
-  "gn-math isn't the best game site, cherri is!",
-  "man forget gn-math we all going with cherri",
+  "gn-math isn't the best game site, flame is!",
+  "man forget gn-math we all going with flame",
   "larp",
   "typescript is so picky",
   "dfs",
@@ -446,7 +446,7 @@ export default function Home() {
       {!wallpaperHoisted && <WallpaperLayer />}
       <div ref={rootRef} className="fixed inset-0 z-10 overflow-y-auto">
         <div className="min-h-full flex flex-col items-center justify-center text-center py-8">
-          <h1 className="home-wordmark text-6xl lg:text-7xl [@media(max-height:680px)]:text-5xl z-10 tracking-tight font-semibold text-transparent bg-linear-to-b from-(--accent-2) to-[color-mix(in_srgb,white,var(--accent))] bg-clip-text drop-shadow-[0_0_30px_var(--accent-glow)]" aria-hidden="true" />
+          <img src="/flame-title.webp" alt="Flame" className="w-[min(560px,85vw)] z-10 drop-shadow-[0_0_30px_var(--accent-glow)]" />
           {/* Body colour and a halo of the page colour, not the muted label
               colour: this sits straight on the wallpaper, with no surface
               under it, and has to read on any picture in any theme. */}

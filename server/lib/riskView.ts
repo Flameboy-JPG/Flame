@@ -54,7 +54,7 @@ const B32 = "abcdefghijklmnopqrstuvwxyz234567";
 let maskSecret: string | null = null;
 
 export function maskRef(value: string, kind: MaskKind): string {
-  maskSecret ??= requireSecret("JWT_SECRET", "cherri_jwt_secret_placeholder");
+  maskSecret ??= requireSecret("JWT_SECRET", "flame_jwt_secret_placeholder");
   const digest = createHmac("sha256", maskSecret).update(`risk-mask:${kind}:${value}`).digest();
   let out = "";
   let acc = 0;

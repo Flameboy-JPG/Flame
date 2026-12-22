@@ -17,7 +17,7 @@ export function assetUrl(path: string): string {
   // integrity hash, and the decorations are most of what a bucket would
   // otherwise pay to serve. Anything parsed as code or data stays on the page's
   // own origin.
-  const cdn = (globalThis as { __cherriAssets?: string }).__cherriAssets;
+  const cdn = (globalThis as { __flameAssets?: string }).__flameAssets;
   if (cdn && CDN_IMAGE.test(clean)) return cdn + clean;
   const base = import.meta.env.BASE_URL || "/";
   return `${base.replace(/\/*$/, "/")}${clean}`;

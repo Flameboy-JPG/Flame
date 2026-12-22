@@ -19,7 +19,7 @@ import {
 } from "./intelligence";
 import { blockedLinkHosts } from "./linkAllow";
 import { withoutMentionedNames } from "./mentions";
-import { automodTimeout, banAccount, CHERRIBOT_ACTOR } from "./modActions";
+import { automodTimeout, banAccount, FLAMEBOT_ACTOR } from "./modActions";
 import { formatDuration } from "./modNotices";
 import { can, MODERATOR_PERMISSIONS } from "./permissions";
 import { realClientIp } from "./request-ip";
@@ -327,7 +327,7 @@ async function autoban(
   try {
     // Permanent and appealable. banAccount bans the devices and watches the
     // links itself.
-    result = await banAccount(CHERRIBOT_ACTOR, user.id, {
+    result = await banAccount(FLAMEBOT_ACTOR, user.id, {
       days: 0,
       reason: d.banReason,
       noAppeal: false,
@@ -436,7 +436,7 @@ async function slurCheck(
   }
   let timedOut = false;
   // A held ban falls back to the timeout, which answers to the automod switch
-  // like every CherriBot timeout.
+  // like every FlameBot timeout.
   if (timeoutWorthy || banWorthy) {
     if (!lockdown.automodEnabled) reason += "; not timed out: automod off";
     else
@@ -536,7 +536,7 @@ async function refuse(
   let reason = d.reason;
   let until: string | null = null;
   if (enforce && d.strike) {
-    // Every CherriBot timeout answers to the automod switch, the spam ones too.
+    // Every FlameBot timeout answers to the automod switch, the spam ones too.
     if (!lockdown.automodEnabled) reason += "; not timed out: automod off";
     else
       try {

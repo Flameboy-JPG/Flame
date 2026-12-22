@@ -44,7 +44,7 @@ import {
   proxycheckKey,
 } from "../config/constants";
 import { didAgeMs } from "./auth";
-import { CHERRIBOT_USERNAME } from "./cherribot";
+import { FLAMEBOT_USERNAME } from "./flamebot";
 import { alertOps } from "./errors";
 import { DERIVED_BAN_REASON, activeHardwareBan, activeHardwareBanAny, keysOthersUse } from "./hardwareBans";
 import { LEVEL, moderationLevel } from "./moderationHierarchy";
@@ -1915,7 +1915,7 @@ async function banLinkedDid(did: string, sourceUserId: string): Promise<void> {
       id: randomUUID(),
       fingerprint: `did:${did}`,
       reason: DERIVED_BAN_REASON,
-      bannedBy: CHERRIBOT_USERNAME,
+      bannedBy: FLAMEBOT_USERNAME,
       noAppeal: src.noAppeal,
       createdAt: new Date().toISOString(),
       // banAccount writes a permanent ban as year 9999.

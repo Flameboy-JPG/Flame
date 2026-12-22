@@ -39,34 +39,34 @@ const names = (sqlite: Database) =>
     .map((r) => (r as { username: string }).username);
 
 test("lookups stop caring about case", () => {
-  const sqlite = fixture(["cherri", "CherriBot"]);
+  const sqlite = fixture(["flame", "FlameBot"]);
 
   migrateUsernameCollation(sqlite);
 
-  const found = sqlite.query("select username from users where username = ?").get("CHERRI");
-  expect(found).toEqual({ username: "cherri" });
-  expect(sqlite.query("select username from users where username = ?").get("cherribot")).toEqual({
-    username: "CherriBot",
+  const found = sqlite.query("select username from users where username = ?").get("FLAME");
+  expect(found).toEqual({ username: "flame" });
+  expect(sqlite.query("select username from users where username = ?").get("flamebot")).toEqual({
+    username: "FlameBot",
   });
 });
 
 test("capitalization is preserved exactly as typed", () => {
-  const sqlite = fixture(["CherriBot", "x8R2"]);
+  const sqlite = fixture(["FlameBot", "x8R2"]);
 
   migrateUsernameCollation(sqlite);
 
-  expect(names(sqlite)).toEqual(["CherriBot", "x8R2"]);
+  expect(names(sqlite)).toEqual(["FlameBot", "x8R2"]);
 });
 
 test("a differently-cased duplicate is now rejected", () => {
-  const sqlite = fixture(["cherri"]);
+  const sqlite = fixture(["flame"]);
 
   migrateUsernameCollation(sqlite);
 
   expect(() =>
     sqlite
       .query("insert into users (id, username, display, created_at) values (?,?,?,?)")
-      .run("u9", "CHERRI", "d", "2026-01-01"),
+      .run("u9", "FLAME", "d", "2026-01-01"),
   ).toThrow();
 });
 

@@ -22,10 +22,10 @@ const BASE = import.meta.env.VITE_UPDATE_BASE as string | undefined;
 // Once per tab: the answer is the same until the next deploy, and a reload
 // that is still served the old cached index.svg would otherwise ask again
 // immediately.
-const ASKED_KEY = "cherri_update_asked";
+const ASKED_KEY = "flame_update_asked";
 // Loop guard so an auto-reload or forced reload can never spin if a stale CDN
 // or cache serves the same document back.
-const RELOAD_GUARD_KEY = "cherri_upd_reload";
+const RELOAD_GUARD_KEY = "flame_upd_reload";
 const HIDDEN_RELOAD_MS = 60_000;
 const RELEASE_SPREAD_MS = 30_000;
 const FORCE_SPREAD_MS = 5_000;
@@ -102,7 +102,7 @@ function subscribeRelease(onRelease: (frame: ReleaseFrame) => void): void {
     });
   };
   listen();
-  window.addEventListener("cherri:session", listen);
+  window.addEventListener("flame:session", listen);
 }
 
 /**
@@ -160,7 +160,7 @@ function startLoaderLink(): void {
 
 export function startUpdateCheck(): void {
   if (import.meta.env.VITE_LOADER) return startLoaderLink();
-  // On main sites (cherrion.top, fern.best, BYOD), honor owner-triggered
+  // On main sites (flameon.top, fern.best, BYOD), honor owner-triggered
   // force-reload broadcasts without nagging on mirror-only publishes.
   subscribeRelease((frame) => {
     if (!frame.force) return;

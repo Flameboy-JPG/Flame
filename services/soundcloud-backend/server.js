@@ -19,7 +19,7 @@ const _streamCache = new Map();
 const _STREAM_TTL  = 90 * 60 * 1000;
 
 // --- disk cache reaper ------------------------------------------------------
-// Cherri races every source at once, so a lot of tracks get downloaded here and
+// Flame races every source at once, so a lot of tracks get downloaded here and
 // then abandoned when a faster source wins. Without this the cache only ever
 // grows. Evict by idle time first, then by total size (oldest access first)
 // until we're back under budget.
@@ -376,7 +376,7 @@ app.get('/api/music/status', async (_req, res) => {
 
 // Bind loopback by default. /api/music/seg is an allowlisted but otherwise
 // open proxy to the SoundCloud CDNs, so anyone who can reach this port can use
-// it. Cherri talks to it from the same host; set SC_HOST=0.0.0.0 only if the
+// it. Flame talks to it from the same host; set SC_HOST=0.0.0.0 only if the
 // backend genuinely lives on another box, and firewall it if you do.
 const HOST = process.env.SC_HOST || "127.0.0.1";
 

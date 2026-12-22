@@ -70,7 +70,7 @@ const ROLE_BADGES: Record<string, { label: string; colorClass: string }> = {
   MANAGER: { label: "Manager", colorClass: "bg-orange-500 text-white" },
   PREMIUM: { label: "Premium", colorClass: "bg-fuchsia-500 text-white" },
   PLUS: { label: "Plus", colorClass: "bg-fuchsia-500 text-white" },
-  "CHERRI+": { label: `${NAME}+`, colorClass: "bg-fuchsia-500 text-white" },
+  "FLAME+": { label: `${NAME}+`, colorClass: "bg-fuchsia-500 text-white" },
   MODERATOR: { label: "Moderator", colorClass: "bg-blue-500 text-white" },
   ADMIN: { label: "Admin", colorClass: "bg-rose-500 text-white" },
   DEVELOPER: { label: "Developer", colorClass: "bg-violet-500 text-white" },
@@ -81,7 +81,7 @@ const ROLE_BADGES: Record<string, { label: string; colorClass: string }> = {
   BETA: { label: "Beta", colorClass: "bg-emerald-500 text-white" },
   VIP: { label: "VIP", colorClass: "bg-amber-400 text-black" },
   BANNED: { label: "Banned", colorClass: "bg-rose-600 text-white" },
-  // Cherribot only — marks a message as machine-sent, not a person talking.
+  // Flamebot only — marks a message as machine-sent, not a person talking.
   BOT: { label: "Bot", colorClass: "bg-indigo-500 text-white" },
 };
 

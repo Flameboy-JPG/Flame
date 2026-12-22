@@ -36,7 +36,7 @@ import {
 import { writeAuditEvent, type AuditActor } from "./auditLog";
 import { revokeAllSessions } from "./auth";
 import { removeFromVoice } from "./livekit";
-import { CHERRIBOT_ACTOR, auditTarget, notifyUser } from "./modActions";
+import { FLAMEBOT_ACTOR, auditTarget, notifyUser } from "./modActions";
 import { LEVEL, staffUserIds } from "./moderationHierarchy";
 import { broadcastMany } from "./realtime";
 import { ipNetKey } from "./request-ip";
@@ -367,7 +367,7 @@ export async function sweepDueDeletions(now = new Date()): Promise<number> {
         .where(eq(accountDeletions.userId, userId));
       // No username: terminated while it waited, so nothing was left to delete.
       if (target.username)
-        await writeAuditEvent({ type: "account.deleted", actor: CHERRIBOT_ACTOR, target, at });
+        await writeAuditEvent({ type: "account.deleted", actor: FLAMEBOT_ACTOR, target, at });
       done++;
     } catch (err) {
       console.error(`[deletions] deleting ${userId} failed`, err);

@@ -1,6 +1,6 @@
 # soundcloud-backend
 
-Standalone yt-dlp-backed SoundCloud service. Cherri talks to it as the `scdlp`
+Standalone yt-dlp-backed SoundCloud service. Flame talks to it as the `scdlp`
 stream source (see `server/routes/music.ts`).
 
 It exists as a separate fallback from the built-in `soundcloud` source because
@@ -20,7 +20,7 @@ npm start          # listens on :8081
 
 Falls back to whatever `yt-dlp` is on `PATH` if the local binary is absent.
 
-## Cherri-side config
+## Flame-side config
 
 | Env var | Default | Meaning |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Falls back to whatever `yt-dlp` is on `PATH` if the local binary is absent.
 Leaving `scdlpBases` empty disables the source cleanly — it's filtered out of
 the stream race and the health ping rather than failing on every track.
 
-## Endpoints used by Cherri
+## Endpoints used by Flame
 
 - `GET /api/music/search?q&limit` — SSE track list, used for search and for
   matching an artist/title to a SoundCloud permalink
@@ -54,7 +54,7 @@ Files still being downloaded are never evicted.
 | `SC_CACHE_MAX_IDLE_MIN` | `360` | Evict anything untouched this long |
 | `SC_CACHE_SWEEP_MIN` | `15` | Sweep interval (also runs once at startup) |
 
-This matters more than it looks: Cherri races all sources at once, so tracks
+This matters more than it looks: Flame races all sources at once, so tracks
 get downloaded here and then abandoned whenever a faster source wins.
 
 ## Operational notes

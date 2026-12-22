@@ -41,7 +41,7 @@ for (let i = 2; i < process.argv.length; i++) {
 // real run against whatever is listening — with the live database's accounts.
 const BASE = (args.get("base") ?? "").replace(/\/$/, "");
 const DB_PATH = args.get("db") ?? "";
-const LIVE_DB = resolve(process.cwd(), "server/data/db/cherri.db");
+const LIVE_DB = resolve(process.cwd(), "server/data/db/flame.db");
 if (!BASE || !DB_PATH || resolve(process.cwd(), DB_PATH) === LIVE_DB) {
   console.error("usage: --base http://host:port --db <copy of the database> [--users N --ramp S --duration S --channel name]");
   console.error("--db must be a copy (scripts/backup-db.ts), never the live file.");
@@ -77,7 +77,7 @@ function mint(sub: string, username: string): string {
 
 const db = new Database(DB_PATH, { readonly: true });
 const accounts = db
-  .query("select id, username from users where id not in ('cherribot','deleted') limit ?")
+  .query("select id, username from users where id not in ('flamebot','deleted') limit ?")
   .all(USERS) as { id: string; username: string }[];
 db.close();
 if (accounts.length < USERS)

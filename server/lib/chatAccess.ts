@@ -8,7 +8,7 @@ import { activeHardwareBanAny, hwBanBlocks } from "./hardwareBans";
 // Chat/social endpoints call this before doing any mutating work. Returns a
 // user-visible reason string when the caller is blocked, or null when
 // they're allowed through. Bans are scoped: the user can still browse the
-// rest of Cherri, they just can't post/DM/join voice while either of these
+// rest of Flame, they just can't post/DM/join voice while either of these
 // checks fires. There is no IP check; the request is where the session's
 // device id comes from (see chatBlockFor).
 export async function checkChatAccess(

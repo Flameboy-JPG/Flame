@@ -11,7 +11,7 @@ export const WORKING_PROVIDERS: string[] = [
     "altaddress.org",
     "anonymmail.net",
     "cheapluxurymail.xyz",
-    "cherrion.top",
+    "flameon.top",
     "cleantempmail.com",
     "cs.email",
     "disposemail.xyz",

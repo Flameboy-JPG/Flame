@@ -313,7 +313,7 @@ function AddressBar({ s }: { s: Shell }) {
           onChange={(e) => s.setInputVal(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") s.navigateTab(s.inputVal);
-            // Cherri's field keeps focus after Enter and has no Escape, which
+            // Flame's field keeps focus after Enter and has no Escape, which
             // leaves the suggestions up over the page that was asked for.
             if (e.key === "Enter" || e.key === "Escape") e.currentTarget.blur();
           }}
@@ -352,7 +352,7 @@ function AddressBar({ s }: { s: Shell }) {
           )}
         </AnimatePresence>
       </div>
-      {/* Beside the pill, not in it as in Cherri: the pill clips. */}
+      {/* Beside the pill, not in it as in Flame: the pill clips. */}
       {s.inputFocused && (
         <Suggest
           query={s.inputVal}
@@ -396,7 +396,7 @@ function ShellMenu({
 
   const items = (): (MenuEntry | false)[] => {
     // A touch screen has no room for a second pane or window, and no star in
-    // the bar: Cherri's toolbar makes the same trade below sm.
+    // the bar: Flame's toolbar makes the same trade below sm.
     const touch = window.matchMedia("(hover: none)").matches;
     const pages = INTERNAL_PAGES.filter(
       (p) =>
@@ -470,7 +470,7 @@ function AccountPill({ s }: { s: Shell }) {
   const [bad, setBad] = useState<string | null>(null);
   const token = s.sessionToken;
   // The token is only the trigger, as in App: getMe() reads the stored one and
-  // answers null without it. App answers `cherri:session` with refreshMe(),
+  // answers null without it. App answers `flame:session` with refreshMe(),
   // so this event covers a sign-in, a sign-out and a rename.
   useEffect(() => {
     let stale = false;
@@ -555,7 +555,7 @@ export default function TopBar({
   const tab = s.activeTab;
   const bookmark = tab?.url ? s.bookmarks.findIndex((b) => b.url === tab.url) : -1;
   const bookmarked = bookmark >= 0;
-  // Cherri's star only ever adds. This one shows whether the page is saved, so
+  // Flame's star only ever adds. This one shows whether the page is saved, so
   // a second press has to take it back out.
   const toggleBookmark = () => {
     if (bookmarked) s.removeBookmark(bookmark);

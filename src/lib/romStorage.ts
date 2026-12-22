@@ -1,4 +1,4 @@
-const DB_NAME = "cherri_roms";
+const DB_NAME = "flame_roms";
 const DB_VERSION = 1;
 const STORE = "roms";
 

@@ -44,7 +44,7 @@ JSON:
 
 ```json
 { "stamp": "93ac904ed4247672", "builtAt": "2026-09-28T12:00:00.000Z",
-  "links": ["https://cdn.jsdelivr.net/gh/cherriunblocked/svg@main/index.svg"] }
+  "links": ["https://cdn.jsdelivr.net/gh/flameunblocked/svg@main/index.svg"] }
 ```
 
 Schema change is the usual three edits (schema.ts, `ensureDatabaseSchema()`,
@@ -101,7 +101,7 @@ colocated `buildForward.test.ts`.
 
 On startup, if the URL has `updated=1`, remove it with
 `history.replaceState` (keeping the hash) and show
-`confirmDialog({ title: "Cherri updated", message: "You were moved to the latest version of Cherri. Save this link, the old one won't get updates.", cancelText: null })`.
+`confirmDialog({ title: "Flame updated", message: "You were moved to the latest version of Flame. Save this link, the old one won't get updates.", cancelText: null })`.
 When the move crossed origins, the message also says they may need to log in again
 (detected by `document.referrer`'s origin differing, best effort).
 

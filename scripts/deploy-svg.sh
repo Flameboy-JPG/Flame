@@ -14,22 +14,22 @@
 set -euo pipefail
 
 # HTTPS to match the credential setup the main repo already uses. Override with
-# SVG_REPO=git@github.com:cherriunblocked/svg.git if you'd rather push over SSH.
+# SVG_REPO=git@github.com:flameunblocked/svg.git if you'd rather push over SSH.
 #
 # Each site has its own mirror, and BRAND=fern publishes svg-fern/ to Fern's
 # (FERN_SVG_REPO or the first argument to send it elsewhere). The two sites read
 # different variables so that one left exported in a shell cannot send the
 # other site's deploy to its repo, which would replace a live build with the
 # other site.
-BRAND="${BRAND:-cherri}"
+BRAND="${BRAND:-flame}"
 case "$BRAND" in
-  cherri) SUFFIX=""; TAG=""; REPO="${SVG_REPO:-https://github.com/cherriunblocked/svg.git}" ;;
+  flame) SUFFIX=""; TAG=""; REPO="${SVG_REPO:-https://github.com/flameunblocked/svg.git}" ;;
   fern) SUFFIX="-fern"; TAG=":fern"; REPO="${FERN_SVG_REPO:-${1:-https://github.com/frnlol/frn.git}}" ;;
-  *) echo "BRAND must be \"cherri\" or \"fern\" (got \"$BRAND\")" >&2; exit 1 ;;
+  *) echo "BRAND must be \"flame\" or \"fern\" (got \"$BRAND\")" >&2; exit 1 ;;
 esac
 SLUG="$(printf '%s' "$REPO" | sed -E 's#(\.git)?/?$##; s#^.*[:/]([^/]+/[^/]+)$#\1#')"
-if [ "$BRAND" = fern ] && [ "$(printf '%s' "$SLUG" | tr '[:upper:]' '[:lower:]')" = cherriunblocked/svg ]; then
-  echo "REFUSING TO PUBLISH: $REPO is Cherri's mirror and this is a Fern build" >&2
+if [ "$BRAND" = fern ] && [ "$(printf '%s' "$SLUG" | tr '[:upper:]' '[:lower:]')" = flameunblocked/svg ]; then
+  echo "REFUSING TO PUBLISH: $REPO is Flame's mirror and this is a Fern build" >&2
   exit 1
 fi
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

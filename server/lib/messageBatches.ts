@@ -13,7 +13,7 @@
 import { and, desc, eq, gte, inArray, ne, notInArray } from "drizzle-orm";
 import { db } from "../data/db";
 import { channels, messageReactions, messages } from "../data/schema";
-import { CHERRIBOT_ID } from "./cherribot";
+import { FLAMEBOT_ID } from "./flamebot";
 import { messageIdBound } from "./messageDates";
 
 // About 10 to 30 ms a slice for a delete on a development laptop, measured on
@@ -72,7 +72,7 @@ export type RecentMessage = Pick<typeof messages.$inferSelect, keyof typeof rece
  * `sinceIso`, `batch` at a time, handing each deleted slice to `onSlice`
  * before the next one starts. Server channels only: DMs share this table
  * (their room is a conversation id) and are not in `channels`. Never touches
- * CherriBot's rows or `skipRooms`. Returns how many. */
+ * FlameBot's rows or `skipRooms`. Returns how many. */
 export async function deleteRecentUserMessages(
   userId: string,
   sinceIso: string,
@@ -84,7 +84,7 @@ export async function deleteRecentUserMessages(
   },
 ): Promise<number> {
   const { skipRooms, onSlice, cap = RECENT_DELETE_CAP, batch = MESSAGE_BATCH } = opts;
-  if (userId === CHERRIBOT_ID) return 0;
+  if (userId === FLAMEBOT_ID) return 0;
   // The id bound lets the (from_user_id, room) index seek instead of reading
   // every message a long-time member ever sent to filter on sent_at.
   const fromId = await messageIdBound(sinceIso);
@@ -94,7 +94,7 @@ export async function deleteRecentUserMessages(
     .where(
       and(
         eq(messages.fromUserId, userId),
-        ne(messages.fromUserId, CHERRIBOT_ID),
+        ne(messages.fromUserId, FLAMEBOT_ID),
         gte(messages.id, fromId),
         gte(messages.sentAt, sinceIso),
         inArray(messages.room, db.select({ name: channels.name }).from(channels)),

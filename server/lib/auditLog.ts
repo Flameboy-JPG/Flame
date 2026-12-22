@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "../data/db";
 import { auditLogConfig, channels } from "../data/schema";
-import { postAsCherribot } from "./cherribot";
+import { postAsFlamebot } from "./flamebot";
 import { PERMISSIONS, can } from "./permissions";
 import { recordStaffLog, type StaffLogEntry } from "./staffLog";
 
@@ -162,7 +162,7 @@ export const ACTION_LABELS: Record<AuditEventType, string> = {
   "chat.channels_reordered": "reordered channels",
   "chat.message_deleted": "deleted a message by",
   "chat.messages_purged": "purged messages from",
-  "chat.bot_posted": "posted as CherriBot",
+  "chat.bot_posted": "posted as FlameBot",
   "role.created": "created role",
   "role.updated": "updated role",
   "role.deleted": "deleted role",
@@ -440,7 +440,7 @@ const productionDependencies: AuditDependencies = {
       .limit(1);
     return !!row;
   },
-  post: postAsCherribot,
+  post: postAsFlamebot,
   store: (event) => recordStaffLog(auditLogEntry(event)),
   reportError(error) {
     console.error("[audit-log] delivery failed", error);

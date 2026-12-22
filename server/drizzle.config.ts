@@ -5,6 +5,6 @@ export default defineConfig({
     schema: "./data/schema.ts",
     out: "./drizzle",
     dbCredentials: {
-        url: "./data/db/cherri.db"
+        url: "./data/db/flame.db"
     }
 })

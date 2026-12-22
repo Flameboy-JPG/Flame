@@ -20,9 +20,9 @@ test("stored workspaces are cleaned", () => {
 });
 
 test("blank new tabs and repeats are not saved", () => {
-  expect(addressesToSave(["cherri://home", "https://a.com", "https://a.com", "cherri://music"], "cherri://home")).toEqual([
+  expect(addressesToSave(["flame://home", "https://a.com", "https://a.com", "flame://music"], "flame://home")).toEqual([
     "https://a.com",
-    "cherri://music",
+    "flame://music",
   ]);
 });
 

@@ -1,4 +1,4 @@
-import { FernNewTab, MotionGlobalConfig, SiteFrame } from "cherri-v3";
+import { FernNewTab, MotionGlobalConfig, SiteFrame } from "flame-v3";
 
 // A card is a still picture. The page fades in from opacity 0, and the capture
 // harness freezes the clock, so without this it is photographed invisible.

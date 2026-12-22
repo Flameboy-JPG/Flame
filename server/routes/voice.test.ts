@@ -122,7 +122,7 @@ test("removes joins it would no longer mint a token for", async () => {
   };
   expect(await removed(joined("no-such-user", nowSec()))).toBe(true);
   expect(await removed(joined(userId, nowSec()))).toBe(false);
-  // cherri-v2 shares the instance; its rooms are left alone.
+  // flame-v2 shares the instance; its rooms are left alone.
   expect(await removed(joined("no-such-user", nowSec(), "general"))).toBe(false);
 
   // A token minted before the channel was locked still connects; the

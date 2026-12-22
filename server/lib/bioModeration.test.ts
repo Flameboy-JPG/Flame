@@ -11,18 +11,18 @@ import {
   parseBioVerdict,
 } from "./bioModeration";
 
-test("detectBioLink catches real-world plain, obfuscated, invite, and Cherri/Fern links", () => {
+test("detectBioLink catches real-world plain, obfuscated, invite, and Flame/Fern links", () => {
   const shouldFlag = [
     "https://beanstest.netlify.app/",
     "https://docs.google.com/document/d/1CBDzfxAHHlfd/edit",
     "https://guns.lol/shepersuasian_",
     "https://s3.amazonaws.com/frnbk/index.html",
-    "https://cdn.jsdelivr.net/gh/cherriunblocked/svg@main/index.svg",
-    "https://cherrion.top",
+    "https://cdn.jsdelivr.net/gh/flameunblocked/svg@main/index.svg",
+    "https://flameon.top",
     "https://fern.best",
     "meet.jit.si/myroom",
     "wss://xena.wtf",
-    "cherri://profile/view/@poppyplayz",
+    "flame://profile/view/@poppyplayz",
     "//dd1hfh01dlqgu.cloudfront.net/ put https:",
     "codys dwaughtr join .gg/pacifwied",
     "14 webdev .gg/achroma",

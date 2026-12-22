@@ -38,7 +38,7 @@ const BLOCK: Variants = {
   shown: { opacity: 1, y: 0, transition: { duration: 0.32, ease: [0.2, 0, 0, 1] } },
 };
 
-// Fern lights a card under the pointer. Cherri outlines its cards instead, as
+// Fern lights a card under the pointer. Flame outlines its cards instead, as
 // it does everywhere: the glow was not wanted there, and a card of --bg-2 with
 // neither is hard to tell from the page.
 const CARD_EDGE = __FERN_BRAND__ ? "spot" : "border border-(--border-4)";

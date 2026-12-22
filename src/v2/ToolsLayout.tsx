@@ -30,7 +30,7 @@ const BLOCK: Variants = {
 // the chip as well would fill the new one at once and leave nothing to slide.
 const CHIP_ON = `${FERN_CHIP_ON.replace("bg-(--accent) ", "")} relative`;
 
-// Fern lights a card under the pointer. Cherri outlines its cards instead, as
+// Fern lights a card under the pointer. Flame outlines its cards instead, as
 // it does everywhere: the glow was not wanted there, and a card of --bg-2 with
 // neither is hard to tell from the page.
 const CARD_EDGE = __FERN_BRAND__ ? "spot" : "border border-(--border-4)";

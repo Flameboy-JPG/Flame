@@ -77,7 +77,7 @@ export default function ChatBanScreen({
             </h1>
             <p className="mt-0.5 text-[11px] text-(--text-muted)">
               {/* One string, not text around {NAME}: that would split the
-                  text node and move Cherri's line by a fraction of a pixel. */}
+                  text node and move Flame's line by a fraction of a pixel. */}
               {`The rest of ${NAME} still works. Only chat and social features are blocked.`}
             </p>
           </div>

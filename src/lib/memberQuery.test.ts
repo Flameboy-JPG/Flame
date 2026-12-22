@@ -5,14 +5,14 @@ import { parseMemberQuery } from "./memberQuery";
 // against the filter this file used to hold: server/lib/memberQuery.test.ts.
 
 test("@handle parses as an exact handle, not a text word", () => {
-  const f = parseMemberQuery("@cherri");
+  const f = parseMemberQuery("@flame");
 
-  expect(f.exact).toEqual(["cherri"]);
+  expect(f.exact).toEqual(["flame"]);
   expect(f.text).toEqual([]);
 });
 
 test("@handle is lowercased, and repeats collect", () => {
-  expect(parseMemberQuery("@CherriBot @x8r2").exact).toEqual(["cherribot", "x8r2"]);
+  expect(parseMemberQuery("@FlameBot @x8r2").exact).toEqual(["flamebot", "x8r2"]);
 });
 
 test("a bare @ constrains nothing", () => {
@@ -24,10 +24,10 @@ test("a bare @ constrains nothing", () => {
 
 test("a quoted @handle stays literal text", () => {
   // Consistent with the existing rule that a quoted phrase is always text.
-  const f = parseMemberQuery('"@cherri"');
+  const f = parseMemberQuery('"@flame"');
 
   expect(f.exact).toEqual([]);
-  expect(f.text).toEqual(["@cherri"]);
+  expect(f.text).toEqual(["@flame"]);
 });
 
 test("bare words are separate terms; a quoted phrase is one", () => {

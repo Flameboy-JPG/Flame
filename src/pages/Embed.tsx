@@ -9,7 +9,7 @@ import { openStompTab, stompChosen } from "../lib/stompTab";
 
 // Where a popped-out page's address is kept once it is off the address bar,
 // so the window can still be reloaded. Per window, and gone when it closes.
-const KEPT = "cherri_embed";
+const KEPT = "flame_embed";
 
 export default function Embed() {
   const [searchParams, setSearchParams] = useSearchParams();

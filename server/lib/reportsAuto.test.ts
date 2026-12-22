@@ -3,7 +3,7 @@ import { randomBytes } from "crypto";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "../data/db";
 import { filterHits, users } from "../data/schema";
-import { CHERRIBOT_USERNAME } from "./cherribot";
+import { FLAMEBOT_USERNAME } from "./flamebot";
 import { REPORT_BLOCK_AFTER_DISMISSED, autoResolveFilterHitsAgainst, reportingBlocked } from "./reportsAuto";
 
 test("the tenth dismissed report is the one that blocks filing", () => {
@@ -41,7 +41,7 @@ describe("filter attempts", () => {
   test("a punishment resolves their pending attempts and leaves everyone else's alone", async () => {
     expect(await autoResolveFilterHitsAgainst(userId, "Timed out")).toBe(2);
     for (const id of ["a", "b"])
-      expect(await statusOf(id)).toMatchObject({ status: "resolved", resolvedBy: CHERRIBOT_USERNAME });
+      expect(await statusOf(id)).toMatchObject({ status: "resolved", resolvedBy: FLAMEBOT_USERNAME });
     expect((await statusOf("a")).resolvedAt).toBeTruthy();
     // A dismissed attempt was a false positive: punishing them later does not change that.
     expect((await statusOf("dismissed")).status).toBe("dismissed");

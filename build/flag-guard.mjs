@@ -31,7 +31,7 @@ export const ALLOWLIST = [
 export const NAME_RULES = [/setup|proxy|transport/i];
 
 const PAIR_WINDOW = 300;
-const PAIR_MARKER = "__cherriHs";
+const PAIR_MARKER = "__flameHs";
 const PAIR_CALLS = /pushState|replaceState/;
 const TEXT_FILE = /\.(html|js|mjs|css|json|svg|txt|xml)$/i;
 // index.svg is the same document as index.html where a CDN serves .html as

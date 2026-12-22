@@ -9,7 +9,7 @@
  *
  *   bun run scripts/strip-badge.ts --badge USER          # report only (default)
  *   bun run scripts/strip-badge.ts --badge USER --apply  # actually write
- *   bun run scripts/strip-badge.ts --badge USER --apply --db /path/to/cherri.db
+ *   bun run scripts/strip-badge.ts --badge USER --apply --db /path/to/flame.db
  *
  * TAKE A BACKUP FIRST: bun run backup
  *
@@ -36,7 +36,7 @@ if (!BADGE) {
 }
 const TARGET = BADGE.trim().toLowerCase();
 
-const DB_PATH = resolve(process.cwd(), argOf("--db") ?? "./server/data/db/cherri.db");
+const DB_PATH = resolve(process.cwd(), argOf("--db") ?? "./server/data/db/flame.db");
 
 // bun:sqlite rejects `{ readonly: false }`, so the flag has to be omitted
 // entirely when writing rather than passed as false.

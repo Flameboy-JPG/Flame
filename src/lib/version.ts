@@ -12,7 +12,7 @@ import { FERN_BRAND } from "./brand";
  * being read from it. If you start bumping package.json properly, swap this for
  * that value and delete the constant.
  *
- * Fern counts its own releases, from 2.0: it is the second Fern, not Cherri's
+ * Fern counts its own releases, from 2.0: it is the second Fern, not Flame's
  * 3.x under another name. Bump each when that site ships, and add the entry to
  * that site's list in src/pages/Changelog.tsx.
  */

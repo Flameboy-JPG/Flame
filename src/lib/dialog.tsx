@@ -193,11 +193,11 @@ export function DialogHost() {
     window.addEventListener("keydown", onKey, true);
     // Chat's type-to-focus and the panic key stand down while this is set.
     // Settings raises the same flag, so only clear it if this dialog set it.
-    const raised = document.body.dataset.cherriModalOpen !== "true";
-    if (raised) document.body.dataset.cherriModalOpen = "true";
+    const raised = document.body.dataset.flameModalOpen !== "true";
+    if (raised) document.body.dataset.flameModalOpen = "true";
     return () => {
       window.removeEventListener("keydown", onKey, true);
-      if (raised) delete document.body.dataset.cherriModalOpen;
+      if (raised) delete document.body.dataset.flameModalOpen;
     };
   }, [req]);
 

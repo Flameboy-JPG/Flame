@@ -1,21 +1,21 @@
-# Building with Cherri & Fern
+# Building with Flame & Fern
 
-Two sites, one codebase: **Cherri** (warm near-black, rose accent, squarer corners) and **Fern** (mint, full pills). This system holds each site's whole home screen as built markup, each new-tab page as the real compiled component, the parts they are made of, every colour theme, and the class recipes both sites draw their controls from.
+Two sites, one codebase: **Flame** (warm near-black, rose accent, squarer corners) and **Fern** (mint, full pills). This system holds each site's whole home screen as built markup, each new-tab page as the real compiled component, the parts they are made of, every colour theme, and the class recipes both sites draw their controls from.
 
 ## Always wrap in `SiteFrame`
 
-Everything on `window.CherriFern` renders inside one `SiteFrame`, except the two built screens (below), which carry their own. It sets the site's theme (`data-theme`), corner radii and font on a `<div>` and supplies the router. Without it the homepages throw and nothing is themed.
+Everything on `window.FlameFern` renders inside one `SiteFrame`, except the two built screens (below), which carry their own. It sets the site's theme (`data-theme`), corner radii and font on a `<div>` and supplies the router. Without it the homepages throw and nothing is themed.
 
 ```jsx
-const { SiteFrame, CherriHome, FernNewTab } = window.CherriFern;
+const { SiteFrame, FlameHome, FernNewTab } = window.FlameFern;
 
-<SiteFrame site="cherri" style={{ height: 800 }}><CherriHome /></SiteFrame>
+<SiteFrame site="flame" style={{ height: 800 }}><FlameHome /></SiteFrame>
 <SiteFrame site="fern" style={{ height: 800 }}><FernNewTab /></SiteFrame>
 ```
 
-- `site="cherri" | "fern"` picks radii and font; `theme` picks colours (22 ids: `cherri`, `mint`, `light`, `mono`, `midnight`, `nord`, ... all listed in `components/SiteFrame/README.md`). Every theme works on both sites.
+- `site="flame" | "fern"` picks radii and font; `theme` picks colours (22 ids: `flame`, `mint`, `light`, `mono`, `midnight`, `nord`, ... all listed in `components/SiteFrame/README.md`). Every theme works on both sites.
 - The frame is the containing block for the pages' `fixed` layers, and is `100vh` tall unless `style` gives a height. Never nest two frames.
-- For a still picture (a thumbnail, a board of screens) set `window.CherriFern.MotionGlobalConfig.skipAnimations = true` first: `FernNewTab` otherwise fades in from invisible.
+- For a still picture (a thumbnail, a board of screens) set `window.FlameFern.MotionGlobalConfig.skipAnimations = true` first: `FernNewTab` otherwise fades in from invisible.
 
 ## Styling: Tailwind classes over 15 tokens
 
@@ -33,22 +33,22 @@ The stylesheet is **precompiled**: a class works only if it already appears in `
 
 Never write a colour value: a theme swap changes all 15 tokens (`--bg` `--bg-1` `--bg-2` `--bg-3` `--bg-4` `--text` `--text-muted` `--bright-text` `--border` `--border-2` `--border-3` `--border-4` `--accent` `--accent-2` `--accent-glow`).
 
-**Recipes.** `window.CherriFern.FERN_UI` holds the ready class strings both sites use: `BTN_PRIMARY`, `BTN_SECONDARY`, `BTN_DANGER`, `BTN_ICON`, `INPUT`, `TEXTAREA`, `FIELD_LABEL`, `CARD`, `MENU_ROW`, `ERROR_BANNER`, `COUNT_BADGE`, `ACCENT_TAG`, `MODAL_BACKDROP`, `MODAL_PANEL`. Use them verbatim (`<button className={FERN_UI.BTN_PRIMARY}>`); inside `site="cherri"` the same strings come out squarer. `CHERRI_UI` is Cherri's older, classic look: use it only when asked for that.
+**Recipes.** `window.FlameFern.FERN_UI` holds the ready class strings both sites use: `BTN_PRIMARY`, `BTN_SECONDARY`, `BTN_DANGER`, `BTN_ICON`, `INPUT`, `TEXTAREA`, `FIELD_LABEL`, `CARD`, `MENU_ROW`, `ERROR_BANNER`, `COUNT_BADGE`, `ACCENT_TAG`, `MODAL_BACKDROP`, `MODAL_PANEL`. Use them verbatim (`<button className={FERN_UI.BTN_PRIMARY}>`); inside `site="flame"` the same strings come out squarer. `FLAME_UI` is Flame's older, classic look: use it only when asked for that.
 
 Icons are lucide, 16px beside `text-sm`, 14px beside `text-xs`; they are not exported here, so bring lucide or inline SVG. Icon-only buttons need `aria-label` and `title`.
 
 ## Redesigning a home screen: start from the built page
 
-`CherriHomePage` and `FernHomePage` are each site's **whole home screen, already built**: browser shell and new tab, the exact markup the site's build renders at 1440x900. Render one to show the screen as it is today. To redesign it, copy its markup and change it:
+`FlameHomePage` and `FernHomePage` are each site's **whole home screen, already built**: browser shell and new tab, the exact markup the site's build renders at 1440x900. Render one to show the screen as it is today. To redesign it, copy its markup and change it:
 
-- `guidelines/docs/homepage-source/cherri-built.md` and `guidelines/docs/homepage-source/fern-built.md`: the flat HTML, real class strings included. It needs this stylesheet and no script; its outer `<div>` already carries the theme, radii and font, so it takes no `SiteFrame`.
-- Live parts to drop back in: `Dock`, `Starfield` (Fern); `HomeWidgets`, `Testimonials`, `DotGrid`, `LatencyDisplay` (Cherri). These do go inside a `SiteFrame`.
-- Wordmarks are CSS on an empty heading: `<h1 class="home-wordmark ...">` draws "cherri", `<h1 class="home-wordmark-script ...">` draws "fern".
-- `CherriHome` and `FernNewTab` are the working new-tab pages without a shell (they take typing and clicks); their source is in `cherri-home.md` and `fern-new-tab.md` beside the built pages.
-- `guidelines/docs/design-cherri.md` and `guidelines/docs/design-fern.md`: each site's character, layout and motion rules. Read the one for the site you are changing.
+- `guidelines/docs/homepage-source/flame-built.md` and `guidelines/docs/homepage-source/fern-built.md`: the flat HTML, real class strings included. It needs this stylesheet and no script; its outer `<div>` already carries the theme, radii and font, so it takes no `SiteFrame`.
+- Live parts to drop back in: `Dock`, `Starfield` (Fern); `HomeWidgets`, `Testimonials`, `DotGrid`, `LatencyDisplay` (Flame). These do go inside a `SiteFrame`.
+- Wordmarks are CSS on an empty heading: `<h1 class="home-wordmark ...">` draws "flame", `<h1 class="home-wordmark-script ...">` draws "fern".
+- `FlameHome` and `FernNewTab` are the working new-tab pages without a shell (they take typing and clicks); their source is in `flame-home.md` and `fern-new-tab.md` beside the built pages.
+- `guidelines/docs/design-flame.md` and `guidelines/docs/design-fern.md`: each site's character, layout and motion rules. Read the one for the site you are changing.
 
 ```jsx
-const { SiteFrame, Starfield, Dock, FERN_UI } = window.CherriFern;
+const { SiteFrame, Starfield, Dock, FERN_UI } = window.FlameFern;
 
 <SiteFrame site="fern" style={{ height: 800 }}>
   <div className="relative flex min-h-full flex-col items-center justify-center p-6">

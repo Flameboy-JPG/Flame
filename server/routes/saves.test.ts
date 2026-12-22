@@ -17,7 +17,7 @@ const now = new Date().toISOString();
 const rows = [
   { origin: "https://a.test", ls: JSON.stringify({ k: 'v "1" é', n: "2" }), idb: JSON.stringify({ db: { s: [1, 2] } }), updatedAt: "2026-01-01T00:00:00.000Z" },
   // Saved before uploads were stripped: still carries the playback queue.
-  { origin: "https://b.test", ls: JSON.stringify({ keep: "1", cherri_music_queue_v1: "[]" }), idb: null, updatedAt: "2026-02-01T00:00:00.000Z" },
+  { origin: "https://b.test", ls: JSON.stringify({ keep: "1", flame_music_queue_v1: "[]" }), idb: null, updatedAt: "2026-02-01T00:00:00.000Z" },
 ];
 
 beforeAll(async () => {

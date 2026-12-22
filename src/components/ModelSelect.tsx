@@ -121,7 +121,7 @@ export default function ModelSelect({
 
   // A two-line row, so not rounded-chip, which is a stadium at this height.
   // rounded-lg is remapped: 18px on Fern, concentric with the panel's 24px and
-  // its padding, and a squarer step on Cherri wearing the same look.
+  // its padding, and a squarer step on Flame wearing the same look.
   const rowRadius = __FERN__ ? "rounded-lg" : "rounded-md";
 
   return (

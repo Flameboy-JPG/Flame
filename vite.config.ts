@@ -58,7 +58,7 @@ const stripUploads = () => {
 // Fern is this same index.html and public/ with two things swapped. The icon
 // keeps the name favicon.svg because the splash, the fallback avatar and the
 // tab cloak all ask for it by that name. No data-theme on <html>: the theme
-// is put there by applyTheme() once the script runs, as it is on Cherri.
+// is put there by applyTheme() once the script runs, as it is on Flame.
 const FERN_ICON = resolve(__dirname, "build/fern/favicon.svg");
 const FERN_HTML = [
   ["<title>Dashboard | Coursera</title>", "<title>fern</title>"],
@@ -223,7 +223,7 @@ export default defineConfig(({ command, mode }) => {
   const backendPort = Number(env.BACKEND_PORT) || 2001;
   const portable = process.env.VITE_BASE === "./";
   const buildTarget =
-    process.env.CHERRI_BUILD_TARGET === "svg" ||
+    process.env.FLAME_BUILD_TARGET === "svg" ||
     process.env.VITE_OUT_DIR === "dist-svg" + SUFFIX
       ? "svg"
       : "normal";
@@ -275,12 +275,12 @@ export default defineConfig(({ command, mode }) => {
     __PORTABLE__: JSON.stringify(portable),
     // Two questions that used to be one. __FERN__ is the look (the second
     // shell, its layouts, face and shapes) and is on for both sites on this
-    // branch; LOOK=classic builds Cherri the old way. __FERN_BRAND__ is whose
+    // branch; LOOK=classic builds Flame the old way. __FERN_BRAND__ is whose
     // site it is: name, scheme, logo, accent, changelog and legal text.
     __FERN__: JSON.stringify(BRAND === "fern" || process.env.LOOK !== "classic"),
     __FERN_BRAND__: JSON.stringify(BRAND === "fern"),
     // The vertical-tab shell and the sign-in dialog it draws. Fern's alone:
-    // Cherri wears the look around its own tab strip and toolbar.
+    // Flame wears the look around its own tab strip and toolbar.
     __FERN_SHELL__: JSON.stringify(BRAND === "fern"),
     __API_URL__: JSON.stringify(apiUrl),
     __API_POOL__: JSON.stringify(portable ? apiPool : []),

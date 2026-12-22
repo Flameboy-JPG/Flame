@@ -125,7 +125,7 @@ export async function gatedFetch(url: string, init: RequestInit): Promise<Respon
 }
 
 // A device key, so cloud save leaves it alone.
-const STAMP_KEY = "cherri_dev_chk";
+const STAMP_KEY = "flame_dev_chk";
 const RETRY_MS = 60 * 60_000;
 // Off the boot path, as the device report is.
 const DELAY_MS = 15_000;

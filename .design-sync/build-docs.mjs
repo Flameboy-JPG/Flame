@@ -17,7 +17,7 @@ const OUT = "docs/homepage-source";
 mkdirSync(OUT, { recursive: true });
 
 const SOURCES = [
-  ["cherri-home", "src/pages/Home.tsx", "Cherri's new tab", "CherriHome"],
+  ["flame-home", "src/pages/Home.tsx", "Flame's new tab", "FlameHome"],
   ["fern-new-tab", "src/v2/NewTab.tsx", "Fern's new tab", "FernNewTab"],
 ];
 for (const [name, path, title, component] of SOURCES) {
@@ -34,8 +34,8 @@ for (const [name, path, title, component] of SOURCES) {
 const FONTS =
   '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..800&display=swap">';
 const SCREENS = {
-  cherri: {
-    title: "Cherri", component: "CherriHomePage", fonts: FONTS,
+  flame: {
+    title: "Flame", component: "FlameHomePage", fonts: FONTS,
     canvas: '<DotGrid dotSize={2} gap={32} baseColor="#ffffff10" className="z-0 fixed" />',
     named: "the testimonial marquee (`Testimonials`) and the dot-grid backdrop (`DotGrid`) are",
   },
@@ -75,8 +75,8 @@ for (const [site, s] of Object.entries(SCREENS)) {
 
   const readable = html
     .replace(/^<!--.*?-->\n/, "")
-    .replace(/<!-- part:(\w+) -->[\s\S]*?<!-- \/part:\1 -->/g, (_, part) => `<!-- ${part}: the real part goes here, <${part} /> from window.CherriFern -->`)
-    .replace(/<img data-canvas="[^"]*"[^>]*>/g, `<!-- backdrop canvas: the real part goes here, ${s.canvas} from window.CherriFern -->`)
+    .replace(/<!-- part:(\w+) -->[\s\S]*?<!-- \/part:\1 -->/g, (_, part) => `<!-- ${part}: the real part goes here, <${part} /> from window.FlameFern -->`)
+    .replace(/<img data-canvas="[^"]*"[^>]*>/g, `<!-- backdrop canvas: the real part goes here, ${s.canvas} from window.FlameFern -->`)
     .replace(/src="data:[^"]*"/g, 'src=""');
   writeFileSync(
     `${OUT}/${site}-built.md`,
@@ -88,7 +88,7 @@ for (const [site, s] of Object.entries(SCREENS)) {
       `- Fonts come from Google Fonts. Add to the page:\n\n\`\`\`html\n${s.fonts}\n\`\`\`\n\n` +
       `- Every class here exists in \`components/bundle.css\`. A class you invent does nothing: use these, or an inline \`style\` with the tokens.\n` +
       `- Pictures are emptied here (\`src=""\`) to keep the page readable: favicons, avatars. Leave them empty, or give your own.\n` +
-      `- Named in a comment instead of written out: ${s.named} drawn by a real component on \`window.CherriFern\`. Mount it at the comment, or leave it out of an HTML-only mock-up.\n` +
+      `- Named in a comment instead of written out: ${s.named} drawn by a real component on \`window.FlameFern\`. Mount it at the comment, or leave it out of an HTML-only mock-up.\n` +
       `- It is a picture of one moment at one size: no hover menus, no phone layout (markup hidden at this width is left out), nothing clickable.\n\n` +
       "````html\n" + readable.trimEnd() + "\n````\n",
   );

@@ -159,7 +159,7 @@ test("evidence gives account age at report time, history and flags", () => {
       punishments: [
         {
           kind: "mute",
-          issuedBy: "CherriBot",
+          issuedBy: "FlameBot",
           createdAt: "2026-09-30T10:00:00.000Z",
           reason: "Spam",
           active: true,
@@ -172,7 +172,7 @@ test("evidence gives account age at report time, history and flags", () => {
     }),
   );
   expect(text).toContain("account created 2026-10-06T11:58:00.000Z (2 hours before the report)");
-  expect(text).toContain("- timeout by CherriBot 2026-09-30T10:00:00.000Z (active): «Spam»");
+  expect(text).toContain("- timeout by FlameBot 2026-09-30T10:00:00.000Z (active): «Spam»");
   expect(text).toContain("banned until forever (permanent)");
   expect(text).toContain("[deleted since the report] [has an image you can't see]");
 });

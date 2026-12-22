@@ -9,10 +9,10 @@ set -eu
 # BRAND=fern builds the second site into dist-fern the same way, next to this
 # one. The names are spelled out because vite.config.ts and postbuild take
 # theirs from build/runtime-manifest.mjs, which a shell script cannot import.
-case "${BRAND:-cherri}" in
-  cherri) OUT=dist ;;
+case "${BRAND:-flame}" in
+  flame) OUT=dist ;;
   fern) OUT=dist-fern ;;
-  *) echo "BRAND must be \"cherri\" or \"fern\" (got \"$BRAND\")" >&2; exit 1 ;;
+  *) echo "BRAND must be \"flame\" or \"fern\" (got \"$BRAND\")" >&2; exit 1 ;;
 esac
 
 rm -rf "$OUT-next"

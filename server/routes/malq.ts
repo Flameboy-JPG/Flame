@@ -4,7 +4,7 @@ import { timingSafeEqual } from "crypto";
 const MALQ_HOST = "http://127.0.0.1:4400";
 
 /**
- * Public relay for inbound @cherrion.top email.
+ * Public relay for inbound @flameon.top email.
  *
  * Flow:
  *   Cloudflare Email Worker

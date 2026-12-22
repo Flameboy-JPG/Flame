@@ -149,10 +149,10 @@ All small. Fix these first; several are user-visible.
 
 | # | Bug | Where | Fix | Effort |
 | --- | --- | --- | --- | --- |
-| B1 | "Add email" nag dismisses itself, then opens Settings, which has no email field ✔ | `src/components/EmailNag.tsx:58`, `src/App.tsx:2740` | Open the `cherri://profile` tab instead; do not dismiss on click | S |
+| B1 | "Add email" nag dismisses itself, then opens Settings, which has no email field ✔ | `src/components/EmailNag.tsx:58`, `src/App.tsx:2740` | Open the `flame://profile` tab instead; do not dismiss on click | S |
 | B2 | Banner upload ignores Cancel: the server commits and deletes the old file at crop time, the client keeps a draft, and a later save can store a dead URL ✔ | `server/routes/users.ts:475`, `src/pages/Profile.tsx:1215,1168` | Update `user.banner` on upload success, as the avatar does; `saveHeader` sends only changed fields | S |
 | B3 | A large wallpaper stops cloud save for good, game saves included: the push gets a 413 and is then recorded as pushed ✔ | `src/lib/cloudSave.ts:213`, `src/components/Settings.tsx:214` | Phase 2 item P9 (D8) | M |
-| B4 | `cherri://settings`, `partners` and `youtube` are offered but are not routes, so each opens a second Home ✔. Shop, Achievements and Compat have no standalone route ✔ and reportedly 404 in split view; split view also drops the query string | `src/pages/Home.tsx:85`, `src/components/Suggestions.tsx:26`, `src/main.tsx:137`, `src/App.tsx:1876` | Delete the dead entries, make `cherri://settings` open the modal, add the three routes, keep the query | S |
+| B4 | `flame://settings`, `partners` and `youtube` are offered but are not routes, so each opens a second Home ✔. Shop, Achievements and Compat have no standalone route ✔ and reportedly 404 in split view; split view also drops the query string | `src/pages/Home.tsx:85`, `src/components/Suggestions.tsx:26`, `src/main.tsx:137`, `src/App.tsx:1876` | Delete the dead entries, make `flame://settings` open the modal, add the three routes, keep the query | S |
 | B5 | The mod panel opened from chat closes when any name is clicked, losing tab, filter and scroll ✔ | `src/pages/Chat.tsx:9112`, `src/components/ModTools.tsx:285` | Always use the slide-over sheet; offer "Open profile card" inside it | S |
 | B6 | `bindProxyCookieSync` has no callers ✔, so cloud-saved proxy cookies are never applied | `src/lib/proxy/cookie-sync.ts:25` | Check git history for the intended call site, then wire it | S to M |
 | B7 | Code that cannot see inside the closed shadow root: split-view divider drag ✔, music messages to split iframes ✔, the Assistant copy button, and one portal to `document.body` | `src/App.tsx:1167,1439,1482`, `src/pages/Assistant.tsx:309`, `src/components/music/TrackContextMenu.tsx:247` | Refs and `appRoot()`. Confirm each in a browser first | S each |
@@ -300,7 +300,7 @@ Do not send anyone back to these: the Settings modal (one autosave model); repor
 
 ## Working through it
 
-- One item per commit. Before each: `bunx tsc --noEmit -p tsconfig.app.json`, `bun run lint`, `bun test` for the area. UI items are checked in the `cherri`, `light` and `mono` themes.
+- One item per commit. Before each: `bunx tsc --noEmit -p tsconfig.app.json`, `bun run lint`, `bun test` for the area. UI items are checked in the `flame`, `light` and `mono` themes.
 - Known baseline, so compare counts instead of expecting green: `bun run lint` already reports findings on `main` (20 in `server/routes/music.ts` alone); `tsc` on `server/` reports 28 errors, none new; 2 cache-sweep tests in `bun test server` fail on macOS.
 - This machine has no `yt-dlp`, so music playback cannot be verified end to end locally.
 - New logic in `src/lib` or `server/lib` gets a test (F2, F3, S3, S5, the form validation in U10).

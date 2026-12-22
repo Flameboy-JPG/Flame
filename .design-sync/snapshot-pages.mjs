@@ -5,9 +5,9 @@
 // Run by hand when a shell or a homepage changes (it needs two site builds and
 // a browser, so it is not part of every sync):
 //
-//   VITE_OUT_DIR=/tmp/site-cherri bunx vite build
+//   VITE_OUT_DIR=/tmp/site-flame bunx vite build
 //   BRAND=fern VITE_OUT_DIR=/tmp/site-fern bunx vite build
-//   node .design-sync/snapshot-pages.mjs --cherri /tmp/site-cherri --fern /tmp/site-fern
+//   node .design-sync/snapshot-pages.mjs --flame /tmp/site-flame --fern /tmp/site-fern
 //
 // Writes .design-sync/pages/<site>-home.html (committed) and a reference
 // screenshot of the live build beside the cache (.design-sync/.cache/pages/).
@@ -20,7 +20,7 @@ const VIEWPORT = { width: 1440, height: 900 };
 // The home's online chip asks the server; with none it reads "Checking who's
 // online..." for ever. A stand-in number, so the chip is drawn as visitors see it.
 const ONLINE = 128;
-const SITES = { cherri: "cherri", fern: "mint" };
+const SITES = { flame: "flame", fern: "mint" };
 
 const arg = (name) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -124,7 +124,7 @@ async function snapshot(site, dir) {
   await context.addInitScript(() => {
     const attach = Element.prototype.attachShadow;
     Element.prototype.attachShadow = function (init) { return attach.call(this, { ...init, mode: "open" }); };
-    localStorage.setItem("cherri_onboarded", "1");
+    localStorage.setItem("flame_onboarded", "1");
   });
   const bodies = new Map();
   // Fonts and shortcut favicons are the only outside hosts the picture needs.

@@ -178,7 +178,7 @@ export default function Emulator() {
   }, [rom]);
 
   return (
-    // h-full, not h-screen: this page also renders inside a Cherri tab, whose
+    // h-full, not h-screen: this page also renders inside a Flame tab, whose
     // content box is shorter than the viewport (and narrower than it when the
     // tab is split). Sizing to the parent fills the tab exactly and still fills
     // the screen standalone, where #root is 100vh.

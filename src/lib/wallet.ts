@@ -64,7 +64,7 @@ let nextId = 1;
 // which failed silently at the boundary: the first earn after a reset can land
 // exactly *on* the cap (174 + 1 = 175), so the flag stayed set and every
 // capped message afterwards explained nothing at all.
-const CAPPED_SEEN_KEY = "cherri:earn-capped-seen";
+const CAPPED_SEEN_KEY = "flame:earn-capped-seen";
 
 const utcToday = () => new Date().toISOString().slice(0, 10);
 

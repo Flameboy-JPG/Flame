@@ -17,7 +17,7 @@ import { guardLeaving, showRewardedOnLoad } from "./shellNavigate";
 import { BUILD_ID } from "./version";
 
 // Each site reports to its own property. `typeof` because bun tests have no
-// `define`: they run as Cherri.
+// `define`: they run as Flame.
 const GA_ID = typeof __FERN_BRAND__ !== "undefined" && __FERN_BRAND__ ? "G-KNFSWJTJ9C" : "G-N7TLL7J3HN";
 const GTM = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
 

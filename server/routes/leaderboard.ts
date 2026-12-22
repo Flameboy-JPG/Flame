@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { sqlite } from "../data/db";
 import { getUserFromAccessToken } from "../lib/auth";
-import { CHERRIBOT_ID } from "../lib/cherribot";
+import { FLAMEBOT_ID } from "../lib/flamebot";
 import {
   BOARDS,
   LEADERBOARD_SIZE,
@@ -114,7 +114,7 @@ export function excludedIds(now: number): Set<string> {
     .all(new Date(now).toISOString()) as { id: string }[];
   const out = new Set(rows.map((r) => r.id));
   out.add(DELETED_USER_ID);
-  out.add(CHERRIBOT_ID);
+  out.add(FLAMEBOT_ID);
   return out;
 }
 

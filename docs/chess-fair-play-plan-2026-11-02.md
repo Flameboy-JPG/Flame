@@ -167,7 +167,7 @@ What's on `main`: f9b48c9e and 9a972242 (rating log), bb946baf (review engine), 
 4. `server/lib/play/reviewWorker.ts`: Stockfish over UCI, feeding `position startpos moves ...` so it can see repetitions. Add `STOCKFISH_PATH` to `.env.example`, because `/usr/games` isn't on pm2's PATH.
 5. The hook in `finishMatch`, the timer in `startPlay`, and the daily verdict pass, which writes `recordRiskEvent({ event: "chess_flag", enforced: false, ... })`. `enforced: false` already means "what would have happened".
 6. The backfill of finished ranked games still in `play_matches`, which became a first-boot statement instead of a script someone has to remember.
-7. A Risk console section modelled on `/api/mod/risk/coin-blocks` (`server/routes/risk.ts`, `src/components/risk/RiskConsole.tsx`): flagged people, their numbers, each game's move list, and any linked accounts. Checked in `cherri`, `light` and `mono`, and at phone width.
+7. A Risk console section modelled on `/api/mod/risk/coin-blocks` (`server/routes/risk.ts`, `src/components/risk/RiskConsole.tsx`): flagged people, their numbers, each game's move list, and any linked accounts. Checked in `flame`, `light` and `mono`, and at phone width.
 
 How it's installed on prod: `NEEDRESTART_MODE=l apt-get install --no-install-recommends stockfish`, then a symlink, `/usr/bin/stockfish -> /usr/games/stockfish`. v3's PATH has `/usr/bin` and not `/usr/games`. The symlink is instead of setting `STOCKFISH_PATH` in `.env`: that would have meant restarting chat, and the worker retries every 10 minutes, so this took effect with no socket dropped. `STOCKFISH_PATH` still overrides it if it's ever needed. A newer Stockfish would change the numbers (`engine` on each row says which it was), so don't upgrade it casually.
 

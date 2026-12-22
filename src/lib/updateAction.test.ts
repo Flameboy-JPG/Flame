@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { canAutoReload, updateAction } from "./updateAction";
 
-const BASE = "https://cdn.jsdelivr.net/gh/cherriunblocked/svg@main/";
-const OFFICIAL = "https://cdn.jsdelivr.net/gh/cherriunblocked/svg/index.svg#/chat";
+const BASE = "https://cdn.jsdelivr.net/gh/flameunblocked/svg@main/";
+const OFFICIAL = "https://cdn.jsdelivr.net/gh/flameunblocked/svg/index.svg#/chat";
 
 describe("updateAction", () => {
   test("same id, nothing to say", () => {
@@ -10,7 +10,7 @@ describe("updateAction", () => {
   });
   test("official host with a newer build offers a reload", () => {
     expect(updateAction("abc123", "def456", OFFICIAL, BASE)).toBe("reload");
-    expect(updateAction("abc123", "def456", "https://fastly.jsdelivr.net/gh/cherriunblocked/svg@main/index.svg", BASE)).toBe("reload");
+    expect(updateAction("abc123", "def456", "https://fastly.jsdelivr.net/gh/flameunblocked/svg@main/index.svg", BASE)).toBe("reload");
   });
   test("a fork or another host is sent to the official link", () => {
     expect(updateAction("abc123", "def456", "https://cdn.jsdelivr.net/gh/lurexh/svg/index.svg", BASE)).toBe("official");

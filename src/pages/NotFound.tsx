@@ -8,7 +8,7 @@ export default function NotFound() {
   const goBack = useSafeBack("/h");
 
   const goHome = () => {
-    navigateShell("cherri://home", () => navigate("/h"));
+    navigateShell("flame://home", () => navigate("/h"));
   };
 
   return (

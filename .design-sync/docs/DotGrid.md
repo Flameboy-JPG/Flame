@@ -1,12 +1,12 @@
 ---
 category: Parts
 ---
-Cherri's home backdrop: a still grid of small dots drawn once on a canvas.
+Flame's home backdrop: a still grid of small dots drawn once on a canvas.
 
 ```jsx
-const { SiteFrame, DotGrid } = window.CherriFern;
+const { SiteFrame, DotGrid } = window.FlameFern;
 
-<SiteFrame site="cherri" style={{ height: 400 }}>
+<SiteFrame site="flame" style={{ height: 400 }}>
   <DotGrid dotSize={2} gap={32} baseColor="#ffffff10" className="z-0 fixed" />
 </SiteFrame>
 ```

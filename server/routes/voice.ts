@@ -451,7 +451,7 @@ export async function voiceRoutes(fastify: FastifyInstance) {
       const room = event.room?.name ?? "";
       const participant = event.participant;
       const prefix = livekitRoomName("");
-      // The instance is shared with cherri-v2, whose rooms aren't ours to police.
+      // The instance is shared with flame-v2, whose rooms aren't ours to police.
       if (
         event.event !== "participant_joined" ||
         !participant?.identity ||

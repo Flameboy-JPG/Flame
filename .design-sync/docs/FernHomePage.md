@@ -4,7 +4,7 @@ category: Built pages
 Fern's whole home screen, built: the shell (sidebar of tabs and links, top bar with the address pill, the rounded content panel) around the new tab, drawn from the exact markup the site's own build renders at 1440x900.
 
 ```jsx
-const { FernHomePage } = window.CherriFern;
+const { FernHomePage } = window.FlameFern;
 
 <FernHomePage />
 ```

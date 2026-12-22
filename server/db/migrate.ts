@@ -40,7 +40,7 @@ export function sweepNameTagsPastCap(sqlite: Database): void {
  * not rewritten as drizzle-kit migrations — that is a tracked follow-up.
  */
 export async function runMigrations() {
-  const sqlite = new Database("./server/data/db/cherri.db");
+  const sqlite = new Database("./server/data/db/flame.db");
   try {
     const columns: string[] = [];
     for (const row of sqlite.query("PRAGMA table_info('users')")) {
@@ -1435,7 +1435,7 @@ export async function runMigrations() {
         created_at TEXT NOT NULL
       )
     `);
-    // An appeal against one of CherriBot's infractions names it. Unique so an
+    // An appeal against one of FlameBot's infractions names it. Unique so an
     // infraction can be appealed once; SQLite lets ban appeals share NULL.
     const appealColumns = (
       sqlite.query("PRAGMA table_info('ban_appeals')").all() as { name: string }[]

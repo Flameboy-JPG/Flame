@@ -37,12 +37,12 @@ const PERIODS = [
 // The selected chip is filled by the Glide inside it; painting the accent on
 // the chip as well would fill the new one at once and leave nothing to slide.
 const CHIP_ON = __FERN__ ? `${FERN_CHIP_ON.replace("bg-(--accent) ", "")} relative` : "";
-const CHERRI_CHIP =
+const FLAME_CHIP =
   "flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-(--border-4) bg-(--bg-2) px-3 text-xs font-medium text-(--text) transition-colors hover:bg-(--bg-3) hover:text-(--bright-text)";
-const CHERRI_CHIP_ON =
+const FLAME_CHIP_ON =
   "flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-(--accent) bg-(--accent) px-3 text-xs font-semibold text-black";
 
-// Fern tells a card from the page by its fill; Cherri outlines it, as it does
+// Fern tells a card from the page by its fill; Flame outlines it, as it does
 // everywhere.
 const CARD = __FERN_BRAND__
   ? "rounded-3xl bg-(--bg-2)"
@@ -257,7 +257,7 @@ export default function Leaderboard() {
                 type="button"
                 aria-pressed={on}
                 onClick={() => pick({ board: b.id })}
-                className={__FERN__ ? (on ? CHIP_ON : FERN_CHIP) : on ? CHERRI_CHIP_ON : CHERRI_CHIP}
+                className={__FERN__ ? (on ? CHIP_ON : FERN_CHIP) : on ? FLAME_CHIP_ON : FLAME_CHIP}
               >
                 {__FERN__ && on && <Glide id="leaderboard-board" />}
                 <Icon size={14} className="relative z-10" />

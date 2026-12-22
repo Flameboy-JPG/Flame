@@ -4,7 +4,7 @@ category: Parts
 Fern's new-tab backdrop: a canvas of slowly twinkling stars, a few constellations and the odd meteor, in the theme's own colours.
 
 ```jsx
-const { SiteFrame, Starfield } = window.CherriFern;
+const { SiteFrame, Starfield } = window.FlameFern;
 
 <SiteFrame site="fern" style={{ height: 400 }}>
   <Starfield />

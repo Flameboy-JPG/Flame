@@ -19,7 +19,7 @@
 // path-style (s3.amazonaws.com/bucket/index.html), regional/dualstack hosts,
 // the website endpoint, and any key prefix.
 (function (conf) {
-  var KEY = "cherri_cdn_down";
+  var KEY = "flame_cdn_down";
   var doc = document;
   var ref = (conf.cdn.match(/@([^/]+)\/$/) || [])[1] || "";
   var bases = conf.cdn
@@ -56,7 +56,7 @@
       localStorage.setItem(KEY, json);
     } catch (e) {}
     try {
-      caches.open("cherri-shell").then(function (c) {
+      caches.open("flame-shell").then(function (c) {
         return c.put(new URL("cdn-down", location.href).href, new Response(json));
       });
     } catch (e) {}
@@ -70,7 +70,7 @@
       return b !== from;
     });
     if (cdn === from) cdn = usable[0];
-    window.__cherriAssets = cdn;
+    window.__flameAssets = cdn;
   }
 
   function add(tag, path, sri, props, done) {
@@ -113,7 +113,7 @@
   function start() {
     cdn = usable[0];
     // Read by assetUrl() (src/lib/assetUrl.ts) to send images to the mirror too.
-    window.__cherriAssets = cdn;
+    window.__flameAssets = cdn;
     var i;
     for (i = 0; i < conf.css.length; i++)
       add("link", conf.css[i][0], conf.css[i][1], { rel: "stylesheet" });

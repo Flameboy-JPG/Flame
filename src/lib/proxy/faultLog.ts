@@ -8,7 +8,7 @@
 import { FAULTS, type FaultCode } from "./faultCodes";
 import { buildReport, faultTag, type ProxyFault, type ReportExtra } from "./faults";
 
-export const FAULT_EVENT = "cherri:proxy-fault";
+export const FAULT_EVENT = "flame:proxy-fault";
 
 /** The event's `detail`: null once the proxy is working again. */
 export interface FaultNotice {
@@ -22,7 +22,7 @@ export interface FaultNotice {
 const KEEP = 20;
 const recent: { code: FaultCode; ref: string; at: number }[] = [];
 
-/** The last faults of this page, newest last. For the console: `__cherriFaults()`. */
+/** The last faults of this page, newest last. For the console: `__flameFaults()`. */
 export const recentFaults = (): readonly { code: FaultCode; ref: string; at: number }[] => recent;
 
 // Two failures in a row with one cause (every request of a page hitting the
@@ -95,5 +95,5 @@ export function clearFault(): void {
 }
 
 if (typeof window !== "undefined") {
-  (window as unknown as { __cherriFaults?: () => unknown }).__cherriFaults = () => recent.slice();
+  (window as unknown as { __flameFaults?: () => unknown }).__flameFaults = () => recent.slice();
 }

@@ -38,7 +38,7 @@ export type Lockdown = {
   wordFilterAction: FilterAction;
   /** Custom refusal text; null shows the built-in message. */
   wordFilterMessage: string | null;
-  /** Off stops CherriBot's automatic spam timeouts and filter-spam bans. */
+  /** Off stops FlameBot's automatic spam timeouts and filter-spam bans. */
   automodEnabled: boolean;
   riskMode: RiskMode;
   dmAccess: DmAccess;

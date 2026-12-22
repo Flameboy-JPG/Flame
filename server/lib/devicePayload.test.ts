@@ -140,9 +140,9 @@ describe("deviceContext", () => {
     const b = mintDid(reply);
     const c = mintDid(reply);
     const d = (did: string) => encode({ ...valid, did });
-    expect(deviceContext(req({ cherri_dev: c.token }), { d: d(a.token), did: b.token }).did).toBe(a.id);
-    expect(deviceContext(req({ cherri_dev: c.token }), { d: d("forged.sig"), did: b.token }).did).toBe(b.id);
-    expect(deviceContext(req({ cherri_dev: c.token }), { did: "junk" }).didToken).toBe(c.token);
+    expect(deviceContext(req({ flame_dev: c.token }), { d: d(a.token), did: b.token }).did).toBe(a.id);
+    expect(deviceContext(req({ flame_dev: c.token }), { d: d("forged.sig"), did: b.token }).did).toBe(b.id);
+    expect(deviceContext(req({ flame_dev: c.token }), { did: "junk" }).didToken).toBe(c.token);
     expect(deviceContext(req(), {})).toEqual({
       did: null,
       didMinted: false,
@@ -175,7 +175,7 @@ describe("deviceContext", () => {
     expect(withDid(kept, reply)).toBe(kept);
     expect(replyDid(kept)).toBeUndefined();
 
-    const fromCookie = deviceContext(req({ cherri_dev: a.token }), {});
+    const fromCookie = deviceContext(req({ flame_dev: a.token }), {});
     expect(replyDid(fromCookie)).toBe(a.token);
 
     const minted = withDid(deviceContext(req(), {}), reply);

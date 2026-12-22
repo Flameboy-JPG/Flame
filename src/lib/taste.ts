@@ -125,7 +125,7 @@ const TASTE_TTL_MS = 10 * 60_000;
 // An older server without /api/taste, or one that is down, is asked again
 // after this rather than on every song.
 const TASTE_RETRY_MS = 60_000;
-const IMPORTED_KEY = "cherri_music_taste_imported";
+const IMPORTED_KEY = "flame_music_taste_imported";
 
 /** Whose taste is cached: the account in the token rather than the token,
  * which getMe() rotates under the same account. */

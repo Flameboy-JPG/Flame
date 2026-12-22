@@ -1,6 +1,6 @@
 import { Plus, Wrench, Minus } from "lucide-react";
 
-// Fern's history starts at its own second version. Cherri's entries are not
+// Fern's history starts at its own second version. Flame's entries are not
 // Fern's to show, and behind the build-time global each site's bundle carries
 // only its own list.
 const FERN_LOG: Entry[] = [
@@ -44,13 +44,13 @@ const FERN_LOG: Entry[] = [
   },
 ];
 
-const CHERRI_LOG = [
+const FLAME_LOG = [
   {
     version: "v3.15.0",
     date: "December 16, 2026",
     description: "Performance mode and calmer chats, for slower devices.",
     added: [
-      "Performance mode in Settings under Appearance. It turns off blurs, glass, snow and most movement, and checks for updates less often, so Cherri runs smoother on a Chromebook or an older laptop. Auto switches it on by itself when your device looks slow, and you can set it to On or Off yourself",
+      "Performance mode in Settings under Appearance. It turns off blurs, glass, snow and most movement, and checks for updates less often, so Flame runs smoother on a Chromebook or an older laptop. Auto switches it on by itself when your device looks slow, and you can set it to On or Off yourself",
       "GIFs, animated emoji and animated profile pictures in chats and lists now hold still until you hover over them, so a busy chat stays smooth",
       "A second browsing engine, STomp, in Settings under Proxy. If a site won't work, switch the Engine to STomp and open it again. Nothing changes unless you pick it, and if it can't start, your tab opens on the normal engine instead",
     ],
@@ -122,7 +122,7 @@ const CHERRI_LOG = [
     date: "October 31, 2026",
     description: "A casino channel where you can play games for coins.",
     added: [
-      "A new #casino channel: type a command and CherriBot deals you a game right in the chat",
+      "A new #casino channel: type a command and FlameBot deals you a game right in the chat",
       "Solo games: blackjack, mines, crash, dice, limbo, plinko and roulette (type / in #casino to see them)",
       "Play someone else for coins at Connect 4, tic-tac-toe, rock paper scissors or a coin flip, or leave the challenge open for anyone",
       "Type /bal in #casino to see how many coins you have",
@@ -198,7 +198,7 @@ const CHERRI_LOG = [
     version: "v3.7.0",
     date: "October 12, 2026",
     description:
-      "Cherri works on phones now, and your profile is much easier to edit.",
+      "Flame works on phones now, and your profile is much easier to edit.",
     added: [
       "Phone layout: a bottom bar for pages and a browser bar that fits a small screen",
       "Chat, music, games, the shop and settings all fit on a phone and work by touch",
@@ -222,7 +222,7 @@ const CHERRI_LOG = [
       "Clicking a suggestion under the address bar now opens it",
       "Chat catches up on everything you missed after a long disconnect",
       "Typing indicators show up reliably again",
-      "A cherri:// link offered anywhere in the app now opens the right page",
+      "A flame:// link offered anywhere in the app now opens the right page",
       "Renaming yourself asks you to confirm, and a password change tells you it worked",
       "A changed username is saved in lowercase, the same as a new one",
     ],
@@ -246,10 +246,10 @@ const CHERRI_LOG = [
     ],
     removed: ["The Movies page"],
     fixed: [
-      "A cherri:// page keeps working in a tab after that tab has visited a website",
+      "A flame:// page keeps working in a tab after that tab has visited a website",
       "Text on profile cards with a gradient is readable on any colour",
       "Music picks the right version of a song much more often",
-      "Opening Cherri in a blank tab now lands on the app",
+      "Opening Flame in a blank tab now lands on the app",
     ],
   },
   {
@@ -271,8 +271,8 @@ const CHERRI_LOG = [
       "Browse new albums and editor-picked playlists in music",
       "Try a shop item on your own avatar and name before you buy it",
       "An account standing page that shows your warnings and any limits on your account",
-      "You can appeal a warning that CherriBot gave you",
-      "CherriBot warns you before it times you out for spam",
+      "You can appeal a warning that FlameBot gave you",
+      "FlameBot warns you before it times you out for spam",
       "Fall theme",
     ],
     removed: [],
@@ -302,7 +302,7 @@ const CHERRI_LOG = [
     removed: [],
     fixed: [
       "Custom name fonts are the same size as everyone else's",
-      "Cherri keeps working after an update without needing a second reload",
+      "Flame keeps working after an update without needing a second reload",
       "After a ban, chat shows how long it lasts and why",
     ],
   },
@@ -310,9 +310,9 @@ const CHERRI_LOG = [
     version: "v3.3.0",
     date: "September 9, 2026",
     description:
-      "Every Cherri+ perk is now free, and chat got pickers, mentions and search.",
+      "Every Flame+ perk is now free, and chat got pickers, mentions and search.",
     added: [
-      "Every Cherri+ perk is free for everyone",
+      "Every Flame+ perk is free for everyone",
       "Emoji and GIF pickers in chat",
       "Mention someone with @, search messages, and jump to the first unread one",
       "A fullscreen music player, and repeat for a single song",
@@ -333,7 +333,7 @@ const CHERRI_LOG = [
     added: [],
     removed: [],
     fixed: [
-      "Cherri no longer gets slower the longer it has been running",
+      "Flame no longer gets slower the longer it has been running",
       "Capital letters in your username no longer matter when you sign in",
       "Searching the members list works again",
       "Creating an account no longer hangs while it waits for verification",
@@ -353,9 +353,9 @@ const CHERRI_LOG = [
       "New name tag in the shop: NAME",
       "The build version now shows on the home screen and in Settings, so bug reports can point at an exact build",
       "Gift coins to another user from the shop — direct transfer, no fee",
-      "Gift shop items to another user (including items you already own). Gifter pays a 10% surcharge on cosmetics and 20% on Cherri+ passes",
+      "Gift shop items to another user (including items you already own). Gifter pays a 10% surcharge on cosmetics and 20% on Flame+ passes",
       "Adwaita Sans is now the default UI font",
-      "Chatrooms now default to Lucide + Fern + Cherri — the shared room across all three — for new visitors",
+      "Chatrooms now default to Lucide + Fern + Flame — the shared room across all three — for new visitors",
       "/check switched to a new link-checking backend with an expanded vendor list (aristotle, blocksi_ai, deledao, lanschool, linewize, paloalto, qustodio, senso, sophos, and more)",
       "Hard block on sexual roleplay and hookup solicitation in chatrooms and DMs — messages that read as ERP/e-sex are refused at send. Two-tier: a regex catches the obvious cases, and an AI classifier reviews borderline messages before they land",
     ],
@@ -365,7 +365,7 @@ const CHERRI_LOG = [
       "Banned IPs and devices can no longer just make a new account",
       "Display names are capped at 32 characters and can't contain hidden characters that broke chat layout",
       "Password reset emails pointed at the wrong domain if the site URL wasn't configured",
-      "Chatroom network selection (Cherri / Lucide+Fern+Cherri / Vortex) is validated against the current option list, so a stale saved value can't strand you on a broken tab",
+      "Chatroom network selection (Flame / Lucide+Fern+Flame / Vortex) is validated against the current option list, so a stale saved value can't strand you on a broken tab",
       "Fixed a server memory leak in music playback: failed upstream requests and abandoned streams (skipping or seeking) no longer hold onto memory",
       "Avatar and banner uploads are now checked against a decode-size limit before processing. Very large or very long animations are refused instead of taking the server down with them",
       "Fixed the big one: every activity badge was making its own request, so a busy channel fired hundreds per second and the server spent all its time answering itself. They're batched now — hundreds of badges cost one request",
@@ -375,9 +375,9 @@ const CHERRI_LOG = [
     version: "v3.2.1",
     date: "August 8, 2026",
     description:
-      "Say hello to Cherribot, plus a few new name tags in the shop.",
+      "Say hello to Flamebot, plus a few new name tags in the shop.",
     added: [
-      "Cherribot: /flip, /roll, and /8ball are now answered by the bot instead of posting under your name",
+      "Flamebot: /flip, /roll, and /8ball are now answered by the bot instead of posting under your name",
       "New name tags in the shop: FEMBOY, AURA, MOMMY, LARP, and JEW",
     ],
     removed: [],
@@ -393,7 +393,7 @@ const CHERRI_LOG = [
       "Block users from their profile or your friends list — blocked people can't DM you, and you'll stop seeing their messages",
       "Blocked messages collapse into a \"N messages hidden — click to reveal\" notice instead of vanishing",
       "Screen sharing is now free for everyone",
-      "Open in about:blank from Settings → Cloaking: reopens Cherri in a blank tab and sends the old one to your panic URL",
+      "Open in about:blank from Settings → Cloaking: reopens Flame in a blank tab and sends the old one to your panic URL",
     ],
     removed: [],
     fixed: [
@@ -423,7 +423,7 @@ const CHERRI_LOG = [
     version: "v3.0.0",
     date: "August 3, 2026",
     description:
-      "Welcome to Cherri v3! This is the newest generation of Cherri, built to last.",
+      "Welcome to Flame v3! This is the newest generation of Flame, built to last.",
     added: [
       "Games",
       "Movies",
@@ -434,14 +434,14 @@ const CHERRI_LOG = [
       "Unblocked YouTube",
       "Cloud Gaming (Beta)",
       "Game Emulator",
-      "Extensions: install Chrome-style extensions right in Cherri",
+      "Extensions: install Chrome-style extensions right in Flame",
       "Public profiles you can share and view",
       "Members directory",
       "Direct Messages",
       "Friends system with requests and online presence",
       "Music Parties: listen together with your friends in sync",
       "Playlists you can build, save, and share",
-      "Cherri Plus: premium tier with extra perks",
+      "Flame Plus: premium tier with extra perks",
       "Custom badges you can earn and display on your profile",
       "Roles and per-channel permissions",
       "Bookmarks for the sites you visit most",
@@ -470,7 +470,7 @@ interface Entry {
   fixed: string[];
 }
 
-const changelogData: Entry[] = __FERN_BRAND__ ? FERN_LOG : CHERRI_LOG;
+const changelogData: Entry[] = __FERN_BRAND__ ? FERN_LOG : FLAME_LOG;
 
 const FILTER = (items: string[]) =>
   items.filter((s) => s.toLowerCase() !== "nothing");

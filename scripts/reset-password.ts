@@ -5,7 +5,7 @@
  *   bun run scripts/reset-password.ts --user x8r2 --apply         # generate a password
  *   bun run scripts/reset-password.ts --user x8r2 --password "hunter2hunter2" --apply
  *   bun run scripts/reset-password.ts --user x8r2 --apply --keep-sessions
- *   bun run scripts/reset-password.ts --user x8r2 --apply --db /path/to/cherri.db
+ *   bun run scripts/reset-password.ts --user x8r2 --apply --db /path/to/flame.db
  *
  * --user takes a username (case-insensitive), a user id, an email, or an
  * account number, so you can reach an account even when the username is the
@@ -39,7 +39,7 @@ const argOf = (name: string) => {
 
 const USER = argOf("--user");
 const PASSWORD = argOf("--password");
-const DB_PATH = resolve(process.cwd(), argOf("--db") ?? "./server/data/db/cherri.db");
+const DB_PATH = resolve(process.cwd(), argOf("--db") ?? "./server/data/db/flame.db");
 
 if (!USER) {
   console.error("Usage: bun run scripts/reset-password.ts --user <name|id|email|#> [--password <pw>] --apply");

@@ -26,14 +26,14 @@ Browser-style web shell + music player. React 19 + TypeScript + Tailwind 4 front
 - Do not split, reformat or reorder `Chat.tsx`, `Music.tsx`, `App.tsx`, `Profile.tsx`, `Settings.tsx` as a side effect. Touch only the lines the task needs.
 - Comments explain *why* (the trap being avoided), never *what*. Do not delete an existing comment unless the code it describes is gone.
 - Do not edit unless the task names them: `services/malq/src/providers/removed/`, `src/index.css`, `public/riptide-sw-router.js`, `public/sapphire-sw-router.js`, `public/elements/pfpdeco-still/`.
-- Where a line differs by brand, the Cherri side stays byte for byte. `cherri_*` keys, `cherri:*` events and `__cherri*` globals are contracts with the server and saved data: never renamed, even in Fern code.
+- Where a line differs by brand, the Flame side stays byte for byte. `flame_*` keys, `flame:*` events and `__flame*` globals are contracts with the server and saved data: never renamed, even in Fern code.
 
 ## Design: one file per site
-Cherri and Fern are two looks over one codebase. What each site looks like, with its copy-these-exactly class strings, is in one file per site, and the rules that hold on both are in the sections after this one.
-- Cherri: @docs/design-cherri.md
+Flame and Fern are two looks over one codebase. What each site looks like, with its copy-these-exactly class strings, is in one file per site, and the rules that hold on both are in the sections after this one.
+- Flame: @docs/design-flame.md
 - Fern (the same tree built with `BRAND=fern`): @docs/design-fern.md
 
-Read the file for the site you are changing before writing UI. Shared files are written to Cherri's file; Fern reaches them through its tokens, its radius remap and its recipes, so they are never restyled by hand for Fern. A change to one site's look goes in that site's file and its half of `src/lib/ui.ts`, and nowhere else: this file carries no recipe table, and `src/lib/ui.test.ts` fails if one comes back or if a design file and `ui.ts` disagree.
+Read the file for the site you are changing before writing UI. Shared files are written to Flame's file; Fern reaches them through its tokens, its radius remap and its recipes, so they are never restyled by hand for Fern. A change to one site's look goes in that site's file and its half of `src/lib/ui.ts`, and nowhere else: this file carries no recipe table, and `src/lib/ui.test.ts` fails if one comes back or if a design file and `ui.ts` disagree.
 
 ## UI rules (both sites)
 There is no component library. Consistency comes from using each site's recipe strings verbatim. They are exported from `src/lib/ui.ts` (`BTN_PRIMARY`, `BTN_SECONDARY`, `INPUT`, `ERROR_BANNER` and so on, plus `btnDense()` and `btnCta()` for the other two button heights), which resolves to the right site's strings at build time: new code imports them instead of retyping.
@@ -61,12 +61,12 @@ Type, icons, motion
 Shared pieces
 - Confirm / prompt / pick-one / several fields at once: `confirmDialog({ message, danger: true })`, `promptDialog(...)`, `choiceDialog(...)`, `formDialog(...)` from `src/lib/dialog.tsx`. Never `window.alert`, `window.confirm`, `window.prompt`, and never a hand-rolled confirm modal. Staff actions ask through `askAction` / `askBan` / `askTimeout` / `askRename` in `src/lib/modPrompts.ts`.
 - Who is signed in: `getMe()` / `getModAccess()` / `getMyPermissions()` from `src/lib/me.ts` (one shared fetch per session for every open tab). Never fetch `/api/auth/me`, `/api/mod/access` or `/api/me/permissions` directly. Call `refreshMe()` after anything that changes what they return.
-- Session token: `getSessionToken()` / `setSessionToken()` / `clearSessionToken()` / `authHeaders(json?)` from `src/lib/session.ts`. Never read or write the `session_token` key yourself. Dispatch the `cherri:session` window event after signing in or out; the shell listens for it.
+- Session token: `getSessionToken()` / `setSessionToken()` / `clearSessionToken()` / `authHeaders(json?)` from `src/lib/session.ts`. Never read or write the `session_token` key yourself. Dispatch the `flame:session` window event after signing in or out; the shell listens for it.
 - The notify socket: `subscribeNotify(...)` from `src/lib/notifyBus.ts`. One socket per tab is shared by the shell and every chat tab; never open `/api/notify/stream` yourself.
-- A new internal page (`cherri://x`) is one entry in `src/lib/internalPages.ts` plus its component line in `App.tsx`. The sidebar, the Home drawer, the address-bar suggestions and the standalone route all come from that entry.
+- A new internal page (`flame://x`) is one entry in `src/lib/internalPages.ts` plus its component line in `App.tsx`. The sidebar, the Home drawer, the address-bar suggestions and the standalone route all come from that entry.
 - A click-to-edit row with Save and Cancel is `InlineEditRow` (`src/components/InlineEditRow.tsx`). The finished profile card is `ProfileCardFace` (built on `src/components/ProfileCard.tsx`); banner, gradient and name-style CSS come from `bannerStyle()` / `cardBannerStyle()` / `parseCardGradient()` in `src/lib/cardSurface.ts` and `usernameStyleCss()` in `src/lib/equipped.ts`.
 - Panels drawn on a profile card: `cardSurface(hasGradient)` / `cardSurfaceSunken(hasGradient)` from `src/lib/cardSurface.ts`, with `useCardHasGradient()`.
-- Settings: `readSettings()` / `patchSettings({...})` / `onSettingsChange(fn)` from `src/lib/settings.ts`. Never `localStorage.getItem("cherri...")` directly.
+- Settings: `readSettings()` / `patchSettings({...})` / `onSettingsChange(fn)` from `src/lib/settings.ts`. Never `localStorage.getItem("flame...")` directly.
 - Permission gates in UI: `can(bits, PERMISSIONS.X)` from `src/lib/permissions.ts`. A new permission is added to both that file and `server/lib/permissions.ts` with the same bit.
 - New CSS goes in `src/tailwind.src.css` (`@utility`, keyframes) or `src/App.css` (tokens, globals). No per-component `.css` files, no `style={{ color: ... }}` for anything a class can do.
 - After adding or changing classes in any `.tsx`, run `bun run tw` and commit the regenerated `src/index.css` with the change. Never hand-edit it.
@@ -109,7 +109,7 @@ See `docs/performance-2026-09-29.md` for the measurements behind these.
 - Fern-only modules live in `src/v2/` under neutral file names (`Shell.tsx`, `TopBar.tsx`). Chunk names come from file names, and the build fails on an asset named after either site.
 
 ## Shipped bytes
-A content filter reads the plain bytes the site serves. `build/flag-guard.mjs` fails every build (normal, Fern, SVG and the loader pack) on a denied token, a file or chunk name containing `setup`, `proxy` or `transport`, or a history call next to the `__cherriHs` marker. `bun run check:flags <dir>` runs it by hand. The token list, the reason for each, how to add one, and what it cannot see are in `docs/traffic-filters.md`. Fix a hit at its source; do not weaken a rule or allowlist without a reason in the file.
+A content filter reads the plain bytes the site serves. `build/flag-guard.mjs` fails every build (normal, Fern, SVG and the loader pack) on a denied token, a file or chunk name containing `setup`, `proxy` or `transport`, or a history call next to the `__flameHs` marker. `bun run check:flags <dir>` runs it by hand. The token list, the reason for each, how to add one, and what it cannot see are in `docs/traffic-filters.md`. Fix a hit at its source; do not weaken a rule or allowlist without a reason in the file.
 
 ## Backend
 - The live server is Fastify: `server/index.ts` + `server/routes/*.ts`. New endpoints go in `server/routes/<area>.ts` as `fastify.get("/api/...", async (req, reply) => {...})` inside the exported `<area>Routes(fastify)` function; a new file is registered with `fastify.register(<area>Routes)` in `server/index.ts`.
@@ -130,5 +130,5 @@ A content filter reads the plain bytes the site serves. `build/flag-guard.mjs` f
 - `bunx tsc --noEmit -p tsconfig.app.json` — `vite build` does not type-check. Unused locals and parameters are errors.
 - `bun run lint`
 - `bun test <path>` for the area touched. Tests are `bun:test`, colocated as `foo.test.ts` next to `foo.ts`. New or changed logic in `server/lib/` or `src/lib/` gets a test.
-- UI change: start the `fullstack` launch config, open the page, and check it in the default `cherri` theme, in `light`, and in `mono`.
+- UI change: start the `fullstack` launch config, open the page, and check it in the default `flame` theme, in `light`, and in `mono`.
 - If a check cannot run (for example no `node_modules`), say so in the final message. Do not claim it passed.

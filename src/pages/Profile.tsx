@@ -85,10 +85,10 @@ const PRESET_BANNER_COLORS = [
 ];
 
 const STORAGE_KEYS = {
-  gameFavs: "cherri_favorites",
-  gameRecent: "cherri_recent",
-  bookmarks: "cherri_bookmarks",
-  shortcuts: "cherri_shortcuts",
+  gameFavs: "flame_favorites",
+  gameRecent: "flame_recent",
+  bookmarks: "flame_bookmarks",
+  shortcuts: "flame_shortcuts",
 };
 
 interface BookmarkRow {
@@ -134,8 +134,8 @@ function readArray<T = unknown>(key: string): T[] {
 }
 
 function navigate(navigateFn: (p: string) => void, target: string) {
-  if (target.startsWith("cherri://")) {
-    const path = target.slice("cherri://".length);
+  if (target.startsWith("flame://")) {
+    const path = target.slice("flame://".length);
     navigateShell(target, () => navigateFn(`/${path === "home" ? "h" : path}`));
     return;
   }
@@ -911,7 +911,7 @@ function ProfileStats({ user }: { user: UserProfile }) {
         <button
           type="button"
           onClick={() => {
-            window.__cherriNavigate?.("cherri://shop");
+            window.__flameNavigate?.("flame://shop");
           }}
           className="flex items-center gap-1 rounded-md bg-(--bg-2) px-2 py-0.5 text-(--text) hover:text-(--bright-text) hover:bg-(--bg-3)"
         >
@@ -923,7 +923,7 @@ function ProfileStats({ user }: { user: UserProfile }) {
       <button
         type="button"
         onClick={() => {
-          window.__cherriNavigate?.("cherri://achievements");
+          window.__flameNavigate?.("flame://achievements");
         }}
         className="flex items-center gap-1 rounded-md bg-(--bg-2) px-2 py-0.5 text-(--text) hover:text-(--bright-text) hover:bg-(--bg-3)"
       >
@@ -1103,7 +1103,7 @@ export default function Profile() {
   const signedOut = () => {
     clearSessionToken();
     refreshMe();
-    window.dispatchEvent(new Event("cherri:session"));
+    window.dispatchEvent(new Event("flame:session"));
     navigateFn("/login", { replace: true });
   };
 
@@ -1462,7 +1462,7 @@ export default function Profile() {
                   {user && (
                     <Wearing
                       me={{ username: user.username, display: user.display, pfp: user.pfp }}
-                      onOpenShop={() => navigate(navigateFn, "cherri://shop")}
+                      onOpenShop={() => navigate(navigateFn, "flame://shop")}
                     />
                   )}
                 </div>
@@ -1480,7 +1480,7 @@ export default function Profile() {
               label="Games"
               value={counts.games}
               icon={<Gamepad2 size={15} />}
-              onClick={() => navigate(navigateFn, "cherri://g")}
+              onClick={() => navigate(navigateFn, "flame://g")}
             />
             <StatCard
               label="Bookmarks"
@@ -1491,7 +1491,7 @@ export default function Profile() {
               label="Recent"
               value={counts.recents}
               icon={<Clock size={15} />}
-              onClick={() => navigate(navigateFn, "cherri://g")}
+              onClick={() => navigate(navigateFn, "flame://g")}
             />
           </div>
         </section>
@@ -1606,7 +1606,7 @@ export default function Profile() {
               <p className="text-sm text-(--text)">Nothing saved yet.</p>
               <div className="mt-5 flex items-center justify-center gap-2">
                 <button
-                  onClick={() => navigate(navigateFn, "cherri://g")}
+                  onClick={() => navigate(navigateFn, "flame://g")}
                   className="h-8 px-3 rounded-xl bg-(--bg-2) border border-(--border-4) text-xs font-medium text-(--bright-text) hover:bg-(--bg-3) transition-colors"
                 >
                   Games
@@ -1624,12 +1624,12 @@ export default function Profile() {
             {[
               {
                 label: "Chat",
-                url: "cherri://chat",
+                url: "flame://chat",
                 icon: <MessagesSquare size={13} />,
               },
               {
                 label: "Changelog",
-                url: "cherri://changelog",
+                url: "flame://changelog",
                 icon: <Sparkles size={13} />,
               },
             ].map((link) => (

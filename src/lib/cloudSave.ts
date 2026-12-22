@@ -2,7 +2,7 @@
 // syncs it to the user's account so it follows them across devices/browsers.
 // Only ever sees storage belonging to the origin this code runs in — a
 // cross-origin game iframe's storage isn't reachable from here at all
-// (browser same-origin policy), so this only covers Cherri's own origin and
+// (browser same-origin policy), so this only covers Flame's own origin and
 // anything proxied to look same-origin (e.g. via Riptide).
 
 import {
@@ -23,20 +23,20 @@ import { VIEW_AS_DB_PREFIX, viewAs } from "./viewAs";
 
 // chat_last_channel changes on every channel click, so a pull (up to 2 min
 // stale) would put you back in an old channel.
-// cherri_proxy_cookies is a proxied-site cookie jar frozen in early September,
+// flame_proxy_cookies is a proxied-site cookie jar frozen in early September,
 // when the code that kept it current was dropped: nothing reads it, and unless
 // it is skipped every push uploads it again and every pull puts it back.
 const SKIP_KEYS = new Set([
   "session_token",
   "chat_last_channel",
-  "cherri_proxy_cookies",
+  "flame_proxy_cookies",
   UNPUSHED_SETTINGS_KEY,
   WALLPAPER_KEY,
 ]);
 // The music queue is rewritten constantly and can run to hundreds of KB; it
 // pushed saves over the body limit so they silently stopped updating.
 // Mirrored by DEVICE_LOCAL_KEY_PREFIXES in server/lib/cloudSaves.ts.
-const SKIP_KEY_PREFIXES = ["cherri_music_queue"];
+const SKIP_KEY_PREFIXES = ["flame_music_queue"];
 // Device ids are minted per device: a save that carried one would hand an
 // account's id to its other devices and to every shared PC it signs in on.
 const skipKey = (key: string) =>
@@ -48,12 +48,12 @@ const skipKey = (key: string) =>
 // fed through the hash, which on a Chromebook with one ROM loaded stalled the
 // page for seconds. Skipped by name so they aren't even opened; any other
 // binary record is dropped by hasBinary below.
-// cherri_dev is the device id's own copy; see skipKey. Cache Storage is not
-// synced at all, so its cherri_dev cache needs no entry.
+// flame_dev is the device id's own copy; see skipKey. Cache Storage is not
+// synced at all, so its flame_dev cache needs no entry.
 // A view-as window's databases are someone else's save (see viewAs.ts). In
 // that window the extensions are left out: an installed extension is code
 // anyone can load from a file, and it would run in the owner's browser.
-const SKIP_DBS = new Set(["cherri_roms", "cherri_dev"]);
+const SKIP_DBS = new Set(["flame_roms", "flame_dev"]);
 const skipDb = (name: string) =>
   SKIP_DBS.has(name) ||
   name.startsWith("EmulatorJS") ||
@@ -70,7 +70,7 @@ function hasBinary(value: unknown, depth = 0): boolean {
 
 /** Fired after a pull has written restored data back into this frame, so UI
  * that read localStorage on mount can re-check it. */
-export const CLOUD_SAVE_RESTORED = "cherri:cloudsave-restored";
+export const CLOUD_SAVE_RESTORED = "flame:cloudsave-restored";
 
 function dumpLocalStorage(): Record<string, string> {
   const out: Record<string, string> = {};

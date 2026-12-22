@@ -72,7 +72,7 @@ import {
   CircleHelp,
 } from "lucide-react";
 import {
-  isCherriHostAvailable,
+  isFlameHostAvailable,
   type Track,
   type MusicCommand,
   type PartyCommand,
@@ -250,7 +250,7 @@ const NAMED_EMOJIS: [string, string][] = [
   ["white_heart", "🤍"], ["broken_heart", "💔"], ["sparkling_heart", "💖"],
   ["heartbeat", "💓"], ["check", "✅"], ["x", "❌"], ["warning", "⚠️"],
   ["question", "❓"], ["exclamation", "❗"], ["thinking_balloon", "💭"],
-  ["speech", "💬"], ["zzz", "💤"], ["cherry", "🍒"], ["cherries", "🍒"],
+  ["speech", "💬"], ["zzz", "💤"], ["cherry", "🍒"], ["flamees", "🍒"],
   ["pizza", "🍕"], ["burger", "🍔"], ["fries", "🍟"], ["coffee", "☕"],
   ["beer", "🍺"], ["cake", "🍰"], ["birthday", "🎂"], ["gift", "🎁"],
   ["game", "🎮"], ["controller", "🎮"], ["music", "🎵"], ["notes", "🎶"],
@@ -365,7 +365,7 @@ function withEmoji(text: string, keyPrefix = "e"): React.ReactNode[] {
 
 // URLs — http(s):// or www.-prefixed. Trailing punctuation is stripped so
 // "look at https://foo.bar." doesn't grab the period.
-const URL_RE = /\b(?:https?:\/\/|www\.|(?:cherri|fern):\/\/play\?)[^\s<]+/gi;
+const URL_RE = /\b(?:https?:\/\/|www\.|(?:flame|fern):\/\/play\?)[^\s<]+/gi;
 function normalizeUrl(raw: string): { href: string; display: string } {
   let display = raw;
   while (display.length && /[.,;:!?)\]}'"]/.test(display[display.length - 1])) {
@@ -1057,14 +1057,14 @@ const SLASH_COMMANDS: SlashCmd[] = [
   { name: "stats", args: "[@user]", desc: "Casino stats: games, wins, net coins, biggest win", casino: true },
 ];
 
-type ChatNetwork = "cherri" | "vortex";
+type ChatNetwork = "flame" | "vortex";
 const NETWORK_OPTIONS: {
   id: ChatNetwork;
   label: string;
   desc: string;
   disabled?: boolean;
 }[] = [
-  { id: "cherri", label: NAME, desc: "This server, just us" },
+  { id: "flame", label: NAME, desc: "This server, just us" },
   { id: "vortex", label: "Vortex", desc: "Vortex network", disabled: true },
 ];
 
@@ -2747,7 +2747,7 @@ const MembersSidebar = memo(function MembersSidebar({
 export default function Chat({
   onNetworkChange,
 }: {
-  onNetworkChange?: (network: "cherri") => void;
+  onNetworkChange?: (network: "flame") => void;
 } = {}) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -2780,7 +2780,7 @@ export default function Chat({
     // user on a broken tab.
     const opt = NETWORK_OPTIONS.find((n) => n.id === stored);
     if (opt && !opt.disabled) return opt.id;
-    return "cherri";
+    return "flame";
   });
   const [showNetworkMenu, setShowNetworkMenu] = useState(false);
   useEffect(() => {
@@ -2879,7 +2879,7 @@ export default function Chat({
   } | null>(() => {
     // Dev preview: /chat?banned=1 forces the ban screen without a real ban.
     // The appeal will still POST for real (with auth) if you submit it.
-    // Read via the router, not window.location: as a Cherri tab this page
+    // Read via the router, not window.location: as a Flame tab this page
     // runs on a memory router and the address bar belongs to the shell.
     if (searchParams.get("banned") === "1") {
       return {
@@ -3175,7 +3175,7 @@ export default function Chat({
   const signOutHere = useCallback(() => {
     void unsubscribePush();
     clearSessionToken();
-    window.dispatchEvent(new Event("cherri:session"));
+    window.dispatchEvent(new Event("flame:session"));
     navigate("/login?next=/chat", { replace: true });
   }, [navigate]);
 
@@ -3882,7 +3882,7 @@ export default function Chat({
             until?: string | null;
             // Sent with chat_banned; false when the moderator ruled out an appeal.
             appealable?: boolean;
-            // Sent with muted when CherriBot set it, which the member can appeal.
+            // Sent with muted when FlameBot set it, which the member can appeal.
             automatic?: boolean;
             revoked?: boolean;
             // Sent with warned: active infractions, and the personal slowmode
@@ -4368,7 +4368,7 @@ export default function Chat({
   );
 
   // Ask the server to run a fun command (/flip, /roll, /8ball). The reply is
-  // authored by Cherribot, so it can't be posted from here — this just asks,
+  // authored by Flamebot, so it can't be posted from here — this just asks,
   // and appends the bot's message locally the way postMessage does (the SSE
   // copy of the same row dedupes by id).
   const runBotCommand = useCallback(
@@ -4394,7 +4394,7 @@ export default function Chat({
     [base, authHeaders, flash],
   );
 
-  // Same shape as runBotCommand: Cherribot posts the game card. A crash bet
+  // Same shape as runBotCommand: Flamebot posts the game card. A crash bet
   // that joins a running round gets that round's existing row back, which
   // appendMessage dedupes. Errors flash rather than setError, which sticks
   // until dismissed and a refused bet is not worth that.
@@ -4413,7 +4413,7 @@ export default function Chat({
           return;
         }
         const msg: ChatMessage = await res.json();
-        // The card is authored by Cherribot, not us, so the autoscroll's
+        // The card is authored by Flamebot, not us, so the autoscroll's
         // "your own message" exception does not cover it.
         atBottomRef.current = true;
         setMessages((prev) => appendMessage(prev, msg));
@@ -4522,7 +4522,7 @@ export default function Chat({
           return `${arg} ┬─┬ ノ( ゜-゜ノ)`.trim();
         case "lenny":
           return `${arg} ( ͡° ͜ʖ ͡°)`.trim();
-        // Answered by Cherribot rather than posted as us: the result is a
+        // Answered by Flamebot rather than posted as us: the result is a
         // roll, not something we said, so it comes back under the reserved bot
         // account. The server does the rolling and the posting; nothing is
         // echoed here, so the room sees one message either way.
@@ -5191,8 +5191,8 @@ export default function Chat({
   }, [showShare, ensureShareDataLoaded]);
 
   const playSharedTrack = useCallback((track: Track) => {
-    if (!isCherriHostAvailable()) return;
-    const cmd: MusicCommand = { type: "cherri:music:play", track, queue: [track] };
+    if (!isFlameHostAvailable()) return;
+    const cmd: MusicCommand = { type: "flame:music:play", track, queue: [track] };
     try {
       window.parent.postMessage(cmd, "*");
     } catch {
@@ -5202,7 +5202,7 @@ export default function Chat({
 
   
   const dispatchParty = useCallback((cmd: PartyCommand) => {
-    if (!isCherriHostAvailable()) return;
+    if (!isFlameHostAvailable()) return;
     try {
       window.parent.postMessage(cmd, "*");
     } catch {
@@ -5212,16 +5212,16 @@ export default function Chat({
 
   const [partyRoster, setPartyRoster] = useState<PartyRoster | null>(null);
   useEffect(() => {
-    if (!isCherriHostAvailable()) return;
+    if (!isFlameHostAvailable()) return;
     const handler = (e: MessageEvent) => {
       const data = e.data as
         | { type?: string; roster?: PartyRoster | null }
         | undefined;
-      if (data?.type !== "cherri:party:state") return;
+      if (data?.type !== "flame:party:state") return;
       setPartyRoster(data.roster ?? null);
     };
     window.addEventListener("message", handler);
-    dispatchParty({ type: "cherri:party:request-state" });
+    dispatchParty({ type: "flame:party:request-state" });
     return () => window.removeEventListener("message", handler);
   }, [dispatchParty]);
 
@@ -5246,8 +5246,8 @@ export default function Chat({
 
   const joinParty = useCallback(
     (partyId: string) => {
-      dispatchParty({ type: "cherri:party:join", partyId });
-      dispatchParty({ type: "cherri:party:open-music" });
+      dispatchParty({ type: "flame:party:join", partyId });
+      dispatchParty({ type: "flame:party:open-music" });
     },
     [dispatchParty],
   );
@@ -5565,7 +5565,7 @@ export default function Chat({
     if (!lightboxUrl && !creating && !profile && !profileLoading) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
-      if (document.body.dataset.cherriModalOpen === "true") return;
+      if (document.body.dataset.flameModalOpen === "true") return;
       // Hidden shell tabs share this window: Escape pressed in another tab
       // must not close a card nobody is looking at.
       if (!chatRootRef.current?.offsetParent) return;
@@ -5592,7 +5592,7 @@ export default function Chat({
       if (
         lightboxUrl || profile || profileLoading || msgMenu || navMenu || voiceMenu ||
         showRoles || showModTools || settingsChannel ||
-        document.body.dataset.cherriModalOpen === "true"
+        document.body.dataset.flameModalOpen === "true"
       )
         return;
       const active = deepActiveElement() as HTMLElement | null;
@@ -8695,7 +8695,7 @@ export default function Chat({
                     <button
                       onClick={() => {
                         closeProfile();
-                        if (window.__cherriOpenTab) window.__cherriOpenTab("cherri://profile");
+                        if (window.__flameOpenTab) window.__flameOpenTab("flame://profile");
                         else navigate("/profile");
                       }}
                       className="mt-4 w-full h-9 px-3 rounded-xl bg-(--bg-2) border border-(--border-4) text-xs font-medium text-(--bright-text) hover:bg-(--bg-3) transition-colors disabled:opacity-50 disabled:pointer-events-none"

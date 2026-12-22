@@ -257,7 +257,7 @@ export async function decideImageLinkResult(
   }
 
   // Chat no-links channels: allow ONLY if every detected URL parses cleanly and
-  // verifies as a Cherri/Fern build (or Jitsi) via blockedLinkHosts.
+  // verifies as a Flame/Fern build (or Jitsi) via blockedLinkHosts.
   if (verdict.urls.length === 0) {
     return { blocked: true, reason: verdict.reason || "image_link", hosts: ["image:link"] };
   }

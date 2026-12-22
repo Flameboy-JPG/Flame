@@ -25,16 +25,16 @@ export default function PlayInvites() {
       clearTimeout(timer);
       timer = setTimeout(() => setInvite(null), SHOW_MS);
     };
-    window.addEventListener("cherri:play_invite", onInvite);
+    window.addEventListener("flame:play_invite", onInvite);
     return () => {
-      window.removeEventListener("cherri:play_invite", onInvite);
+      window.removeEventListener("flame:play_invite", onInvite);
       clearTimeout(timer);
     };
   }, []);
 
   const join = (code: string) => {
     setInvite(null);
-    if (window.__cherriNavigate) window.__cherriNavigate(`${SCHEME}play?c=${code}`);
+    if (window.__flameNavigate) window.__flameNavigate(`${SCHEME}play?c=${code}`);
     else navigate(`/p?c=${code}`);
   };
 

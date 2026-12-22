@@ -50,7 +50,7 @@ export function SeenLine({ seen }: { seen: Seen }) {
   );
 }
 
-/** Opens cherri://activity on this account in a new tab. */
+/** Opens flame://activity on this account in a new tab. */
 export function ActivityButton({ username, className }: { username: string; className: string }) {
   return (
     <button type="button" onClick={() => openActivity(username)} className={className}>

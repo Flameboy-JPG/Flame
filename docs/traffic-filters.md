@@ -37,7 +37,7 @@ A hit fails the build. Each line names the file, the rule, the token and a littl
 
 **NAME_RULES.** Any file or folder name matching `/setup|proxy|transport/i`. Chunk names come from file names and `manualChunks` names in `vite.config.ts`; rename the chunk, do not weaken the rule.
 
-**PAIR_RULE.** `pushState` or `replaceState` within 300 characters of `__cherriHs` in any text file, and `History.prototype` anywhere in an `.html` or `.svg` document. The `<meta name="cherri-hs" content="__cherriHs">` marker in `index.html` is what `server/lib/linkAllow.ts` looks for, so it stays, and nothing that patches history may sit next to it.
+**PAIR_RULE.** `pushState` or `replaceState` within 300 characters of `__flameHs` in any text file, and `History.prototype` anywhere in an `.html` or `.svg` document. The `<meta name="flame-hs" content="__flameHs">` marker in `index.html` is what `server/lib/linkAllow.ts` looks for, so it stays, and nothing that patches history may sit next to it.
 
 ## Adding a token
 

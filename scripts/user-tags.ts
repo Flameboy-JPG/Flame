@@ -8,7 +8,7 @@
  *   bun run scripts/user-tags.ts --user x8r2 --remove 21 --apply    # numeric = custom tag id
  *   bun run scripts/user-tags.ts --user x8r2 --remove-all --apply   # every tag they have
  *   bun run scripts/user-tags.ts --orphans [--apply]          # custom tags nobody holds
- *   bun run scripts/user-tags.ts --user x8r2 --db /path/to/cherri.db
+ *   bun run scripts/user-tags.ts --user x8r2 --db /path/to/flame.db
  *
  * Dry run by default, like fix-fk-orphans.ts. TAKE A BACKUP FIRST: bun run backup
  *
@@ -45,7 +45,7 @@ const argOf = (name: string) => {
 
 const USER = argOf("--user");
 const REMOVE = argOf("--remove");
-const DB_PATH = resolve(process.cwd(), argOf("--db") ?? "./server/data/db/cherri.db");
+const DB_PATH = resolve(process.cwd(), argOf("--db") ?? "./server/data/db/flame.db");
 
 const db = APPLY ? new Database(DB_PATH) : new Database(DB_PATH, { readonly: true });
 
@@ -55,7 +55,7 @@ const db = APPLY ? new Database(DB_PATH) : new Database(DB_PATH, { readonly: tru
  * "probably wants pruning". Keep roughly in sync; being out of date only
  * changes a hint in the listing, never what gets deleted. */
 const STYLED_BADGES = new Set([
-  "OWNER", "PREMIUM", "PLUS", "CHERRI+", "MODERATOR", "ADMIN", "DEVELOPER",
+  "OWNER", "PREMIUM", "PLUS", "FLAME+", "MODERATOR", "ADMIN", "DEVELOPER",
   "DEV", "STAFF", "SUPPORT", "VERIFIED", "BETA", "VIP", "BANNED",
 ]);
 

@@ -31,9 +31,9 @@ export type DmScreenResult = {
 
 export const LIMITED_LINK_REASON = "Links unlock once you're trusted.";
 export const DM_LINK_REASON = "Only links to this site can be sent in DMs.";
-// Not links out: a page inside the app (cherri://games), and an email address,
+// Not links out: a page inside the app (flame://games), and an email address,
 // which is a contact detail and has its own rule (findContactHandles).
-const NOT_A_LINK = /\b(?:cherri|fern):\/\/\S*|\S+@\S+/gi;
+const NOT_A_LINK = /\b(?:flame|fern):\/\/\S*|\S+@\S+/gi;
 export const UNAVAILABLE_REASON = "We couldn't check your message right now. Try again in a moment.";
 const SLUR_REASON = "That message contains language that isn't allowed here. Message not sent.";
 const AI_BLOCK_REASON = "That message can't be sent because it breaks the rules. Message not sent.";

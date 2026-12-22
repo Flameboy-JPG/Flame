@@ -39,7 +39,7 @@ import { ytmCacheDir } from "./lib/ytm";
 import { sqlite } from "./data/db";
 import { startRssWatchdog } from "./lib/rssWatchdog";
 import { ensureDeletedUser } from "./lib/retireUser";
-import { ensureCherribot } from "./lib/cherribot";
+import { ensureFlamebot } from "./lib/flamebot";
 import { runMigrations } from "./db/migrate";
 import { startRiskTimers } from "./lib/intelligence";
 
@@ -208,17 +208,17 @@ async function startServer() {
     // the name in the meantime and leave the placeholder unable to exist.
     await ensureDeletedUser();
     // Same reasoning: the bot's username is only reserved while its row exists.
-    await ensureCherribot();
+    await ensureFlamebot();
   }
   await fastify.register(cookie, {
-    secret: requireSecret("COOKIE_SECRET", "cherri_cookie_secret_placeholder"),
+    secret: requireSecret("COOKIE_SECRET", "flame_cookie_secret_placeholder"),
   });
 
   // The SVG build is served from a CDN, so its page origin is not ours and the
   // browser blocks every /api response unless we opt that origin in. Unset
   // CORS_ORIGINS keeps the old same-origin-only behaviour, so this is inert on
   // the main deploy. Comma-separated list of full origins, e.g.
-  // CORS_ORIGINS=https://cdn.jsdelivr.net,https://cherri.b-cdn.net
+  // CORS_ORIGINS=https://cdn.jsdelivr.net,https://flame.b-cdn.net
   //
   // Deliberately no credentials:true. Client auth is a Bearer token out of
   // localStorage (src/pages/Login.tsx stores `session_token`), which travels on

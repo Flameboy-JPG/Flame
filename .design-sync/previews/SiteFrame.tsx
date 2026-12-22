@@ -1,7 +1,7 @@
-import { FERN_UI, SiteFrame } from "cherri-v3";
+import { FERN_UI, SiteFrame } from "flame-v3";
 
 // The same markup in each frame: what changes is the frame's theme, radii and
-// font. Both sites draw their controls from FERN_UI (Cherri wears it squarer).
+// font. Both sites draw their controls from FERN_UI (Flame wears it squarer).
 const Sample = () => (
   <div style={{ padding: 24, maxWidth: 380 }}>
     <div className={FERN_UI.CARD}>
@@ -21,8 +21,8 @@ const Sample = () => (
   </div>
 );
 
-export const Cherri = () => (
-  <SiteFrame site="cherri" style={{ height: 240 }}>
+export const Flame = () => (
+  <SiteFrame site="flame" style={{ height: 240 }}>
     <Sample />
   </SiteFrame>
 );
@@ -33,8 +33,8 @@ export const Fern = () => (
   </SiteFrame>
 );
 
-export const CherriLight = () => (
-  <SiteFrame site="cherri" theme="light" style={{ height: 240 }}>
+export const FlameLight = () => (
+  <SiteFrame site="flame" theme="light" style={{ height: 240 }}>
     <Sample />
   </SiteFrame>
 );

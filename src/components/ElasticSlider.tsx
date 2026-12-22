@@ -20,7 +20,7 @@ const COLUMNS: Record<number, readonly [grid: string, thumb: string]> = {
 
 /**
  * A segmented choice of two to four options whose thumb springs to the picked
- * one and can be dragged there. Cherri's skin is the markup the profile page's
+ * one and can be dragged there. Flame's skin is the markup the profile page's
  * activity row had before this was a component, class for class.
  */
 export default function ElasticSlider<T extends string>({
@@ -71,7 +71,7 @@ export default function ElasticSlider<T extends string>({
 
   return (
     <div
-      // Named on Fern only, so Cherri's markup stays what the profile row
+      // Named on Fern only, so Flame's markup stays what the profile row
       // had. The arrow keys below add no attribute, so both sites get them.
       {...(__FERN__ ? { role: "group", "aria-label": label } : null)}
       onPointerDown={(e) => {

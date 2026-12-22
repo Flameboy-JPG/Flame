@@ -8,7 +8,7 @@ trigger: always_on
 
 ## Tool & Config Equivalents
 - **`AskUserQuestion` in `CLAUDE.md`**: use Antigravity's `ask_question` tool (`"Push this commit to origin?"`, options `Push` and `Don't push`).
-- **Design docs (`@docs/design-cherri.md`, `@docs/design-fern.md`)**: Antigravity does not auto-expand `@path` syntax, so read the relevant design file explicitly before editing UI.
+- **Design docs (`@docs/design-flame.md`, `@docs/design-fern.md`)**: Antigravity does not auto-expand `@path` syntax, so read the relevant design file explicitly before editing UI.
 - **Launch configs (`.claude/launch.json`)**: read `.claude/launch.json` for exact commands and ports (e.g. `fullstack` runs `bun run dev:fullstack` on port `2000`; `fern` runs `BRAND=fern FRONTEND_PORT=2002 bunx vite --strictPort`). Start dev servers with `run_command` (`IsDaemon: true`) and inspect pages with the `browser` subagent.
 
 ## Shared Memory (`.claude/memory/`)

@@ -2,9 +2,9 @@ import { expect, test } from "bun:test";
 import { originAllowed, parseCorsOrigins } from "./corsOrigins";
 
 test("exact origins stay exact", () => {
-	const rules = parseCorsOrigins("https://cdn.jsdelivr.net/, https://cherri.b-cdn.net");
+	const rules = parseCorsOrigins("https://cdn.jsdelivr.net/, https://flame.b-cdn.net");
 	expect(originAllowed(rules, "https://cdn.jsdelivr.net")).toBe(true);
-	expect(originAllowed(rules, "https://cherri.b-cdn.net")).toBe(true);
+	expect(originAllowed(rules, "https://flame.b-cdn.net")).toBe(true);
 	expect(originAllowed(rules, "https://evil.jsdelivr.net")).toBe(false);
 	expect(originAllowed(parseCorsOrigins(""), "https://cdn.jsdelivr.net")).toBe(false);
 });

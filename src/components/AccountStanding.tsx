@@ -74,7 +74,7 @@ export default function AccountStandingRow() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  // Only CherriBot's infractions: a staff call is argued with staff.
+  // Only FlameBot's infractions: a staff call is argued with staff.
   const appeal = async (id: string) => {
     const message = await promptDialog({
       title: "Appeal this infraction",

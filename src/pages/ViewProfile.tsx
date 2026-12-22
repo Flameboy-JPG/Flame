@@ -207,7 +207,7 @@ export default function ViewProfile() {
                     onClick={() => {
                       // Through the shell when there is one, so the tab's address
                       // bar follows; the bare router is the standalone fallback.
-                      navigateShell("cherri://profile", () => navigate("/profile"));
+                      navigateShell("flame://profile", () => navigate("/profile"));
                     }}
                     className="shrink-0 h-9 px-3 rounded-xl bg-(--bg-2) border border-(--border-4) text-xs font-medium text-(--bright-text) hover:bg-(--bg-3) transition-colors disabled:opacity-50 disabled:pointer-events-none"
                   >

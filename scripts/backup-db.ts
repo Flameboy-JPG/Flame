@@ -1,8 +1,8 @@
 /**
  * Takes a consistent snapshot of the SQLite database.
  *
- * Copying cherri.db with cp is not safe: the database runs in WAL mode, so
- * recent commits live in cherri.db-wal and a plain file copy can capture a
+ * Copying flame.db with cp is not safe: the database runs in WAL mode, so
+ * recent commits live in flame.db-wal and a plain file copy can capture a
  * torn state or silently lose them. VACUUM INTO asks SQLite for a compacted
  * copy that already has the WAL folded in, without blocking writers for more
  * than the length of the copy.
@@ -29,7 +29,7 @@ const flag = (name: string, fallback: string) => {
   return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
 };
 
-const DB_PATH = resolve(process.cwd(), flag("db", "./server/data/db/cherri.db"));
+const DB_PATH = resolve(process.cwd(), flag("db", "./server/data/db/flame.db"));
 const OUT_DIR = resolve(process.cwd(), flag("out", "./backups"));
 const KEEP = Number(flag("keep", "14"));
 
@@ -45,7 +45,7 @@ await stat(DB_PATH).catch(() => {
 await mkdir(OUT_DIR, { recursive: true });
 
 const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-const plain = resolve(OUT_DIR, `cherri-${stamp}.db`);
+const plain = resolve(OUT_DIR, `flame-${stamp}.db`);
 const gz = `${plain}.gz`;
 
 // Read-only handle: a backup must never be able to modify the source.
@@ -91,7 +91,7 @@ console.log(`backup: ${gz} (${(size / 1024).toFixed(0)}KB, ${tables} tables, int
 
 // Prune oldest, newest-first by filename -- the timestamp sorts lexically.
 const existing = (await readdir(OUT_DIR))
-  .filter((f) => f.startsWith("cherri-") && f.endsWith(".db.gz"))
+  .filter((f) => f.startsWith("flame-") && f.endsWith(".db.gz"))
   .sort()
   .reverse();
 for (const old of existing.slice(KEEP)) {

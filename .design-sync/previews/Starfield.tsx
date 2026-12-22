@@ -1,4 +1,4 @@
-import { SiteFrame, Starfield } from "cherri-v3";
+import { SiteFrame, Starfield } from "flame-v3";
 
 export const Mint = () => (
   <SiteFrame site="fern" style={{ height: 360 }}>

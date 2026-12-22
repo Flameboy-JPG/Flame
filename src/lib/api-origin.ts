@@ -15,7 +15,7 @@ const POOL: string[] =
 const WISP_POOL: string[] = (
   typeof __WISP_POOL__ !== "undefined" && Array.isArray(__WISP_POOL__) ? __WISP_POOL__ : []
 ).map(decodeWispUrl);
-const CACHE_KEY = "cherri_api_base";
+const CACHE_KEY = "flame_api_base";
 
 function cachedBase(): string {
   try {

@@ -80,10 +80,10 @@ async function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
 }
 
 for (const [key, Cls] of providers) {
-    // cherrion.top and tempmailhub.org are always accepted — skip the live
-    // tests. cherrion.top is our custom domain; tempmailhub.org generates
+    // flameon.top and tempmailhub.org are always accepted — skip the live
+    // tests. flameon.top is our custom domain; tempmailhub.org generates
     // real @gmail.com addresses that Raccoon never blocks.
-    if (key === 'cherrion.top' || key === 'tempmailhub.org') {
+    if (key === 'flameon.top' || key === 'tempmailhub.org') {
         accepted.push(key);
         console.log(`  ✅ ${key.padEnd(40)} (skipped — always accepted)`);
         continue;

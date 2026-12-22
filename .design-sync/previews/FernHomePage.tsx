@@ -1,3 +1,3 @@
-import { FernHomePage } from "cherri-v3";
+import { FernHomePage } from "flame-v3";
 
 export const Screen = () => <FernHomePage />;

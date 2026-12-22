@@ -132,11 +132,11 @@ const page = (
 // It goes into a CDATA section of the SVG document as it is.
 if (page.includes("]]>")) die("the page script contains ]]>, which would end its CDATA section");
 // Two things come from the build's own document: its title, and the meta tag
-// that carries __cherriHs. Together they are how the chat's link rule knows one
+// that carries __flameHs. Together they are how the chat's link rule knows one
 // of our pages (server/lib/linkAllow.ts), and the server only ever sees this page.
 // texts[0] is the SVG document, so the tag is already self-closed for XHTML.
 const title = /<title>[^<]*<\/title>/.exec(texts[0])?.[0] ?? die("the build's document has no title");
-const marker = /<meta\b[^>]*__cherriHs[^>]*>/.exec(texts[0])?.[0] ?? die("the build's document has no history marker");
+const marker = /<meta\b[^>]*__flameHs[^>]*>/.exec(texts[0])?.[0] ?? die("the build's document has no history marker");
 const icon = `data:image/svg+xml,${encodeURIComponent(readFileSync(join(out, DIR, "favicon.svg"), "utf8"))}`;
 // Each site's own page color, so the wait before the app is not a flash of the other site.
 const css = `html,body{margin:0;width:100%;height:100%;overflow:hidden;background:${FERN ? "#0b0f0d" : "#0c0405"}}foreignObject{overflow:visible}img{position:fixed;inset:0;margin:auto;transform:translateY(-30px)}p{position:fixed;left:0;right:0;top:calc(50% + 26px);margin:0;text-align:center;font:500 12px system-ui,sans-serif;color:#888}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}`;

@@ -1,9 +1,9 @@
 /**
- * In-memory inbox for @cherrion.top addresses.
+ * In-memory inbox for @flameon.top addresses.
  *
  * The Cloudflare Email Worker POSTs parsed messages to the main Fastify
  * server, which relays them here via POST /api/v1/inbound (localhost-only).
- * The cherrion.top provider reads from this store to satisfy getMail().
+ * The flameon.top provider reads from this store to satisfy getMail().
  *
  * TTL: messages are evicted 15 minutes after arrival — comfortably longer
  * than the RaccoonGame account-creation window, and short enough that the

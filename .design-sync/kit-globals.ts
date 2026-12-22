@@ -3,7 +3,7 @@
 // Imported first by kit.tsx so they exist before any app module evaluates.
 //
 // One bundle carries both homepages, so the brand flag can only be one value:
-// Cherri's. Nothing either homepage draws at rest depends on it (the wordmarks
+// Flame's. Nothing either homepage draws at rest depends on it (the wordmarks
 // are CSS, the shells are not in the kit); what does is listed in NOTES.md.
 Object.assign(globalThis, {
   __FERN__: true,

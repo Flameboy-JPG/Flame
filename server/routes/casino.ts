@@ -35,7 +35,7 @@ import {
 } from "../lib/casino";
 import { summarizeStats, type StatRow } from "../lib/casinoStats";
 import { checkChatAccess } from "../lib/chatAccess";
-import { CHERRIBOT_ID, cherribotMessage, ensureCherribot } from "../lib/cherribot";
+import { FLAMEBOT_ID, flamebotMessage, ensureFlamebot } from "../lib/flamebot";
 import { coinMoveRefused, newAccountBetRefused } from "../lib/coinGuard";
 import { announceDelta, debitWrite, ledgerWrite } from "../lib/economy";
 import { getEffectivePermissions } from "../lib/permissions";
@@ -179,7 +179,7 @@ function startGame(room: string, me: User, cmd: CasinoCommand, target: User | nu
     // it would just repeat the card's header.
     const message = tx
       .insert(messages)
-      .values({ ...cherribotMessage(room, ""), casinoJson: JSON.stringify(cardJson(row)) })
+      .values({ ...flamebotMessage(room, ""), casinoJson: JSON.stringify(cardJson(row)) })
       .returning()
       .get();
     tx.insert(casinoGames)
@@ -360,7 +360,7 @@ function crashBet(room: string, me: User, cmd: Extract<CasinoCommand, { game: "c
     // A new round writes its card now; a join leaves the card to the debounced flush.
     const message = joining
       ? tx.select().from(messages).where(eq(messages.id, r.messageId)).get()
-      : tx.insert(messages).values({ ...cherribotMessage(room, ""), casinoJson }).returning().get();
+      : tx.insert(messages).values({ ...flamebotMessage(room, ""), casinoJson }).returning().get();
     if (!message) throw new CasinoError(409, "That round is gone, start a new one");
     tx.insert(casinoGames)
       .values({ id: gameId, game: "crash", room, messageId: message.id, userId: me.id, stake: cmd.stake, createdAt: iso(now)!, ...rowWrite(step, now), deadlineAt: iso(r.bettingEndsAt + CRASH_ROW_TTL_MS) })
@@ -423,7 +423,7 @@ let sweeper: ReturnType<typeof setInterval> | null = null;
  * died with the previous process, and starts the sweeper. */
 export async function startCasino() {
   if (sweeper) return;
-  await ensureCherribot();
+  await ensureFlamebot();
   const [{ next }] = await db
     .select({ next: sql<number>`coalesce(max(${channels.position}), -1) + 1` })
     .from(channels);
@@ -431,7 +431,7 @@ export async function startCasino() {
   // deleting it: this seed puts it straight back on the next boot.
   await db
     .insert(channels)
-    .values({ name: CASINO_CHANNEL, private: false, kind: "casino", position: next, createdBy: CHERRIBOT_ID, createdAt: iso(Date.now())! })
+    .values({ name: CASINO_CHANNEL, private: false, kind: "casino", position: next, createdBy: FLAMEBOT_ID, createdAt: iso(Date.now())! })
     .onConflictDoNothing();
   // No round survives a restart, so every live crash bet at boot is an orphan.
   const orphans = await db
@@ -454,7 +454,7 @@ async function findOpponent(meId: string, username: string): Promise<{ user: Use
   if (!u || u.id === DELETED_USER_ID || (await deletionPending(u.id)))
     return { status: 404, error: `Couldn't find @${username}` };
   if (u.id === meId) return { status: 400, error: "You can't challenge yourself" };
-  if (u.id === CHERRIBOT_ID) return { status: 400, error: "Cherribot doesn't play for coins" };
+  if (u.id === FLAMEBOT_ID) return { status: 400, error: "Flamebot doesn't play for coins" };
   // Vague on purpose, like friend requests: it never says who blocked whom.
   if (await isBlockedEither(meId, u.id)) return { status: 403, error: "You can't challenge this user" };
   return { user: u };
@@ -502,7 +502,7 @@ export async function casinoRoutes(fastify: FastifyInstance) {
         ? await coinMoveRefused(me.id, target ? [target.id] : [], "versus", cmd.stake)
         : await newAccountBetRefused(me.id, cmd.stake);
       if (refused) return reply.status(403).send({ error: refused });
-      await ensureCherribot();
+      await ensureFlamebot();
 
       try {
         if (cmd.game === "crash") {

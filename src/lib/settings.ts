@@ -23,7 +23,7 @@ import { isPerfMode, normalizePerfSetting, setPerfSetting, subscribePerfMode, ty
 
 export type ThemeId =
   | "fern"
-  | "cherri"
+  | "flame"
   | "midnight"
   | "darker"
   | "forest"
@@ -100,7 +100,7 @@ const LOOK_ACCENT_DEFAULT = FERN_BRAND ? FERN_ACCENT_DEFAULT : "#ff82e8";
 
 /**
  * The theme the accent picker draws on. Fern's own theme is tinted whole from
- * the pick. Cherri wearing the look has no such theme: there the pick is the
+ * the pick. Flame wearing the look has no such theme: there the pick is the
  * accent of Void, a plain dark theme (voidThemeVars). Without the look there
  * is no picker and Void is its theme block in App.css.
  */
@@ -114,10 +114,10 @@ export const FERN_THEME_ATTR = "mint";
 const VOID_TAKES_ACCENT = FERN && !FERN_BRAND;
 
 export const THEMES: Theme[] = [
-  // Only on Fern, so Cherri's picker and the themes it accepts from storage
+  // Only on Fern, so Flame's picker and the themes it accepts from storage
   // (parseSettings) are what they were.
   ...(FERN_BRAND ? [{ id: "fern" as const, label: "Fern", swatch: FERN_ACCENT_DEFAULT }] : []),
-  { id: "cherri", label: "Cherri", swatch: "#ff6b8b" },
+  { id: "flame", label: "Flame", swatch: "#ff6b8b" },
   { id: "midnight", label: "Midnight", swatch: "#6ec1ff" },
   { id: "darker", label: "Darker", swatch: "#ff82e8" },
   { id: "forest", label: "Forest", swatch: "#6ee7a8" },
@@ -353,10 +353,10 @@ const LEGACY_WISP_URLS = [
  * they get `/socket/` on their own host — and portable/CDN builds bake in
  * VITE_WISP_URL instead.
  */
-const FALLBACK_WISP_URL = "wss://cherrion.top/socket/";
+const FALLBACK_WISP_URL = "wss://flameon.top/socket/";
 
 const STORAGE_SALT: string = typeof __STORAGE_SALT__ === "string" ? __STORAGE_SALT__ : "dev";
-const LEGACY_STORAGE_KEY = "cherri_settings";
+const LEGACY_STORAGE_KEY = "flame_settings";
 
 function fnv(input: string): string {
   let h = 0x811c9dc5;
@@ -715,7 +715,7 @@ function storeBackground(background: BackgroundSetting): BackgroundSetting {
  * living in the same document as the settings panel (WallpaperLayer) would
  * otherwise never see an edit until a reload.
  */
-export const SETTINGS_EVENT = "cherri:settings";
+export const SETTINGS_EVENT = "flame:settings";
 
 export function writeSettings(s: Settings) {
   // The default is stored as "" (readSettings fills it back in) so the baked
@@ -1095,7 +1095,7 @@ export function openInBlob(
   return true;
 }
 
-const GOOGLE_FONT_LINK_ID = "cherri-google-font";
+const GOOGLE_FONT_LINK_ID = "flame-google-font";
 
 /**
  * The font picker's own choices. All but Inter ship in the bundle: they set
@@ -1129,7 +1129,7 @@ export function applyGoogleFont(name: string) {
   ) as HTMLLinkElement | null;
   if (!trimmed) {
     existing?.remove();
-    document.documentElement.style.removeProperty("--cherri-font");
+    document.documentElement.style.removeProperty("--flame-font");
     return;
   }
   // Only allow letters, digits, spaces — matches Google Fonts family syntax
@@ -1137,7 +1137,7 @@ export function applyGoogleFont(name: string) {
   const safe = trimmed.replace(/[^A-Za-z0-9 ]/g, "").trim();
   if (!safe) {
     existing?.remove();
-    document.documentElement.style.removeProperty("--cherri-font");
+    document.documentElement.style.removeProperty("--flame-font");
     return;
   }
   const bundled = BUNDLED_FONTS.find(
@@ -1146,7 +1146,7 @@ export function applyGoogleFont(name: string) {
   if (bundled && bundled !== "Inter") {
     existing?.remove();
     document.documentElement.style.setProperty(
-      "--cherri-font",
+      "--flame-font",
       `"${bundled}", ui-sans-serif, system-ui, sans-serif`,
     );
     return;
@@ -1158,7 +1158,7 @@ export function applyGoogleFont(name: string) {
   const family = shown.replace(/\s+/g, "+");
   // FERN_FONT is a variable family, so a range is one rule per script for
   // every weight the UI draws (the same files; a list is a rule per weight,
-  // five times the stylesheet). Never true on Cherri, where FERN_FONT is "".
+  // five times the stylesheet). Never true on Flame, where FERN_FONT is "".
   const weights = bundled
     ? INTER_WEIGHTS
     : shown === FERN_FONT
@@ -1174,7 +1174,7 @@ export function applyGoogleFont(name: string) {
   }
   if (link.href !== href) link.href = href;
   const stack = `"${shown}", ui-sans-serif, system-ui, sans-serif`;
-  document.documentElement.style.setProperty("--cherri-font", stack);
+  document.documentElement.style.setProperty("--flame-font", stack);
 }
 
 export function applySettings(s: Settings = readSettings()) {
@@ -1190,7 +1190,7 @@ export function applySettings(s: Settings = readSettings()) {
   applyGoogleFont(s.googleFont);
 }
 
-const CHERRI_PREFIX = "cherri_";
+const FLAME_PREFIX = "flame_";
 
 export function exportAll(): string {
   const out: Record<string, unknown> = {};
@@ -1199,7 +1199,7 @@ export function exportAll(): string {
     // The mark describes this browser's session, not the user's data, and
     // the wallpaper is already in the settings written below.
     // A device id in a file would give the next device that imports it this one's identity.
-    if (!k || !k.startsWith(CHERRI_PREFIX) || isDeviceKey(k) || k === UNPUSHED_SETTINGS_KEY || k === WALLPAPER_KEY) continue;
+    if (!k || !k.startsWith(FLAME_PREFIX) || isDeviceKey(k) || k === UNPUSHED_SETTINGS_KEY || k === WALLPAPER_KEY) continue;
     try {
       out[k] = JSON.parse(localStorage.getItem(k) ?? "null");
     } catch {
@@ -1207,7 +1207,7 @@ export function exportAll(): string {
     }
   }
   // Built apps keep settings under a salted key the prefix scan never sees, and
-  // a stale pre-salt copy may still sit under cherri_settings.
+  // a stale pre-salt copy may still sit under flame_settings.
   out[LEGACY_STORAGE_KEY] = readSettings();
   return JSON.stringify(out, null, 2);
 }
@@ -1216,9 +1216,9 @@ export function importAll(json: string) {
   const parsed = JSON.parse(json);
   if (!parsed || typeof parsed !== "object") throw new Error("Invalid file");
   for (const [k, v] of Object.entries(parsed)) {
-    if (!k.startsWith(CHERRI_PREFIX) || isDeviceKey(k)) continue;
+    if (!k.startsWith(FLAME_PREFIX) || isDeviceKey(k)) continue;
     if (k === LEGACY_STORAGE_KEY) {
-      // Raw cherri_settings is never read once the salted key exists.
+      // Raw flame_settings is never read once the salted key exists.
       if (v && typeof v === "object") writeSettings(v as Settings);
       continue;
     }
@@ -1227,7 +1227,7 @@ export function importAll(json: string) {
 }
 
 export function clearBrowsingData() {
-  ["cherri_bookmarks", "cherri_recent", "cherri_movie_favs"].forEach((k) =>
+  ["flame_bookmarks", "flame_recent", "flame_movie_favs"].forEach((k) =>
     localStorage.removeItem(k),
   );
 }
@@ -1238,7 +1238,7 @@ export function resetAll() {
     const k = localStorage.key(i);
     // A reset must not give this device a new identity: a banned or linked
     // device would otherwise clear its id here and come back as a stranger.
-    if (k && k.startsWith(CHERRI_PREFIX) && !isDeviceKey(k)) keys.push(k);
+    if (k && k.startsWith(FLAME_PREFIX) && !isDeviceKey(k)) keys.push(k);
   }
   keys.forEach((k) => localStorage.removeItem(k));
   // It still holds the wallpaper that was just removed.

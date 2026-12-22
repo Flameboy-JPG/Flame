@@ -6,7 +6,7 @@ import { channels, coinLedger, messages, playMatches, playPrizes, playRatingLog,
 import { writeAuditEvent } from "../lib/auditLog";
 import { isBlockedEither } from "../lib/blocks";
 import { MAX_BET, MIN_BET, secureRng } from "../lib/casino";
-import { CHERRIBOT_ID, cherribotMessage, ensureCherribot, postAsCherribot } from "../lib/cherribot";
+import { FLAMEBOT_ID, flamebotMessage, ensureFlamebot, postAsFlamebot } from "../lib/flamebot";
 import { areFriends } from "../lib/dmGate";
 import { coinMoveRefused, isCoinLink } from "../lib/coinGuard";
 import { announceDelta, announceEarn, debitWrite, earnWrite, ledgerWrite, playGameTitle, unlock, type EarnOutcome } from "../lib/economy";
@@ -216,13 +216,13 @@ function openThread(tx: DbTx, row: MatchRow, seats: SeatRow[], now: number): { r
   const name = threadName(row.id);
   const parent = tx.select({ slowmode: channels.slowmode }).from(channels).where(eq(channels.name, PLAYABLES_CHANNEL)).get();
   tx.insert(channels)
-    .values({ name, private: true, kind: "match", allowMedia: false, slowmode: parent?.slowmode ?? 0, createdBy: CHERRIBOT_ID, createdAt: iso(now)! })
+    .values({ name, private: true, kind: "match", allowMedia: false, slowmode: parent?.slowmode ?? 0, createdBy: FLAMEBOT_ID, createdAt: iso(now)! })
     .onConflictDoNothing()
     .run();
   // The text only shows on a build from before cards, and it does end up in search.
   const card = tx
     .insert(messages)
-    .values({ ...cherribotMessage(PLAYABLES_CHANNEL, "A game is on in Playables."), playJson: cardJson({ ...row, thread: name }, seats) })
+    .values({ ...flamebotMessage(PLAYABLES_CHANNEL, "A game is on in Playables."), playJson: cardJson({ ...row, thread: name }, seats) })
     .returning()
     .get();
   const next = tx
@@ -745,7 +745,7 @@ export function awardWeeklyPrizes(now = Date.now()) {
     }
   }
   for (const d of after.money) announceDelta(d.userId, d.delta, d.reason);
-  if (lines.length) void postAsCherribot(PLAYABLES_CHANNEL, `This week's Playables prizes:\n${lines.join("\n")}`).catch(() => {});
+  if (lines.length) void postAsFlamebot(PLAYABLES_CHANNEL, `This week's Playables prizes:\n${lines.join("\n")}`).catch(() => {});
 }
 
 let sweeper: ReturnType<typeof setInterval> | null = null;
@@ -753,13 +753,13 @@ let sweeper: ReturnType<typeof setInterval> | null = null;
 /** Staff turn it off by locking it or setting view roles, not by deleting it: this puts
  * it straight back on the next boot. */
 export async function seedPlayables() {
-  await ensureCherribot();
+  await ensureFlamebot();
   const [{ next }] = await db
     .select({ next: sql<number>`coalesce(max(${channels.position}), -1) + 1` })
     .from(channels);
   await db
     .insert(channels)
-    .values({ name: PLAYABLES_CHANNEL, private: false, kind: "text", position: next, createdBy: CHERRIBOT_ID, createdAt: iso(Date.now())! })
+    .values({ name: PLAYABLES_CHANNEL, private: false, kind: "text", position: next, createdBy: FLAMEBOT_ID, createdAt: iso(Date.now())! })
     .onConflictDoNothing();
 }
 
@@ -818,7 +818,7 @@ function addressLimited(req: FastifyRequest, reply: FastifyReply): boolean {
   return true;
 }
 
-/** A card is CherriBot posting in #playables on someone's word, so it asks what a message
+/** A card is FlameBot posting in #playables on someone's word, so it asks what a message
  * of theirs there would: no chat ban, no timeout, a channel they may post in. Without this
  * a timed-out account kept posting by starting public matches, a locked channel still
  * filled with cards, and starting and leaving was a flood no spam rule counted. False
@@ -932,10 +932,10 @@ const nearbySecret = randomBytes(32);
 const nearbyByNet = new Map<string, Set<string>>();
 const nearbyNetOf = new Map<string, string>();
 
-/** One backend serves both sites, and someone on Cherri shouldn't be listed on Fern. */
+/** One backend serves both sites, and someone on Flame shouldn't be listed on Fern. */
 function nearbyKey(req: FastifyRequest, site: unknown): string {
   return createHmac("sha256", nearbySecret)
-    .update(`${site === "fern" ? "fern" : "cherri"}|${ipNetKey(realClientIp(req))}`)
+    .update(`${site === "fern" ? "fern" : "flame"}|${ipNetKey(realClientIp(req))}`)
     .digest("base64url");
 }
 

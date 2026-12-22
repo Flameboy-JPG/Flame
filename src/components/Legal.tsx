@@ -9,7 +9,7 @@
  * the rendered page: a contract that tells its readers it wasn't reviewed by a
  * lawyer invites them to challenge it.
  *
- * When you change what Cherri collects or who it sends data to, change this
+ * When you change what Flame collects or who it sends data to, change this
  * file in the same commit and bump PRIVACY_UPDATED. TERMS_UPDATED moves only
  * when the text of the Terms changes: it dates the arbitration agreement and
  * waivers people accept, so a privacy edit must not move it. Moving it also asks
@@ -22,12 +22,12 @@ import { Children, cloneElement, isValidElement, useState } from "react";
 import { FERN_BRAND, NAME } from "../lib/brand";
 import ElasticSlider from "./ElasticSlider";
 
-// Both documents are written once, naming Cherri, and Fern swaps the name in
+// Both documents are written once, naming Flame, and Fern swaps the name in
 // the finished tree. Writing {NAME} into the copy split every sentence into
 // several text nodes, and a browser shapes text one node at a time, so
-// Cherri's own rendering moved by a few pixels.
+// Flame's own rendering moved by a few pixels.
 function rebrand(node: React.ReactNode): React.ReactNode {
-  if (typeof node === "string") return node.replace(/\bCherri\b/g, NAME);
+  if (typeof node === "string") return node.replace(/\bFlame\b/g, NAME);
   if (!isValidElement<{ children?: React.ReactNode }>(node)) return node;
   const children = Children.toArray(node.props.children).map(rebrand);
   return children.length ? cloneElement(node, undefined, ...children) : node;
@@ -41,10 +41,10 @@ export const TERMS_UPDATED = "2 November 2026";
 
 // The bare global, so each site's bundle carries only its own text.
 const FERN_SITE = typeof __FERN_BRAND__ !== "undefined" && __FERN_BRAND__;
-const CONTACT_EMAIL = FERN_SITE ? "admin@fern.best" : "support@cherrion.top";
+const CONTACT_EMAIL = FERN_SITE ? "admin@fern.best" : "support@flameon.top";
 /**
  * The servers are the operators' own hardware, so no hosting company holds the
- * data. If that ever changes, the new host has access to everything Cherri
+ * data. If that ever changes, the new host has access to everything Flame
  * stores and goes in the processor list, not a footnote. Deliberately says "the
  * United States" rather than naming a city — the machines can move, and only
  * the country matters legally.
@@ -119,16 +119,16 @@ export function PrivacyPolicy() {
   return branded(
     <div>
       <P>
-        This policy explains what Cherri collects, why, and who it goes to. Cherri
-        is run by a company based in Delaware, in the United States. Cherri runs
+        This policy explains what Flame collects, why, and who it goes to. Flame
+        is run by a company based in Delaware, in the United States. Flame runs
         on servers we operate ourselves, located in {HOSTING_LOCATION} — your
-        information is stored and processed there wherever you use Cherri from.
+        information is stored and processed there wherever you use Flame from.
         Last updated {PRIVACY_UPDATED}.
       </P>
 
-      <H>Who can use Cherri</H>
+      <H>Who can use Flame</H>
       <P>
-        Cherri is for people aged 13 and over, and we ask when you sign up. We
+        Flame is for people aged 13 and over, and we ask when you sign up. We
         don't knowingly collect information from anyone under 13. If we find out an account belongs to
         someone under 13, we delete it. If you believe a child under 13 has an
         account, email {CONTACT_EMAIL} and we'll remove it. You can play Playables with a code
@@ -142,7 +142,7 @@ export function PrivacyPolicy() {
         <li>Email address, if you choose to add one. It's used for password resets, and it's attached to any ban appeal you send</li>
         <li>Profile details you fill in: bio, profile picture, banner</li>
       </L>
-      <P>Things you create while using Cherri:</P>
+      <P>Things you create while using Flame:</P>
       <L>
         <li>Messages in channels and direct messages, including images you upload</li>
         <li>Reactions, polls, playlists, and friend and block lists</li>
@@ -154,7 +154,7 @@ export function PrivacyPolicy() {
       </L>
       <P>Cloud saves:</P>
       <L>
-        <li>While you're signed in, Cherri copies the data its pages keep in your browser to our server every few minutes, so it follows you to other devices. That includes your settings, game saves, your AI assistant conversations, and data kept by sites you open through the browsing feature. Up to 4 MB is kept per site. You can manage cloud saves on your profile</li>
+        <li>While you're signed in, Flame copies the data its pages keep in your browser to our server every few minutes, so it follows you to other devices. That includes your settings, game saves, your AI assistant conversations, and data kept by sites you open through the browsing feature. Up to 4 MB is kept per site. You can manage cloud saves on your profile</li>
       </L>
       <P>If you play Playables without an account:</P>
       <L>
@@ -163,18 +163,18 @@ export function PrivacyPolicy() {
       </L>
       <P>Technical information collected automatically:</P>
       <L>
-        <li>Your IP address, recorded when you sign up, when you sign in, when you send a ban appeal, and when you open Cherri while signed in (at most once an hour for each network you use)</li>
+        <li>Your IP address, recorded when you sign up, when you sign in, when you send a ban appeal, and when you open Flame while signed in (at most once an hour for each network you use)</li>
         <li>Network details worked out from your IP address: the provider, the kind of network (school, business, home, hosting or VPN), and an approximate city, region, country and time zone</li>
         {/* Categories, not mechanics: where the ID is kept and which signals
             the signature reads is a guide to getting around a device ban. The
             law asks for the kinds of data collected, and that is all these name. */}
         <li>Identifiers saved in your browser, which let us recognise it when you come back, including after you sign out or switch accounts</li>
         <li>A device signature, also called a fingerprint: technical details of your browser and device, such as its type and version, screen, language, time zone and hardware. Some of these we only receive as hashes, not the raw values. It is collected when you sign up, sign in or appeal a ban, and from time to time while you're signed in</li>
-        <li>A browser check, run when you open Cherri (signed in or not, about once a day), when you sign up, and before some features: your IP address and its network details, whether the browser looks automated, and which browser extensions from a list we keep are installed in it. If it asks you to solve a puzzle, the puzzle is provided by GeeTest through our own servers: GeeTest receives your browser's details to show and check it, but not your IP address</li>
+        <li>A browser check, run when you open Flame (signed in or not, about once a day), when you sign up, and before some features: your IP address and its network details, whether the browser looks automated, and which browser extensions from a list we keep are installed in it. If it asks you to solve a puzzle, the puzzle is provided by GeeTest through our own servers: GeeTest receives your browser's details to show and check it, but not your IP address</li>
         <li>How the sign-up and sign-in form is filled in: how long it takes, counts of keystrokes, pastes, focus changes and pointer moves, and whether you or a script sent it. We never record what you type</li>
         <li>A cookie and a sign-in token stored in your browser that keep you signed in. If you're signed out, an anonymous cookie counts you as a visitor</li>
         <li>Which version of the Terms of Service you agreed to, and when</li>
-        <li>Your current activity — the song, game or video you're on, or the name of a site you've opened through Cherri. Your activity visibility setting decides which other users see it</li>
+        <li>Your current activity — the song, game or video you're on, or the name of a site you've opened through Flame. Your activity visibility setting decides which other users see it</li>
         <li>Error logs, which can include your IP address when a request fails</li>
       </L>
       <P>
@@ -256,19 +256,19 @@ export function PrivacyPolicy() {
       <H>Who we share information with</H>
       <P>
         We don't sell your information. We share it only with services needed to
-        run Cherri:
+        run Flame:
       </P>
       <L>
         <li><strong>Cloudflare</strong> — serves and protects the site, and runs the AI requests described above</li>
         <li><strong>Freeway</strong> — answers AI requests when Cloudflare's AI services fail</li>
         <li><strong>{MODERATION_PROVIDER}</strong> — checks images you upload (in chat, in direct messages, and as a profile picture or banner) and the text of messages from new and watched accounts and of direct messages for harmful content</li>
-        <li><strong>{IP_REPUTATION_PROVIDER}</strong> and <strong>ip-api.com</strong> — receive only IP addresses that visit Cherri or are used on your account, and tell us the network type and whether it is a VPN or proxy</li>
-        <li><strong>Stripe</strong> — processes payments for Cherri Plus and receives your email address at checkout; we never receive your card details</li>
+        <li><strong>{IP_REPUTATION_PROVIDER}</strong> and <strong>ip-api.com</strong> — receive only IP addresses that visit Flame or are used on your account, and tell us the network type and whether it is a VPN or proxy</li>
+        <li><strong>Stripe</strong> — processes payments for Flame Plus and receives your email address at checkout; we never receive your card details</li>
         <li><strong>Resend</strong> — sends account emails</li>
         <li><strong>Google Analytics</strong> — measures how the site is used, as described below</li>
         <li><strong>Adcash, AnyClip, Google (Ad Manager and AdSense) and Amazon Publisher Services</strong> — serve and bid on the ads shown on our pages, as described below</li>
         <li><strong>Google Fonts, cdnjs, unpkg and jsDelivr</strong> — deliver fonts, code libraries and emoji data to your browser</li>
-        <li><strong>Google's icon service</strong> — receives the address of a site you open through Cherri, to show its icon on the tab</li>
+        <li><strong>Google's icon service</strong> — receives the address of a site you open through Flame, to show its icon on the tab</li>
         <li><strong>Giphy, Tidal, SoundCloud, YouTube, DuckDuckGo, EmulatorJS and similar</strong> — receive requests when you search, play or load their content. Most of these go through our server, so they see our address and your search, not you</li>
       </L>
       <P>
@@ -282,7 +282,7 @@ export function PrivacyPolicy() {
 
       <H>Analytics</H>
       <P>
-        Cherri uses Google Analytics to count visits and see which pages are
+        Flame uses Google Analytics to count visits and see which pages are
         used. Google's code runs on the page and receives your IP address,
         browser and device details, the pages you view, and an identifier kept
         in a cookie. Google handles that information under its own privacy
@@ -291,7 +291,7 @@ export function PrivacyPolicy() {
 
       <H>Advertising</H>
       <P>
-        Cherri shows ads to keep the site free. Ads are served by Adcash, AnyClip
+        Flame shows ads to keep the site free. Ads are served by Adcash, AnyClip
         (a video player in the corner of the page) and Google Ad Manager, and ad
         space is auctioned to bidders through Google AdSense and Amazon Publisher
         Services (APS).
@@ -309,13 +309,13 @@ export function PrivacyPolicy() {
         altogether.
       </P>
       <P>
-        No feature depends on ads being enabled. Everything Cherri offers is
+        No feature depends on ads being enabled. Everything Flame offers is
         available to every account.
       </P>
 
       <H>The browsing and proxy features</H>
       <P>
-        Cherri can load other websites for you. Those sites receive requests from
+        Flame can load other websites for you. Those sites receive requests from
         our servers, and they set their own cookies and run their own tracking —
         this policy doesn't cover what they do. What they store in your browser
         can be included in your cloud saves. How you use these features, and
@@ -355,7 +355,7 @@ export function PrivacyPolicy() {
 
       <H>If you're in the EU or UK</H>
       <P>
-        We process your information because it's necessary to provide Cherri to
+        We process your information because it's necessary to provide Flame to
         you (contract), because we have a legitimate interest in keeping the
         platform safe from abuse and protecting minors, and because some of it is
         required by law. Where we rely on consent, you can withdraw it at any
@@ -369,7 +369,7 @@ export function PrivacyPolicy() {
         the ICO in the UK.
       </P>
       <P>
-        Cherri's servers are in {HOSTING_LOCATION}, so using Cherri means your
+        Flame's servers are in {HOSTING_LOCATION}, so using Flame means your
         information is transferred outside the EU and UK. The United States has
         no EU adequacy decision covering us, so this transfer relies on your
         consent to use the service and on the necessity of the transfer to
@@ -391,8 +391,8 @@ export function PrivacyPolicy() {
       <P>
         Passwords are hashed with scrypt. Your sign-in is kept in a token in your
         browser and an HTTP-only cookie. We do our best, but no service is
-        perfectly secure, and Cherri is run by a small team without a dedicated
-        security staff. Please don't store anything on Cherri that would
+        perfectly secure, and Flame is run by a small team without a dedicated
+        security staff. Please don't store anything on Flame that would
         seriously harm you if it leaked.
       </P>
       <P>
@@ -420,7 +420,7 @@ export function Terms() {
     <div>
       <P>
         These terms are the agreement between you and the company that runs
-        Cherri, which is based in Delaware.
+        Flame, which is based in Delaware.
         By making an account or using the site, you accept them. Last updated{" "}
         {TERMS_UPDATED}.
       </P>
@@ -434,11 +434,11 @@ export function Terms() {
         </strong>
       </P>
 
-      <H>Who can use Cherri</H>
+      <H>Who can use Flame</H>
       <P>
         You must be at least 13. If you're under the age of majority where you
         live — 18 in most US states, 19 in Alabama and Nebraska — you should have
-        a parent or guardian's permission to use Cherri, and to buy anything on
+        a parent or guardian's permission to use Flame, and to buy anything on
         it. A parent or guardian who gives that permission also accepts these
         terms, for themselves and for you. We can refuse or close any account.
       </P>
@@ -447,27 +447,27 @@ export function Terms() {
       <L>
         <li>Keep your password to yourself; you're responsible for what happens under your account</li>
         <li>Don't make accounts to get around a ban, mute, or block</li>
-        <li>Don't impersonate other people, staff, or Cherri itself</li>
+        <li>Don't impersonate other people, staff, or Flame itself</li>
         <li>Tell us at {CONTACT_EMAIL} if someone else gets into your account</li>
       </L>
 
       <H>Rules</H>
-      <P>Don't use Cherri to:</P>
+      <P>Don't use Flame to:</P>
       <L>
-        <li>Sexualise, groom, or prey on minors in any way. This includes sexual content involving anyone under 18, asking minors for photos, or steering minors toward private contact off Cherri. We report this to law enforcement and to NCMEC, and we ban permanently and without warning.</li>
+        <li>Sexualise, groom, or prey on minors in any way. This includes sexual content involving anyone under 18, asking minors for photos, or steering minors toward private contact off Flame. We report this to law enforcement and to NCMEC, and we ban permanently and without warning.</li>
         <li>Harass, bully, threaten, stalk, or organise pile-ons or raids against anyone</li>
         <li>Post sexual content, gore, or content that glorifies violence or self-harm</li>
         <li>Share other people's private information without their permission</li>
         <li>Break the law, or help anyone else break it</li>
         <li>Spam, scam, phish, or run bots and scrapers we haven't approved</li>
-        <li>Attack, overload, or probe Cherri's infrastructure, or try to reach accounts and data that aren't yours</li>
+        <li>Attack, overload, or probe Flame's infrastructure, or try to reach accounts and data that aren't yours</li>
         <li>Upload malware or anything designed to damage someone's device</li>
       </L>
 
       <H>Your content</H>
       <P>
         What you post stays yours. You give us permission to store, display, and
-        transmit it so Cherri can work — showing your messages to the people
+        transmit it so Flame can work — showing your messages to the people
         you sent them to, for instance. That permission ends when you delete the
         content, except for copies kept in moderation records.
       </P>
@@ -482,11 +482,11 @@ export function Terms() {
         think these terms have been broken. For serious harm — especially anything
         involving children — we act immediately and ask questions afterwards. Most
         bans can be appealed in the app; a ban for serious harm may not be. We
-        aren't obliged to review everything posted on Cherri, and we don't claim
+        aren't obliged to review everything posted on Flame, and we don't claim
         to catch everything.
       </P>
       <P>
-        Cherri checks messages automatically, can refuse a message or ban an
+        Flame checks messages automatically, can refuse a message or ban an
         account without a person looking first, and preserves evidence attached
         to reports. These are described in the Privacy Policy.
       </P>
@@ -505,7 +505,7 @@ export function Terms() {
 
       <H>Browsing and proxy features</H>
       <P>
-        Cherri can load other websites. We don't control them and aren't
+        Flame can load other websites. We don't control them and aren't
         responsible for what they contain. You are responsible for how you use
         these features and for following any rules that apply to you where you
         use them. That's your decision and your risk, and we offer no protection
@@ -515,7 +515,7 @@ export function Terms() {
       <H>Coins, Plus, and purchases</H>
       <L>
         <li>Coins and cosmetics are not real money and have no cash value. They can't be exchanged, sold, or cashed out.</li>
-        <li>Every Cherri Plus perk is free for everyone. Existing subscriptions are billed through Stripe and can be cancelled at any time; cancelling stops future charges but doesn't refund past ones, and it costs you no features.</li>
+        <li>Every Flame Plus perk is free for everyone. Existing subscriptions are billed through Stripe and can be cancelled at any time; cancelling stops future charges but doesn't refund past ones, and it costs you no features.</li>
         <li>Purchases are generally non-refundable except where the law requires otherwise.</li>
         <li>If your account is banned for breaking these rules, you lose anything you bought, and we don't refund it.</li>
         <li>We can change prices, retire items, or shut the shop down.</li>
@@ -525,15 +525,15 @@ export function Terms() {
       <P>
         You can delete your account at any time from your profile; it is deleted
         7 days later. We can suspend or
-        close your account for breaking these terms, or if running Cherri stops
-        being viable. Cherri is run by a small team — we can change or shut down any
+        close your account for breaking these terms, or if running Flame stops
+        being viable. Flame is run by a small team — we can change or shut down any
         part of it, and we'll try to give notice when we can.
       </P>
 
       <H>No warranty</H>
       <P>
         <strong>
-          Cherri is provided "as is" and "as available", with no guarantees. To
+          Flame is provided "as is" and "as available", with no guarantees. To
           the fullest extent the law allows, we disclaim all warranties, express
           or implied, including merchantability, fitness for a particular
           purpose, title, and non-infringement.
@@ -544,14 +544,14 @@ export function Terms() {
 
       <H>Limits on liability</H>
       <P>
-        To the fullest extent the law allows, the company that runs Cherri, and
+        To the fullest extent the law allows, the company that runs Flame, and
         the people who run and moderate it, aren't liable for indirect,
         incidental, special, consequential, or punitive damages, lost profits,
         lost data, or lost content, whatever the legal theory and even if we knew
         they were possible.
       </P>
       <P>
-        Our total liability for all claims about Cherri is limited to the greater
+        Our total liability for all claims about Flame is limited to the greater
         of US$50 or what you paid us in the 12 months before the claim arose.
         Nothing here limits liability that can't legally be limited.
       </P>
@@ -575,7 +575,7 @@ export function Terms() {
       <H>Your responsibility to us</H>
       <P>
         If someone brings a claim against us because of something you did on
-        Cherri — what you posted, how you used it, or a right you broke — you
+        Flame — what you posted, how you used it, or a right you broke — you
         agree to cover the resulting costs and damages, to the extent the law
         allows. This doesn't apply to claims caused by our own conduct.
       </P>
@@ -599,7 +599,7 @@ export function Terms() {
         on claims pauses during those 30 days.
       </P>
       <P>
-        <strong>Arbitration.</strong> Any dispute between you and us about Cherri
+        <strong>Arbitration.</strong> Any dispute between you and us about Flame
         or these terms, including whether it has to be arbitrated, is decided by
         binding individual arbitration and not in court. There is no judge or
         jury, and the right to appeal is limited. The American Arbitration
@@ -640,15 +640,15 @@ export function Terms() {
       <H>The rest</H>
       <L>
         <li>If any part of these terms is unenforceable, the rest still applies.</li>
-        <li>These terms, plus the Privacy Policy, are the whole agreement between us about Cherri.</li>
+        <li>These terms, plus the Privacy Policy, are the whole agreement between us about Flame.</li>
         <li>If we don't enforce something straight away, we haven't given up the right to.</li>
-        <li>You can't transfer your account or these terms to someone else. We may transfer them if Cherri changes hands, and we'll say so if that happens.</li>
+        <li>You can't transfer your account or these terms to someone else. We may transfer them if Flame changes hands, and we'll say so if that happens.</li>
       </L>
 
       <H>Changes</H>
       <P>
         We'll update the date at the top when these change. Continuing to use
-        Cherri after a change means you accept it.
+        Flame after a change means you accept it.
       </P>
 
       <H>Contact</H>

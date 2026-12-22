@@ -1,6 +1,6 @@
-# Cherri: design
+# Flame: design
 
-How Cherri looks, and the class strings that make it look that way. This is the one place Cherri's look is written down: `CLAUDE.md` imports this file, and `src/lib/ui.test.ts` fails if the recipe table below and `CHERRI_UI` in `src/lib/ui.ts` disagree, so change both together.
+How Flame looks, and the class strings that make it look that way. This is the one place Flame's look is written down: `CLAUDE.md` imports this file, and `src/lib/ui.test.ts` fails if the recipe table below and `FLAME_UI` in `src/lib/ui.ts` disagree, so change both together.
 
 Fern, the second site built from this tree, has its own file, `docs/design-fern.md`. Rules that hold on both sites (tokens only, status colors, icons, dialogs, phones, the shadow root, performance) are in `CLAUDE.md` and are not repeated here.
 
@@ -10,7 +10,7 @@ Fern, the second site built from this tree, has its own file, `docs/design-fern.
 A browser inside a page: a thin icon sidebar, a tab strip, a toolbar with the address bar, a bookmarks bar, and the page below. It is dense and compact. Shapes are squared off with moderate rounding, every surface is drawn with a hairline border, and the accent is spent on the one thing that matters in a view (the primary button, the active item, a tag). Warm near-black with a rose accent by default.
 
 ## Color
-Twenty-one themes and a custom one; each is a `[data-theme]` block in `src/App.css` that sets the same 15 tokens. The default, `cherri`:
+Twenty-one themes and a custom one; each is a `[data-theme]` block in `src/App.css` that sets the same 15 tokens. The default, `flame`:
 
 | Token | Value | Role |
 | --- | --- | --- |
@@ -29,10 +29,10 @@ Twenty-one themes and a custom one; each is a `[data-theme]` block in `src/App.c
 Never write one of these values in a component. The token rules, the ladders and the status colors are in `CLAUDE.md`.
 
 ## Type
-- Adwaita Sans by default, bundled in `src/assets/`. The font setting swaps the family for the whole app through `--cherri-font`; Google Fonts families load when picked.
+- Adwaita Sans by default, bundled in `src/assets/`. The font setting swaps the family for the whole app through `--flame-font`; Google Fonts families load when picked.
 - Sizes: `text-[10px]` labels and badges, `text-[11px]` metadata, `text-xs` controls and secondary copy, `text-sm` body and inputs, `text-base`+ headings. No other arbitrary `text-[Npx]`.
 - Controls are small on purpose: a default button is `h-9` with `text-xs`.
-- The wordmark is lowercase "cherri", drawn by CSS on the new tab (`.home-wordmark` in `src/App.css`).
+- The wordmark is lowercase "flame", drawn by CSS on the new tab (`.home-wordmark` in `src/App.css`).
 
 ## Shape
 - Radius: `rounded-2xl` modals and hero surfaces, `rounded-xl` cards/buttons/inputs, `rounded-lg` icon buttons and `h-8` controls, `rounded-md` menu rows and chips, `rounded-full` avatars and pills.
@@ -77,6 +77,6 @@ Button heights: `h-8` inside toolbars and dense rows, `h-9` default, `h-10 px-4 
 - Keep text on an accent fill black on every theme.
 
 ## Do not
-- Do not reach for Fern's vocabulary in a Cherri-only or shared file: no `text-[13px]`, no `rounded-3xl` or `rounded-4xl`, no `active:scale-*`, no borderless cards.
-- Do not change a class in a shared file to make Fern look right. If Fern needs a different class there, it is a `__FERN__` ternary whose Cherri side stays byte for byte.
+- Do not reach for Fern's vocabulary in a Flame-only or shared file: no `text-[13px]`, no `rounded-3xl` or `rounded-4xl`, no `active:scale-*`, no borderless cards.
+- Do not change a class in a shared file to make Fern look right. If Fern needs a different class there, it is a `__FERN__` ternary whose Flame side stays byte for byte.
 - Do not add a decorative animation, a gradient surface or a second accent.

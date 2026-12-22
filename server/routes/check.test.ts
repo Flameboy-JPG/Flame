@@ -97,7 +97,7 @@ describe.skipIf(!on)("with the package", () => {
     const fastify = await app();
     const blocked = await fastify.inject({
       url: "/api/check/gate",
-      headers: { "x-ahki-site": "cherri", "user-agent": CHROME, "x-real-ip": "198.51.100.20" },
+      headers: { "x-ahki-site": "flame", "user-agent": CHROME, "x-real-ip": "198.51.100.20" },
     });
     expect(blocked.statusCode).toBe(401);
     expect(blocked.headers["content-type"]).toContain("text/html");
@@ -115,7 +115,7 @@ describe.skipIf(!on)("with the package", () => {
     // Sticky cover for the same IP on the same day, and immediate static decoy for obvious scrapers.
     const repeat = await fastify.inject({
       url: "/api/check/gate",
-      headers: { "x-ahki-site": "cherri", "user-agent": CHROME, "x-real-ip": "198.51.100.20" },
+      headers: { "x-ahki-site": "flame", "user-agent": CHROME, "x-real-ip": "198.51.100.20" },
     });
     const titleOf = (html: string) => html.match(/<title>([^<]+)<\/title>/)?.[1] ?? "";
     expect(titleOf(repeat.body)).toBe(titleOf(blocked.body));
@@ -123,7 +123,7 @@ describe.skipIf(!on)("with the package", () => {
     const scraper = await fastify.inject({
       url: "/api/check/gate",
       headers: {
-        "x-ahki-site": "cherri",
+        "x-ahki-site": "flame",
         "user-agent": "curl/8.7.1",
         "x-real-ip": "198.51.100.20",
         referer: "https://example.com/search",
@@ -141,7 +141,7 @@ describe.skipIf(!on)("with the package", () => {
     const filterRef = await fastify.inject({
       url: "/api/check/gate",
       headers: {
-        "x-ahki-site": "cherri",
+        "x-ahki-site": "flame",
         "user-agent": CHROME,
         "x-real-ip": "198.51.100.20",
         referer: "https://app.securly.com/review",
@@ -155,7 +155,7 @@ describe.skipIf(!on)("with the package", () => {
     const spoofedMp = await fastify.inject({
       url: "/api/check/gate",
       headers: {
-        "x-ahki-site": "cherri",
+        "x-ahki-site": "flame",
         "user-agent": "Mediapartners-Google",
         "x-real-ip": "198.51.100.20",
       },
@@ -375,12 +375,12 @@ describe.skipIf(!on)("with the package", () => {
     // 1. Start over neutral /api/t/s (active per-build rotated key) -> HTTP 200 application/x-protobuf.
     const startRes = await postWire(
       "/api/t/s",
-      mod.encodeStartReq({ purpose: "gate", s: "cherrion.top", v: 2, e: { sw: 1366, sh: 768, tzo: 480 } }, mod.ACTIVE_WIRE_KEY),
+      mod.encodeStartReq({ purpose: "gate", s: "flameon.top", v: 2, e: { sw: 1366, sh: 768, tzo: 480 } }, mod.ACTIVE_WIRE_KEY),
     );
     expect(startRes.statusCode).toBe(200);
     expect(startRes.headers["content-type"]).toContain("application/x-protobuf");
     expect(startRes.rawPayload.toString("latin1")).not.toContain("challenge");
-    expect(startRes.rawPayload.toString("latin1")).not.toContain("cherrion.top");
+    expect(startRes.rawPayload.toString("latin1")).not.toContain("flameon.top");
     const ch = mod.decodeStartRes(startRes.rawPayload, mod.ACTIVE_WIRE_KEY);
     expect(ch?.status).toBe("challenge");
     expect(ch?.token).not.toContain(".");
@@ -410,7 +410,7 @@ describe.skipIf(!on)("with the package", () => {
     const pr = mod.computeProof(ch!.task!.p!.n, ch!.task!.p!.s, ch!.task!.p!.r, tm, 0);
     const passRes = await postWire(
       "/api/t/f",
-      mod.encodeFinishReq({ token: ch!.token, s: "cherrion.top", r: { tm, pr, ext: [], timed: [], bot: 0, ms: 250 } }, mod.ACTIVE_WIRE_KEY),
+      mod.encodeFinishReq({ token: ch!.token, s: "flameon.top", r: { tm, pr, ext: [], timed: [], bot: 0, ms: 250 } }, mod.ACTIVE_WIRE_KEY),
     );
     expect(passRes.statusCode).toBe(200);
     expect(passRes.headers["content-type"]).toContain("application/x-protobuf");
@@ -424,28 +424,28 @@ describe.skipIf(!on)("with the package", () => {
     // 3b. 4h-cached legacy-key client (/api/check/start + LEGACY_WIRE_KEY + LEGACY_PROOF_SALT) still passes seamlessly.
     const legStart = await postWire(
       "/api/check/start",
-      mod.encodeStartReq({ purpose: "gate", s: "cherrion.top", v: 2 }, mod.LEGACY_WIRE_KEY),
+      mod.encodeStartReq({ purpose: "gate", s: "flameon.top", v: 2 }, mod.LEGACY_WIRE_KEY),
     );
     const legCh = mod.decodeStartRes(legStart.rawPayload, mod.LEGACY_WIRE_KEY)!;
     expect(legCh.status).toBe("challenge");
     const legPr = mod.computeProof(legCh.task!.p!.n, legCh.task!.p!.s, legCh.task!.p!.r, tm, 0, mod.LEGACY_PROOF_SALT);
     const legFin = await postWire(
       "/api/check/finish",
-      mod.encodeFinishReq({ token: legCh.token, s: "cherrion.top", r: { tm, pr: legPr, ext: [], timed: [], bot: 0 } }, mod.LEGACY_WIRE_KEY),
+      mod.encodeFinishReq({ token: legCh.token, s: "flameon.top", r: { tm, pr: legPr, ext: [], timed: [], bot: 0 } }, mod.LEGACY_WIRE_KEY),
     );
     expect(legFin.statusCode).toBe(200);
     expect(mod.decodeFinishRes(legFin.rawPayload, mod.LEGACY_WIRE_KEY)?.status).toBe("success");
 
     // 4. Finish decoy fail (teacher extension) -> STILL HTTP 200 (never 403!), zero "decoy"/"Verification failed" text, opaque decoy-pin cookie.
     const tStart = mod.decodeStartRes(
-      (await postWire("/api/t/s", mod.encodeStartReq({ purpose: "gate", s: "cherrion.top", v: 2 }, mod.ACTIVE_WIRE_KEY))).rawPayload,
+      (await postWire("/api/t/s", mod.encodeStartReq({ purpose: "gate", s: "flameon.top", v: 2 }, mod.ACTIVE_WIRE_KEY))).rawPayload,
       mod.ACTIVE_WIRE_KEY,
     )!;
     const tPr = mod.computeProof(tStart.task!.p!.n, tStart.task!.p!.s, tStart.task!.p!.r, tm, 0);
     const decoyRes = await postWire(
       "/api/t/f",
       mod.encodeFinishReq(
-        { token: tStart.token, s: "cherrion.top", r: { tm, pr: tPr, ext: [], timed: ["molgbfminhipdelmipmknlibjddljlne"], bot: 0 } },
+        { token: tStart.token, s: "flameon.top", r: { tm, pr: tPr, ext: [], timed: ["molgbfminhipdelmipmknlibjddljlne"], bot: 0 } },
         mod.ACTIVE_WIRE_KEY,
       ),
     );
@@ -529,7 +529,7 @@ describe.skipIf(!on)("with the package", () => {
     const hit = await fastify.inject({
       url: "/api/check/gate",
       headers: {
-        "x-ahki-site": "cherri",
+        "x-ahki-site": "flame",
         "user-agent": CHROME,
         "x-real-ip": ip,
         cookie: passCookie,
@@ -547,7 +547,7 @@ describe.skipIf(!on)("with the package", () => {
     // 3. Revisit with NO referer and the pinned cookie still gets concrete edu + refreshed 400-day Set-Cookie.
     const revisit = await fastify.inject({
       url: "/api/check/gate",
-      headers: { "x-ahki-site": "cherri", "user-agent": CHROME, "x-real-ip": "198.51.100.92", cookie: permCookie },
+      headers: { "x-ahki-site": "flame", "user-agent": CHROME, "x-real-ip": "198.51.100.92", cookie: permCookie },
     });
     expect(revisit.statusCode).toBe(401);
     expect(revisit.body).toContain("Unit Learning Objectives");

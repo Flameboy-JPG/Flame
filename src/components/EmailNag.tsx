@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Mail, X } from "lucide-react";
 import { ME_REFRESHED, getMe } from "../lib/me";
 
-const DISMISS_KEY = "cherri_email_nag_dismissed";
+const DISMISS_KEY = "flame_email_nag_dismissed";
 
 export default function EmailNag({
   sessionToken,

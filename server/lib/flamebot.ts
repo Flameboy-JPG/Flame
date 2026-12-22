@@ -1,5 +1,5 @@
 /**
- * Cherribot — the reserved account that fun slash commands (/flip, /roll,
+ * Flamebot — the reserved account that fun slash commands (/flip, /roll,
  * /8ball) answer as, so a result reads as the bot speaking rather than as the
  * person who typed the command posting text about themselves.
  *
@@ -14,27 +14,27 @@ import { broadcast } from "./realtime";
 import { defaultPfp } from "./avatar";
 
 /** Fixed id, so the row is recognisable and can only ever exist once. */
-export const CHERRIBOT_ID = "cherribot";
+export const FLAMEBOT_ID = "flamebot";
 /** Real username: it satisfies USERNAME_REGEX so the profile route can resolve
  * it, and its presence in the users table is what stops anyone registering the
  * name and impersonating the bot. */
-export const CHERRIBOT_USERNAME = "cherribot";
-export const CHERRIBOT_DISPLAY = "Cherribot";
-const CHERRIBOT_PFP = defaultPfp("cherribot");
+export const FLAMEBOT_USERNAME = "flamebot";
+export const FLAMEBOT_DISPLAY = "Flamebot";
+const FLAMEBOT_PFP = defaultPfp("flamebot");
 /** Cosmetic only, like every badge — it just marks the sender as not a person. */
-const CHERRIBOT_BADGES = JSON.stringify(["BOT"]);
+const FLAMEBOT_BADGES = JSON.stringify(["BOT"]);
 
 /**
  * Creates the bot account if it is missing. Safe to call on boot.
  *
- * Memoized after the first success: postAsCherribot calls this on every bot
+ * Memoized after the first success: postAsFlamebot calls this on every bot
  * message (the chat log posts one per human message), and each call was a
  * write-lock attempt for a row that already exists.
  */
 let ensured: Promise<void> | null = null;
-export function ensureCherribot(): Promise<void> {
+export function ensureFlamebot(): Promise<void> {
   if (!ensured) {
-    ensured = createCherribotRow().catch((err) => {
+    ensured = createFlamebotRow().catch((err) => {
       ensured = null;
       throw err;
     });
@@ -42,19 +42,19 @@ export function ensureCherribot(): Promise<void> {
   return ensured;
 }
 
-async function createCherribotRow(): Promise<void> {
+async function createFlamebotRow(): Promise<void> {
   const now = new Date().toISOString();
   await db
     .insert(users)
     .values({
-      id: CHERRIBOT_ID,
-      username: CHERRIBOT_USERNAME,
+      id: FLAMEBOT_ID,
+      username: FLAMEBOT_USERNAME,
       // Not a hash of anything. Password checks compare against a stored hash,
       // and this value cannot be produced by the hasher, so no input matches.
-      passwordHash: "!cherribot-cannot-log-in",
-      display: CHERRIBOT_DISPLAY,
-      pfp: CHERRIBOT_PFP,
-      badges: CHERRIBOT_BADGES,
+      passwordHash: "!flamebot-cannot-log-in",
+      display: FLAMEBOT_DISPLAY,
+      pfp: FLAMEBOT_PFP,
+      badges: FLAMEBOT_BADGES,
       createdAt: now,
       updatedAt: now,
     })
@@ -119,14 +119,14 @@ export function runBotCommand(
 
 /** The row values for a bot-authored message, for callers that insert it
  * themselves inside their own transaction (the casino cards) rather than going
- * through postAsCherribot. */
-export function cherribotMessage(room: string, content: string) {
+ * through postAsFlamebot. */
+export function flamebotMessage(room: string, content: string) {
   return {
-    fromUserId: CHERRIBOT_ID,
-    username: CHERRIBOT_USERNAME,
-    avatarUrl: CHERRIBOT_PFP,
+    fromUserId: FLAMEBOT_ID,
+    username: FLAMEBOT_USERNAME,
+    avatarUrl: FLAMEBOT_PFP,
     content,
-    badges: CHERRIBOT_BADGES,
+    badges: FLAMEBOT_BADGES,
     sentAt: new Date().toISOString(),
     room,
   };
@@ -140,17 +140,17 @@ export function cherribotMessage(room: string, content: string) {
  * The bot row is ensured lazily as well as on boot: a server that has been
  * running since before this existed still gets a working /flip.
  */
-export async function postAsCherribot(
+export async function postAsFlamebot(
   room: string,
   content: string,
   replyToId?: number | null,
   imageUrl?: string | null,
 ) {
-  await ensureCherribot();
+  await ensureFlamebot();
   const [inserted] = await db
     .insert(messages)
     .values({
-      ...cherribotMessage(room, content),
+      ...flamebotMessage(room, content),
       replyToId: replyToId ?? null,
       imageUrl: imageUrl ?? null,
     })

@@ -7,7 +7,7 @@ import {
   checkCommandLink,
   extractLinks,
   isBlockedIp,
-  isCherriDocument,
+  isFlameDocument,
   isJitsiHost,
   offersLinkByDm,
 } from "./linkAllow";
@@ -47,11 +47,11 @@ test("isJitsiHost matches on the hostname only", () => {
   expect(isJitsiHost("spam.com")).toBe(false);
 });
 
-test("isCherriDocument recognises the real root document", () => {
+test("isFlameDocument recognises the real root document", () => {
   const html = readFileSync(path.join(import.meta.dir, "../../index.html"), "utf8");
-  expect(isCherriDocument(html)).toBe(true);
-  expect(isCherriDocument("<html><title>cherri</title></html>")).toBe(false);
-  expect(isCherriDocument("<html><title>other</title>__cherriHs</html>")).toBe(false);
+  expect(isFlameDocument(html)).toBe(true);
+  expect(isFlameDocument("<html><title>flame</title></html>")).toBe(false);
+  expect(isFlameDocument("<html><title>other</title>__flameHs</html>")).toBe(false);
 });
 
 test("the root document carries the marker without the history pattern", () => {
@@ -59,12 +59,12 @@ test("the root document carries the marker without the history pattern", () => {
   for (const s of ["History.prototype", "pushState", "replaceState"]) expect(html).not.toContain(s);
 });
 
-test("isCherriDocument also accepts Fern's title, and only exactly that", () => {
-  expect(isCherriDocument("<html><title>fern</title>__cherriHs</html>")).toBe(true);
-  expect(isCherriDocument("<html><title> Fern </title>__cherriHs</html>")).toBe(true);
-  expect(isCherriDocument("<html><title>fern</title></html>")).toBe(false);
-  expect(isCherriDocument("<html><title>ferns</title>__cherriHs</html>")).toBe(false);
-  expect(isCherriDocument("<html><title>fern cherri</title>__cherriHs</html>")).toBe(false);
+test("isFlameDocument also accepts Fern's title, and only exactly that", () => {
+  expect(isFlameDocument("<html><title>fern</title>__flameHs</html>")).toBe(true);
+  expect(isFlameDocument("<html><title> Fern </title>__flameHs</html>")).toBe(true);
+  expect(isFlameDocument("<html><title>fern</title></html>")).toBe(false);
+  expect(isFlameDocument("<html><title>ferns</title>__flameHs</html>")).toBe(false);
+  expect(isFlameDocument("<html><title>fern flame</title>__flameHs</html>")).toBe(false);
 });
 
 test("isBlockedIp covers private, loopback and mapped ranges", () => {

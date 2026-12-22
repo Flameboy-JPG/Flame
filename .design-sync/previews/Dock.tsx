@@ -1,4 +1,4 @@
-import { Dock, SiteFrame } from "cherri-v3";
+import { Dock, SiteFrame } from "flame-v3";
 import { Check, Gamepad2, MessageCircle, Music, Pencil, Plus, Sparkles, X } from "lucide-react";
 
 const noop = () => {};
@@ -50,8 +50,8 @@ export const Editing = () => (
   </SiteFrame>
 );
 
-export const OnCherri = () => (
-  <SiteFrame site="cherri" style={center}>
+export const OnFlame = () => (
+  <SiteFrame site="flame" style={center}>
     <Dock
       items={[
         ...shortcuts,

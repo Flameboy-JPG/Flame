@@ -123,7 +123,7 @@ function buildCommands(s: Shell, query: string): Command[] {
   // page's commands: a message to this window, which is the shell.
   if (s.sessionToken) {
     const on = !!music.dj?.on;
-    const cmd: MusicCommand = { type: on ? "cherri:music:dj-stop" : "cherri:music:dj-start" };
+    const cmd: MusicCommand = { type: on ? "flame:music:dj-stop" : "flame:music:dj-start" };
     out.push({
       id: "music:dj",
       title: on ? "Stop DJ" : "Start DJ",

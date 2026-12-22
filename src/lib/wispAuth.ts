@@ -6,7 +6,7 @@ import { isManagedWispUrl } from "./api-origin";
 import type { TicketFailure } from "./proxy/faults";
 import { WISP_WIRE_TYPE, decodeWispRes, encodeWispReq } from "./wispWire";
 
-const SESSION_KEY = "cherri_wt";
+const SESSION_KEY = "flame_wt";
 const REFRESH_BUFFER_MS = 2 * 60_000;
 const OFF_BACKOFF_MS = 5 * 60_000;
 // A ticket that could not be had is not asked for again at once: a socket that

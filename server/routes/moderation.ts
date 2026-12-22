@@ -152,7 +152,7 @@ import {
   type DeleteWindow,
   type Disclosure,
 } from "../lib/modActions";
-import { CHERRIBOT_ID, CHERRIBOT_USERNAME, postAsCherribot } from "../lib/cherribot";
+import { FLAMEBOT_ID, FLAMEBOT_USERNAME, postAsFlamebot } from "../lib/flamebot";
 import { notifyMentions } from "../lib/mentions";
 import { MAX_MESSAGE_LENGTH } from "../lib/messageLimits";
 import { GateBusyError } from "../lib/concurrencyGate";
@@ -327,13 +327,13 @@ async function excuseInfraction(
           like(users.muteReason, `${AUTO_MUTE_REASON_PREFIX}%`),
         ),
       );
-  // Excusing CherriBot's spam timeout means it misfired, so the timeout it
+  // Excusing FlameBot's spam timeout means it misfired, so the timeout it
   // set goes with it. One a moderator set since then is theirs and stays.
   if (warning.issuedBy === AUTOMOD_ISSUER && warning.kind === "mute")
     await db
       .update(users)
       .set({ chatMutedUntil: null, muteReason: null, mutedBy: null })
-      .where(and(eq(users.id, warning.userId), eq(users.mutedBy, CHERRIBOT_ID)));
+      .where(and(eq(users.id, warning.userId), eq(users.mutedBy, FLAMEBOT_ID)));
   invalidateUser(warning.userId);
 }
 
@@ -613,7 +613,7 @@ async function hwBanLevels(userId: string, facts: DeviceKeyFact[]) {
   );
 }
 
-/** CherriBot's automatic bans (lib/screening.ts) give a reason starting with
+/** FlameBot's automatic bans (lib/screening.ts) give a reason starting with
  * this, and staff type their own: users has no banned_by, so this is how a
  * ban in force is told to still be the autoban's. */
 const AUTOBAN_REASON_PREFIX = "Automatic";
@@ -1083,7 +1083,7 @@ export async function moderationRoutes(fastify: FastifyInstance) {
     });
   });
 
-  // Owner only: CherriBot says free text in a channel, live, one message per
+  // Owner only: FlameBot says free text in a channel, live, one message per
   // entry. The bot commands only carry their own fixed lines, and posting from
   // a script outside this process lands in the table without reaching anyone.
   // One audit entry per call, so a batch is not one audit post per message.
@@ -1107,13 +1107,13 @@ export async function moderationRoutes(fastify: FastifyInstance) {
     if (!channel) return reply.status(404).send({ error: "Channel not found" });
     const ids: number[] = [];
     for (const content of list) {
-      const inserted = await postAsCherribot(channel.name, content);
+      const inserted = await postAsFlamebot(channel.name, content);
       ids.push(inserted.id);
       void notifyMentions({
         content,
         room: channel.name,
-        senderId: CHERRIBOT_ID,
-        senderName: CHERRIBOT_USERNAME,
+        senderId: FLAMEBOT_ID,
+        senderName: FLAMEBOT_USERNAME,
         canMentionEveryone: false,
       }).catch(() => {});
     }
@@ -1138,7 +1138,7 @@ export async function moderationRoutes(fastify: FastifyInstance) {
     return reply.send({ entries });
   });
 
-  // The activity console (cherri://activity). No hierarchy check on purpose:
+  // The activity console (flame://activity). No hierarchy check on purpose:
   // managers asked to see everyone's, whatever their sharing scope.
   const activityLimit = { config: { rateLimit: { max: 120, timeWindow: "1 minute" } } };
   // Opening someone's trace is audited once per half hour, not on every poll.
@@ -1390,7 +1390,7 @@ export async function moderationRoutes(fastify: FastifyInstance) {
       .orderBy(desc(warnings.createdAt));
     // `active` is the server's call: the window is policy the client has no
     // business re-deriving. A member reading their own record gets no staff
-    // names, as on /api/me/standing: only CherriBot is named.
+    // names, as on /api/me/standing: only FlameBot is named.
     return reply.send(
       rows.map((r) => ({
         ...r,
@@ -1832,7 +1832,7 @@ export async function moderationRoutes(fastify: FastifyInstance) {
   // server-side search + real paging so it doesn't stall on a big instance.
   // Badge strings that mean "this account has Plus", as stored in the JSON
   // badges column on either a user or a role. Mirrors PLUS_BADGES.
-  const PLUS_BADGE_STRINGS = ["PLUS", "PREMIUM", "CHERRI+", "OWNER"];
+  const PLUS_BADGE_STRINGS = ["PLUS", "PREMIUM", "FLAME+", "OWNER"];
 
   /** Role ids whose name matches any of `names` (substring, case-insensitive). */
   async function roleIdsMatching(names: string[]): Promise<number[]> {
@@ -2370,7 +2370,7 @@ export async function moderationRoutes(fastify: FastifyInstance) {
     },
   );
 
-  // A member contesting one of CherriBot's infractions, from their account
+  // A member contesting one of FlameBot's infractions, from their account
   // standing. Signed in, so no per-IP limit (a school is one IP): the unique
   // warning_id already caps it at one appeal per infraction. Staff-issued
   // infractions are a conversation with staff, not a queue.

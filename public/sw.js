@@ -26,18 +26,18 @@ addEventListener("fetch", (e) => {
 });
 
 // Browser push for chat pings while no tab is open. The payload is the JSON
-// built in server/lib/pushNotify.ts. A click focuses an open Cherri tab if
+// built in server/lib/pushNotify.ts. A click focuses an open Flame tab if
 // there is one and sends it to the room, otherwise opens a new one.
 addEventListener("push", (e) => {
   let data = {};
   try {
     data = e.data ? e.data.json() : {};
   } catch {
-    data = { title: "Cherri", body: e.data ? e.data.text() : "" };
+    data = { title: "Flame", body: e.data ? e.data.text() : "" };
   }
   const url = typeof data.url === "string" ? data.url : "/chat";
   e.waitUntil(
-    self.registration.showNotification(data.title || "Cherri", {
+    self.registration.showNotification(data.title || "Flame", {
       body: data.body || "",
       tag: data.tag || undefined,
       data: { url },

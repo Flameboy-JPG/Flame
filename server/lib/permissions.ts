@@ -60,7 +60,7 @@ export const PERMISSIONS = {
    * admin roles hold nearly the same bits, and MANAGE_ACCOUNTS also deletes
    * accounts, so this is the one bit that tells them apart. */
   MANAGE_PROFILES: 1 << 21,
-  /** The activity console (cherri://activity) and the last-seen line on
+  /** The activity console (flame://activity) and the last-seen line on
    * profiles. Split off MANAGE_PROFILES so it can be taken from one admin
    * without their profile tools; an owner can also block one person from it
    * whatever their roles grant (users.activity_blocked). */
@@ -168,16 +168,16 @@ export const ASSIGNABLE_BADGES = [
   "VERIFIED",
   "PREMIUM",
   "PLUS",
-  "CHERRI+",
+  "FLAME+",
   "BETA",
   "VIP",
 ] as const;
 
-// Badges that grant Cherri Plus perks (image uploads, screen share, animated
+// Badges that grant Flame Plus perks (image uploads, screen share, animated
 // pfps, etc). Badges are otherwise cosmetic — this is the one place that
 // treats a badge as an entitlement, so keep every Plus-gated feature reading
 // from here instead of re-deriving its own badge list.
-export const PLUS_BADGES = new Set(["PREMIUM", "PLUS", "CHERRI+", "OWNER"]);
+export const PLUS_BADGES = new Set(["PREMIUM", "PLUS", "FLAME+", "OWNER"]);
 
 export function isPlusUser(badges: string | string[] | null | undefined): boolean {
   const list = Array.isArray(badges) ? badges : parseBadges(badges);
@@ -213,7 +213,7 @@ export function stripeGrantIsLive(row?: {
   return new Date(row.stripePeriodEnd).getTime() > Date.now();
 }
 
-// Every Cherri Plus perk is free for everyone, so the entitlement funnel now
+// Every Flame Plus perk is free for everyone, so the entitlement funnel now
 // grants unconditionally. isPlusUser() above stays an honest badge check --
 // the member list, presence payloads and the moderation search filter
 // (is:plus / is:free) still need to report who actually holds the badge.

@@ -1,4 +1,4 @@
-/** Picture used for accounts that have never uploaded one: the Cherri logo.
+/** Picture used for accounts that have never uploaded one: the Flame logo.
  * Flat and low-contrast enough that it never fights with an equipped
  * avatar_decoration. */
 const DEFAULT_PFP = "/favicon.svg";

@@ -142,20 +142,20 @@ export async function partyRoutes(fastify: FastifyInstance) {
 
     
     switch (command.type) {
-      case "cherri:music:play":
+      case "flame:music:play":
         party.music.current = (command as { track?: PartyMusicSnapshot["current"] }).track ?? party.music.current;
         if ("queue" in command) {
           party.music.queue = boundPartyQueue(command.queue);
         }
         party.music.playing = true;
         break;
-      case "cherri:music:pause":
+      case "flame:music:pause":
         party.music.playing = false;
         break;
-      case "cherri:music:resume":
+      case "flame:music:resume":
         party.music.playing = true;
         break;
-      case "cherri:music:seek":
+      case "flame:music:seek":
         party.music.progress = (command as { seconds?: number }).seconds ?? party.music.progress;
         break;
       default:

@@ -6,7 +6,7 @@ import { hardwareBans, riskEvents, userDevices, users } from "../data/schema";
 import { runMigrations } from "../db/migrate";
 import { activeHardwareBan } from "./hardwareBans";
 import { getRiskMode } from "./intelligence";
-import { CHERRIBOT_ACTOR, banAccount, disclosureFor } from "./modActions";
+import { FLAMEBOT_ACTOR, banAccount, disclosureFor } from "./modActions";
 import { invalidateUser } from "./userCache";
 import { recordIdentity } from "./userDevices";
 
@@ -41,7 +41,7 @@ test("a ban leaves a browser another account uses alone, and watches that accoun
     const own = Bun.randomUUIDv7();
     for (const id of [banned, alt]) await recordIdentity(id, { did: browser });
     await recordIdentity(banned, { did: own });
-    const { hwBanned, deviceKeys } = await banAccount(CHERRIBOT_ACTOR, banned, {
+    const { hwBanned, deviceKeys } = await banAccount(FLAMEBOT_ACTOR, banned, {
       days: 0,
       reason: "test ban",
       noAppeal: false,

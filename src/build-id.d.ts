@@ -9,7 +9,7 @@ declare const __CONTROLLER_INJECT_PATH__: string;
 declare const __CONTROLLER_API_PATH__: string;
 declare const __PORTABLE__: boolean;
 /** True when the build wears Fern's look: every `BRAND=fern` build, and
- * Cherri's unless `LOOK=classic`. Absent under `bun test`. */
+ * Flame's unless `LOOK=classic`. Absent under `bun test`. */
 declare const __FERN__: boolean;
 /** True only in a `BRAND=fern` build: whose site it is. Absent under `bun test`. */
 declare const __FERN_BRAND__: boolean;

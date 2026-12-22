@@ -202,7 +202,7 @@ beforeAll(async () => {
     }),
   });
 
-  // The autobanned account: banned by CherriBot, its browser banned from
+  // The autobanned account: banned by FlameBot, its browser banned from
   // that ban, and a machine a moderator banned by hand.
   await db
     .update(users)
@@ -248,7 +248,7 @@ beforeAll(async () => {
     .returning({ id: riskEvents.id });
   autobanEventId = ab.id;
   await db.insert(hardwareBans).values([
-    { id: randomUUID(), fingerprint: `did:${UNDO_DID}`, reason: "Auto", bannedBy: "CherriBot", createdAt: now, sourceUserId: autobanned.id },
+    { id: randomUUID(), fingerprint: `did:${UNDO_DID}`, reason: "Auto", bannedBy: "FlameBot", createdAt: now, sourceUserId: autobanned.id },
     { id: randomUUID(), fingerprint: `hw:${MANUAL_HW}`, reason: "by hand", bannedBy: owner.username, createdAt: now },
   ]);
 
@@ -257,7 +257,7 @@ beforeAll(async () => {
     { id: banIds.mgr, fingerprint: `did:${MGR_DID}`, reason: "by hand", bannedBy: owner.username, createdAt: now },
     { id: banIds.lift, fingerprint: `did:${LIFT_DID}`, reason: "by hand", bannedBy: owner.username, createdAt: now },
     // Reached the appellant from somebody else's ban, and one staff placed.
-    { id: banIds.apDid, fingerprint: `did:${AP_DID}`, reason: "Auto", bannedBy: "CherriBot", createdAt: now, sourceUserId: ELSEWHERE },
+    { id: banIds.apDid, fingerprint: `did:${AP_DID}`, reason: "Auto", bannedBy: "FlameBot", createdAt: now, sourceUserId: ELSEWHERE },
     { id: banIds.apHw, fingerprint: `hw:${AP_HW}`, reason: "by hand", bannedBy: owner.username, createdAt: now },
   ]);
 

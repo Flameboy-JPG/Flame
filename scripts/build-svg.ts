@@ -57,7 +57,7 @@ interface PoolEntry {
 
 interface Backend {
 	description?: string;
-	/** Whose hosts, mirror and ad zone these are. Absent means cherri. */
+	/** Whose hosts, mirror and ad zone these are. Absent means flame. */
 	brand?: string;
 	/** VITE_API_BASE. Empty/absent means same-origin. */
 	api?: string;
@@ -127,7 +127,7 @@ const names = Object.keys(config.backends);
 if (names.length === 0) die(`${relative(root, configPath)} defines no backends.`);
 
 // Fern has its own profile rather than a second "default" key in the file, so
-// a bare `BRAND=fern build:svg` can never pick up Cherri's hosts.
+// a bare `BRAND=fern build:svg` can never pick up Flame's hosts.
 const defaultProfile = BRAND === "fern" ? "fern" : config.default;
 
 	if (hasFlag("list")) {
@@ -165,11 +165,11 @@ if (backend.pool && (backend.api || backend.wisp))
 // put that site's bundle on this one's mirror. A profile that names no host
 // and no ad zone (same-origin) has nothing to cross, so either may build it.
 const neutral = !backend.pool && !backend.api && !backend.wisp && !backend.cdn && !backend.adZone;
-const profileBrand = backend.brand ?? (neutral ? BRAND : "cherri");
+const profileBrand = backend.brand ?? (neutral ? BRAND : "flame");
 if (profileBrand !== BRAND) {
-	const own = names.filter((n) => (config.backends[n].brand ?? "cherri") === BRAND);
+	const own = names.filter((n) => (config.backends[n].brand ?? "flame") === BRAND);
 	die(
-		`backend "${profile}" belongs to ${profileBrand}, and this run builds ${BRAND} (the BRAND environment variable; unset means cherri). ` +
+		`backend "${profile}" belongs to ${profileBrand}, and this run builds ${BRAND} (the BRAND environment variable; unset means flame). ` +
 			`Use one of ${BRAND}'s profiles (${own.join(", ") || "none in this file"}) or one that names no host, such as same-origin.`,
 	);
 }
@@ -292,16 +292,16 @@ const buildIdValue = gitBuildId();
 // id would never match and every visitor would be told it was out of date.
 //
 // Per site, because the answer is a link the app sends people to. Fern has no
-// mirror repo yet, so its builds do not ask; with Cherri's address here every
-// copy of Fern would be told it is out of date and offered Cherri.
-const OFFICIAL_BASE = BRAND === "fern" ? "" : "https://cdn.jsdelivr.net/gh/cherriunblocked/svg@main/";
+// mirror repo yet, so its builds do not ask; with Flame's address here every
+// copy of Fern would be told it is out of date and offered Flame.
+const OFFICIAL_BASE = BRAND === "fern" ? "" : "https://cdn.jsdelivr.net/gh/flameunblocked/svg@main/";
 // A loader mirror's page hears about new builds from its worker instead.
 const updateBase = cdnBase || backend.loader ? "" : OFFICIAL_BASE;
 
 const started = Date.now();
 
 await run("bunx", ["vite", "build"], {
-	CHERRI_BUILD_TARGET: "svg",
+	FLAME_BUILD_TARGET: "svg",
 	VITE_BASE: "./",
 	VITE_OUT_DIR: OUT,
 	VITE_HASH_ROUTER: "1",
@@ -338,7 +338,7 @@ const viteDone = Date.now();
 // so the SVG build relies on the rename + scrub + rotation layers instead.
 console.log(`[build-svg] running postbuild evasion on ${OUT}`);
 await run("node", ["build/postbuild.mjs", OUT], {
-	CHERRI_BUILD_TARGET: "svg",
+	FLAME_BUILD_TARGET: "svg",
 	VITE_BASE: "./",
 	VITE_OUT_DIR: OUT,
 });

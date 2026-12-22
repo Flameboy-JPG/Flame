@@ -15,7 +15,7 @@ type InterceptProps = FetchHooks["intercept"]["props"];
 
 function fakeWindow(url: string) {
   // window.open() is answered with a stub instead of null: the navigation did
-  // happen (in a Cherri tab), so a site that pokes at the handle shouldn't get
+  // happen (in a Flame tab), so a site that pokes at the handle shouldn't get
   // a TypeError or decide popups are blocked.
   const noop = () => {};
   const stub: Record<string, unknown> = {
@@ -45,7 +45,7 @@ function fakeWindow(url: string) {
 
 /**
  * Routes anything that would escape into a real browser tab -- window.open(),
- * target="_blank" links, middle/ctrl clicks -- into a Cherri tab instead.
+ * target="_blank" links, middle/ctrl clicks -- into a Flame tab instead.
  *
  * Everything is caught inside the page, so no popup opens in the first place.
  * The fetch-level intercept is only a net for what slips past that (a blank
@@ -56,7 +56,7 @@ export class PopupPlugin extends ManagedPlugin {
   private onPopup: (url: string) => void;
 
   constructor(onPopup: (url: string) => void) {
-    super("cherri-popups", []);
+    super("flame-popups", []);
     this.onPopup = onPopup;
   }
 

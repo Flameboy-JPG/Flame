@@ -55,7 +55,7 @@ test("what was taken survives a restart, and is checked again on the way back", 
 // backends.json is not in the repo (see backends.example.json): this checks the real one when it is here.
 test.skipIf(!existsSync(join(import.meta.dir, "../../backends.json")))("the repos and keys come from every loader profile in backends.json", () => {
   const repos = releaseReposFrom(join(import.meta.dir, "../../backends.json"));
-  const cherri = repos.find((r) => r.repo === "cherriunblocked/svg");
-  expect(cherri?.keys.length).toBeGreaterThan(0);
+  const flame = repos.find((r) => r.repo === "flameunblocked/svg");
+  expect(flame?.keys.length).toBeGreaterThan(0);
   expect(releaseReposFrom("/nope.json")).toEqual([]);
 });

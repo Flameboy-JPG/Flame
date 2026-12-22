@@ -122,7 +122,7 @@ export async function checkRoutes(fastify: FastifyInstance) {
       if (!pinned?.pinned && (a.gateAllowed(req.headers.cookie, userAgent, ip, referer) || (await a.gateAllowedCrawler?.(userAgent, ip)))) {
         return reply.status(204).send();
       }
-      const site = req.headers["x-ahki-site"] === "fern" ? "fern" : "cherri";
+      const site = req.headers["x-ahki-site"] === "fern" ? "fern" : "flame";
       const cachedBlock = peekBlockedNetwork(ip);
       const host = headerText(req, "x-forwarded-host", 100) ?? headerText(req, "host", 100) ?? site;
       const gateReq = {

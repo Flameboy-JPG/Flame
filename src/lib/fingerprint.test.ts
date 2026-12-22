@@ -53,7 +53,7 @@ test("the install id salts the fingerprint and is minted once", async () => {
   const ids = await getDeviceIds();
   expect(ids.hardware).toBe("visitor-1");
   expect(ids.fingerprint).toMatch(/^[0-9a-f]{64}$/);
-  expect(store.get("cherri_device")).toMatch(/^[0-9a-f]{32}$/);
+  expect(store.get("flame_device")).toMatch(/^[0-9a-f]{32}$/);
   expect((await getDeviceIds()).fingerprint).toBe(ids.fingerprint);
 });
 
@@ -68,7 +68,7 @@ test("two installs on identical hardware get different fingerprints, the same in
 });
 
 test("a stored install id is reused rather than replaced", async () => {
-  fakeStorage({ cherri_device: "deadbeef" });
+  fakeStorage({ flame_device: "deadbeef" });
   const { getDeviceIds, saltFingerprint } = await fresh("stored");
   expect((await getDeviceIds()).fingerprint).toBe(await saltFingerprint("visitor-1", "deadbeef"));
 });

@@ -94,21 +94,21 @@ test("a solo game's boards can look back a week, and a duel's rating can't", () 
 test("a room's link is recognised from either site, a mirror or a pasted share link", () => {
   expect(playLinkCode(playChatLink("KTRXM"))).toBe("KTRXM");
   for (const link of [
-    "cherri://play?c=KTRXM",
+    "flame://play?c=KTRXM",
     "fern://play?c=KTRXM",
     "FERN://play?c=ktrxm",
-    "https://cherrion.top/p?c=KTRXM",
+    "https://flameon.top/p?c=KTRXM",
     "https://fern.best/p?c=KTRXM",
     "https://cdn.jsdelivr.net/gh/frnlol/frn@main/index.svg#/p?c=KTRXM",
   ])
     expect(playLinkCode(link)).toBe("KTRXM");
   for (const link of [
-    "cherri://play",
-    "cherri://play?m=KTRXM",
-    "cherri://chat?c=KTRXM",
-    "https://cherrion.top/p?c=TOOLONG",
-    "https://cherrion.top/app?c=KTRXM",
-    "https://cherrion.top/p?c=KTRXM&x=1",
+    "flame://play",
+    "flame://play?m=KTRXM",
+    "flame://chat?c=KTRXM",
+    "https://flameon.top/p?c=TOOLONG",
+    "https://flameon.top/app?c=KTRXM",
+    "https://flameon.top/p?c=KTRXM&x=1",
     "https://example.com/",
   ])
     expect(playLinkCode(link)).toBeNull();

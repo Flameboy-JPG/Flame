@@ -25,23 +25,23 @@ describe("splitLegacyBlob", () => {
 describe("stripDeviceLocalKeys", () => {
   test("drops the music queue, keeps everything else", () => {
     const ls = stripDeviceLocalKeys({
-      cherri_music_queue_v1: "[...]",
-      cherri_music_favs_v2: "[]",
+      flame_music_queue_v1: "[...]",
+      flame_music_favs_v2: "[]",
       other: "x",
     });
-    expect(ls).toEqual({ cherri_music_favs_v2: "[]", other: "x" });
+    expect(ls).toEqual({ flame_music_favs_v2: "[]", other: "x" });
   });
 
   test("drops the device ids, so an old row cannot hand one to another device", () => {
     const ls = stripDeviceLocalKeys<Record<string, string>>({
-      cherri_dev: "id.sig",
-      cherri_dev_hello: "1",
-      cherri_device: "legacy",
-      cherri_device_synced: "1",
-      cherri_visitor_token: "v",
-      cherri_bookmarks: "[]",
+      flame_dev: "id.sig",
+      flame_dev_hello: "1",
+      flame_device: "legacy",
+      flame_device_synced: "1",
+      flame_visitor_token: "v",
+      flame_bookmarks: "[]",
     });
-    expect(ls).toEqual({ cherri_bookmarks: "[]" });
+    expect(ls).toEqual({ flame_bookmarks: "[]" });
   });
 
   test("passes non-objects through", () => {
@@ -60,17 +60,17 @@ describe("lsForResponse", () => {
   });
 
   test("strips the queue from a row saved before uploads were stripped", () => {
-    const stored = JSON.stringify({ keep: "1", cherri_music_queue_v1: "[1,2]" });
+    const stored = JSON.stringify({ keep: "1", flame_music_queue_v1: "[1,2]" });
     expect(lsForResponse(stored)).toBe('{"keep":"1"}');
   });
 
   test("strips a device id from a row saved before the client skipped it", () => {
-    const stored = JSON.stringify({ keep: "1", cherri_dev: "id.sig", cherri_device: "x", cherri_visitor_token: "v" });
+    const stored = JSON.stringify({ keep: "1", flame_dev: "id.sig", flame_device: "x", flame_visitor_token: "v" });
     expect(lsForResponse(stored)).toBe('{"keep":"1"}');
   });
 
   test("the key name inside a value is left alone", () => {
-    const stored = JSON.stringify({ note: "see cherri_music_queue" });
+    const stored = JSON.stringify({ note: "see flame_music_queue" });
     expect(lsForResponse(stored)).toBe(roundTrip(stored));
   });
 });

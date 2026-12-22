@@ -12,9 +12,9 @@ import DotGrid from "../src/components/DotGrid";
 import Starfield from "../src/v2/Starfield";
 import { MemoryRouter } from "react-router-dom";
 import { loadStyle } from "../src/lib/externals";
-import { CHERRI_HOME_HTML, FERN_HOME_HTML } from "./pages/pages.generated";
+import { FLAME_HOME_HTML, FERN_HOME_HTML } from "./pages/pages.generated";
 
-export { default as CherriHome } from "../src/pages/Home";
+export { default as FlameHome } from "../src/pages/Home";
 export { default as FernNewTab } from "../src/v2/NewTab";
 export { default as Dock } from "../src/v2/Dock";
 export { default as Starfield } from "../src/v2/Starfield";
@@ -22,7 +22,7 @@ export { default as DotGrid } from "../src/components/DotGrid";
 export { default as Testimonials } from "../src/components/Testimonials";
 export { default as HomeWidgets } from "../src/components/HomeWidgets";
 export { LatencyDisplay } from "../src/components/Latency";
-export { CHERRI_UI, FERN_UI } from "../src/lib/ui";
+export { FLAME_UI, FERN_UI } from "../src/lib/ui";
 // motion's own switch, from the copy of motion the components above use. A
 // still picture of a page sets `MotionGlobalConfig.skipAnimations = true` so
 // an entrance animation is drawn at its end instead of its first frame.
@@ -31,14 +31,14 @@ export { MotionGlobalConfig } from "motion/react";
 // The radius values src/main.tsx writes on the shadow host for each site.
 // Copied, not imported: main.tsx mounts the app as a side effect. Re-read it
 // when a radius there changes.
-const RADII: Record<"cherri" | "fern", Record<string, string>> = {
+const RADII: Record<"flame" | "fern", Record<string, string>> = {
   fern: {
     "--radius-md": ".875rem",
     "--radius-lg": "1.125rem",
     "--radius-xl": "1.5rem",
     "--radius-2xl": "2rem",
   },
-  cherri: {
+  flame: {
     "--radius-md": ".375rem",
     "--radius-lg": ".5rem",
     "--radius-xl": ".75rem",
@@ -93,8 +93,8 @@ function builtPage(html: string, fonts: string[], backdrop: ReactNode, root?: st
     );
   };
 }
-export const CherriHomePage = builtPage(
-  CHERRI_HOME_HTML,
+export const FlameHomePage = builtPage(
+  FLAME_HOME_HTML,
   [FONT_HREF],
   // As src/pages/Home.tsx mounts it.
   <DotGrid dotSize={2} gap={32} baseColor="#ffffff10" className="z-0 fixed" />,
@@ -117,8 +117,8 @@ export function SiteFrame({
   className,
   style,
 }: {
-  site: "cherri" | "fern";
-  /** A `[data-theme]` id from src/App.css. Default: `cherri` or, on Fern, `mint`. */
+  site: "flame" | "fern";
+  /** A `[data-theme]` id from src/App.css. Default: `flame` or, on Fern, `mint`. */
   theme?: string;
   children?: ReactNode;
   className?: string;
@@ -130,7 +130,7 @@ export function SiteFrame({
   return (
     <MemoryRouter>
       <div
-        data-theme={theme ?? (site === "fern" ? "mint" : "cherri")}
+        data-theme={theme ?? (site === "fern" ? "mint" : "flame")}
         data-site={site}
         className={className}
         style={{
@@ -140,7 +140,7 @@ export function SiteFrame({
           height: "100vh",
           background: "var(--bg)",
           color: "var(--text)",
-          "--cherri-font": FONT_STACK,
+          "--flame-font": FONT_STACK,
           fontFamily: FONT_STACK,
           ...RADII[site],
           ...style,

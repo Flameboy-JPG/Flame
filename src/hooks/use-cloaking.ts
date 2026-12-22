@@ -68,7 +68,7 @@ export function usePanicKeyInRoot(): void {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (!s.panicKey || e.key !== s.panicKey) return;
       if (isTypingTarget(e.target)) return;
-      if (document.body.dataset.cherriModalOpen === "true") return;
+      if (document.body.dataset.flameModalOpen === "true") return;
       if (!s.panicUrl) return;
       e.preventDefault();
       allowLeave();

@@ -7,24 +7,24 @@ export interface PartyTrack {
 }
 
 export type PartyCommandType =
-  | "cherri:music:play"
-  | "cherri:music:toggle"
-  | "cherri:music:pause"
-  | "cherri:music:resume"
-  | "cherri:music:next"
-  | "cherri:music:prev"
-  | "cherri:music:seek"
-  | "cherri:music:set-volume"
-  | "cherri:music:toggle-mute"
-  | "cherri:music:toggle-shuffle"
-  | "cherri:music:toggle-repeat"
-  | "cherri:music:select-index"
-  | "cherri:music:queue-add"
-  | "cherri:music:queue-next"
-  | "cherri:music:queue-remove"
-  | "cherri:music:queue-clear"
-  | "cherri:music:queue-reorder"
-  | "cherri:music:request-state";
+  | "flame:music:play"
+  | "flame:music:toggle"
+  | "flame:music:pause"
+  | "flame:music:resume"
+  | "flame:music:next"
+  | "flame:music:prev"
+  | "flame:music:seek"
+  | "flame:music:set-volume"
+  | "flame:music:toggle-mute"
+  | "flame:music:toggle-shuffle"
+  | "flame:music:toggle-repeat"
+  | "flame:music:select-index"
+  | "flame:music:queue-add"
+  | "flame:music:queue-next"
+  | "flame:music:queue-remove"
+  | "flame:music:queue-clear"
+  | "flame:music:queue-reorder"
+  | "flame:music:request-state";
 
 export interface PartyMember {
   userId: string;
@@ -126,19 +126,19 @@ export function partyRoster(party: Party) {
 
 
 const SYNCED_COMMANDS = new Set<PartyCommandType>([
-  "cherri:music:play",
-  "cherri:music:toggle",
-  "cherri:music:pause",
-  "cherri:music:resume",
-  "cherri:music:next",
-  "cherri:music:prev",
-  "cherri:music:seek",
-  "cherri:music:select-index",
-  "cherri:music:queue-add",
-  "cherri:music:queue-next",
-  "cherri:music:queue-remove",
-  "cherri:music:queue-clear",
-  "cherri:music:queue-reorder",
+  "flame:music:play",
+  "flame:music:toggle",
+  "flame:music:pause",
+  "flame:music:resume",
+  "flame:music:next",
+  "flame:music:prev",
+  "flame:music:seek",
+  "flame:music:select-index",
+  "flame:music:queue-add",
+  "flame:music:queue-next",
+  "flame:music:queue-remove",
+  "flame:music:queue-clear",
+  "flame:music:queue-reorder",
 ]);
 
 export function isSyncedCommand(type: string): boolean {

@@ -90,16 +90,16 @@ const SettingsModal = lazy<ComponentType<SettingsModalProps>>(() =>
     .then(() => import("./components/Settings"))
     .catch(() => ({ default: () => null })),
 );
-// Fern's chrome. Tested on the global here, not on brand.ts, so Cherri's
+// Fern's chrome. Tested on the global here, not on brand.ts, so Flame's
 // bundle drops the import. It has no Suspense of its own: App suspends to the
 // route boundary in main.tsx until the chunk is in, so the tab containers
-// mount in App's first commit as they do in Cherri. Behind a boundary here App
+// mount in App's first commit as they do in Flame. Behind a boundary here App
 // would open its first tab before they existed, and nothing re-runs the effect
 // that mounts the page into them.
-// Cherri's own chrome wearing Fern's look: the frame's colour with no rules
+// Flame's own chrome wearing Fern's look: the frame's colour with no rules
 // between the bars, rounder corners than the 10px there were, and the accent
 // on what is selected. Build-time, like the flags it is made of. Not pills:
-// Cherri wears the look squarer (--radius-pill in main.tsx is the same 12px).
+// Flame wears the look squarer (--radius-pill in main.tsx is the same 12px).
 const LOOKED = __FERN__ && !__FERN_SHELL__;
 const CHROME_RADIUS = LOOKED ? "12px" : "10px";
 // The player widget's three buttons sit inside that, so they take the
@@ -193,17 +193,17 @@ import type { Shell } from "./v2/Shell";
 
 declare global {
   interface Window {
-    __cherriNavigate?: (url: string) => void;
+    __flameNavigate?: (url: string) => void;
     // Opens a new shell tab, for pages that link somewhere without leaving
-    // themselves (a profile opening cherri://activity).
-    __cherriOpenTab?: (url: string) => void;
-    __cherriHost?: boolean;
-    // The live Sapphire instance. Internal pages (cherri://extensions) render
+    // themselves (a profile opening flame://activity).
+    __flameOpenTab?: (url: string) => void;
+    __flameHost?: boolean;
+    // The live Sapphire instance. Internal pages (flame://extensions) render
     // in a detached React root and can't receive it as a prop, so App parks it
-    // here for them — same pattern as __cherriNavigate.
-    __cherriSapphire?: Sapphire | null;
+    // here for them — same pattern as __flameNavigate.
+    __flameSapphire?: Sapphire | null;
     // Loads Sapphire if it hasn't been yet, for the same detached pages.
-    __cherriLoadSapphire?: () => void;
+    __flameLoadSapphire?: () => void;
   }
 }
 
@@ -233,7 +233,7 @@ interface ContextMenu {
   tabId: number;
 }
 
-const BOOKMARKS_KEY = "cherri_bookmarks";
+const BOOKMARKS_KEY = "flame_bookmarks";
 let tabIdCounter = 1;
 // Fern only: the tab whose own redirect to the login route opened the sign-in
 // dialog, and the page it was on. A sign-in goes back to it; closing the
@@ -273,7 +273,7 @@ function PageFallback() {
 // One component per routed page in the registry (src/lib/internalPages.ts).
 // The Record type makes a page added there without one a compile error.
 const PAGE_COMPONENTS: Record<RoutedPageId, ComponentType> = {
-  // Fern's new-tab page goes with Fern's shell. Cherri keeps its own under
+  // Fern's new-tab page goes with Fern's shell. Flame keeps its own under
   // the look: its wordmark in the app's face, and the shortcuts.
   home: __FERN_SHELL__ ? lazy(() => import("./v2/NewTab")) : HomePage,
   g: GamesPage,
@@ -281,7 +281,7 @@ const PAGE_COMPONENTS: Record<RoutedPageId, ComponentType> = {
   chat: ChatPage,
   assistant: AssistantPage,
   shop: ShopPage,
-  // Routed on Fern only. Cherri's Settings is the modal, so nothing there ever
+  // Routed on Fern only. Flame's Settings is the modal, so nothing there ever
   // renders this slot: Home fills it because the id is in the type both sites
   // share, and it is the page an address with no route gets anyway.
   settings: __FERN__
@@ -468,7 +468,7 @@ function resolveUrl(input: string): string {
   const trimmed = input.trim();
   if (!trimmed) return "";
   // Either site's scheme is accepted and comes out as this site's, which is
-  // why the cherri:// addresses the app itself passes around need no edit.
+  // why the flame:// addresses the app itself passes around need no edit.
   const rest = internalRest(trimmed);
   if (rest !== null) return SCHEME + rest;
   const page = internalPage(trimmed);
@@ -490,7 +490,7 @@ function getInternalPath(url: string) {
 }
 
 // Query string preserved separately so we can hand it to the memory router
-// for internal tabs (e.g. cherri://music?playlist=<id>). Bare cherri://foo
+// for internal tabs (e.g. flame://music?playlist=<id>). Bare flame://foo
 // URLs return "".
 function getInternalQuery(url: string) {
   const rest = internalRest(url) ?? "";
@@ -874,7 +874,7 @@ function BookmarkModal({
   };
 
   // Fern's card, from the recipes in src/lib/ui.ts. Tested on the global so
-  // that Cherri's bundle drops it; the markup below is Cherri's, untouched.
+  // that Flame's bundle drops it; the markup below is Flame's, untouched.
   if (__FERN__)
     return (
       <div
@@ -1209,14 +1209,14 @@ export default function App() {
   const [settingsMounted, setSettingsMounted] = useState(false);
   if (settingsOpen && !settingsMounted) setSettingsMounted(true);
   // Fern only, and its shell draws the dialog. Set by navigating to the login
-  // address (openTab, navigateTab); always null in Cherri.
+  // address (openTab, navigateTab); always null in Flame.
   const [signIn, setSignIn] = useState<null | "login" | "register">(null);
   // Closing the dialog without signing in forgets where it was asked from.
   useEffect(() => {
     if (__FERN_SHELL__ && !signIn) signInReturn = null;
   }, [signIn]);
   const [searchParams, setSearchParams] = useSearchParams();
-  const launchUrl = readLaunch(searchParams) || "cherri://home";
+  const launchUrl = readLaunch(searchParams) || "flame://home";
 
   const activeTab = tabs.find((t) => t.id === activeId) ?? null;
 
@@ -1235,9 +1235,9 @@ export default function App() {
   );
 
   useEffect(() => {
-    window.__cherriHost = true;
+    window.__flameHost = true;
     return () => {
-      window.__cherriHost = false;
+      window.__flameHost = false;
     };
   }, []);
 
@@ -1435,7 +1435,7 @@ export default function App() {
     a.style.display = "none";
     document.body.appendChild(a);
 
-    (window as Window & { __cherriAudio?: HTMLAudioElement }).__cherriAudio = a;
+    (window as Window & { __flameAudio?: HTMLAudioElement }).__flameAudio = a;
 
     const onTime = () => progressStore.set(a.currentTime);
     const onMeta = () => {
@@ -1510,7 +1510,7 @@ export default function App() {
 
   useEffect(() => {
     const a = audioRef.current;
-    console.log("[cherri host] playback effect", {
+    console.log("[flame host] playback effect", {
       hasAudio: !!a,
       track: musicStateRef.current.current?.title,
     });
@@ -1579,7 +1579,7 @@ export default function App() {
       a.load();
       void a.play().catch((e) => {
         if (cancelled) return;
-        console.warn("[cherri host] play() blocked:", e?.name, e?.message);
+        console.warn("[flame host] play() blocked:", e?.name, e?.message);
         // Blocked by the browser until the listener presses play: nothing is
         // loading for them, so the button is play, not a spinner.
         setMusicState((s) => ({
@@ -2117,7 +2117,7 @@ export default function App() {
   const broadcastState = useCallback(
     (state: MusicHostState) => {
       postToMusic({
-        type: "cherri:music:state",
+        type: "flame:music:state",
         state: { ...state, progress: progressStore.get() },
       });
     },
@@ -2134,7 +2134,7 @@ export default function App() {
     () =>
       progressStore.subscribe(() =>
         postToMusic({
-          type: "cherri:music:progress",
+          type: "flame:music:progress",
           progress: progressStore.get(),
         }),
       ),
@@ -2143,8 +2143,8 @@ export default function App() {
 
   const broadcastPartyRoster = useCallback(
     (roster: PartyRoster | null) => {
-      window.postMessage({ type: "cherri:party:state", roster }, "*");
-      postToSplitPages({ type: "cherri:party:state", roster });
+      window.postMessage({ type: "flame:party:state", roster }, "*");
+      postToSplitPages({ type: "flame:party:state", roster });
     },
     [postToSplitPages],
   );
@@ -2295,7 +2295,7 @@ export default function App() {
         connectPartySocket(partyId);
         if (data.music?.current) {
           applyMusicCommandRef.current?.({
-            type: "cherri:music:play",
+            type: "flame:music:play",
             track: data.music.current,
             queue: data.music.queue,
           });
@@ -2339,8 +2339,8 @@ export default function App() {
     const { current, queue } = musicStateRef.current;
     relayToParty(
       current && current.id !== r.from
-        ? { type: "cherri:music:play", track: current, queue }
-        : { type: "cherri:music:queue-reorder", queue },
+        ? { type: "flame:music:play", track: current, queue }
+        : { type: "flame:music:queue-reorder", queue },
     );
   }, [musicState.queue, musicState.current?.id, relayToParty, isPartyControlAuthorized]);
 
@@ -2422,7 +2422,7 @@ export default function App() {
   // what is coming up, and skips it if it is playing. A like or an undo only
   // goes to the server.
   const giveFeedback = useCallback(
-    (data: Extract<MusicCommand, { type: "cherri:music:feedback" }>) => {
+    (data: Extract<MusicCommand, { type: "flame:music:feedback" }>) => {
       void sendFeedback({ track: data.track, artist: data.artist }, data.value);
       if (data.value !== -1) return;
       // A member's edit would only split their queue from the party's.
@@ -2464,8 +2464,8 @@ export default function App() {
   const applyMusicCommand = useCallback(
     (data: MusicCommand) => {
       switch (data.type) {
-        case "cherri:music:play":
-          console.log("[cherri host] music cmd: play", data.track?.title);
+        case "flame:music:play":
+          console.log("[flame host] music cmd: play", data.track?.title);
           // The listener's own queue: the DJ and a started radio end, and a
           // batch fetched for the old queue is dropped.
           endDj();
@@ -2474,45 +2474,45 @@ export default function App() {
           // Its own song keeps playing for the members: only the order goes.
           if (playTrack(data.track, data.queue)) relayRef.current = { from: data.track.id };
           break;
-        case "cherri:music:toggle":
+        case "flame:music:toggle":
           togglePlay();
           break;
-        case "cherri:music:pause":
+        case "flame:music:pause":
           heldRef.current = true;
           audioRef.current?.pause();
           break;
-        case "cherri:music:resume":
+        case "flame:music:resume":
           heldRef.current = false;
           void audioRef.current?.play().catch(() => {});
           break;
-        case "cherri:music:next":
+        case "flame:music:next":
           playNext();
           break;
-        case "cherri:music:prev":
+        case "flame:music:prev":
           playPrev();
           break;
-        case "cherri:music:seek":
+        case "flame:music:seek":
           seek(data.seconds);
           break;
-        case "cherri:music:set-volume":
+        case "flame:music:set-volume":
           setMusicVolume(data.volume);
           break;
-        case "cherri:music:toggle-mute":
+        case "flame:music:toggle-mute":
           toggleMute();
           break;
-        case "cherri:music:toggle-shuffle":
+        case "flame:music:toggle-shuffle":
           toggleShuffle();
           break;
-        case "cherri:music:toggle-repeat":
+        case "flame:music:toggle-repeat":
           toggleRepeat();
           break;
-        case "cherri:music:select-index":
+        case "flame:music:select-index":
           selectIndex(data.index);
           break;
-        case "cherri:music:request-state":
+        case "flame:music:request-state":
           broadcastState(musicStateRef.current);
           break;
-        case "cherri:music:queue-add":
+        case "flame:music:queue-add":
           setMusicState((prev) => {
             // In front of autoplay's picks: what the listener chose plays
             // first, under "Next in queue". Not in a party: each member would
@@ -2529,7 +2529,7 @@ export default function App() {
             return { ...prev, queue };
           });
           break;
-        case "cherri:music:queue-next":
+        case "flame:music:queue-next":
           setMusicState((prev) => {
             const track = { ...data.track, auto: undefined };
             if (prev.queue.length === 0)
@@ -2539,7 +2539,7 @@ export default function App() {
             return { ...prev, queue: newQueue };
           });
           break;
-        case "cherri:music:queue-remove":
+        case "flame:music:queue-remove":
           setMusicState((prev) => {
             const newQueue = prev.queue.filter((_, i) => i !== data.index);
             let index = prev.index;
@@ -2549,13 +2549,13 @@ export default function App() {
             return { ...prev, queue: newQueue, index: Math.max(0, index) };
           });
           break;
-        case "cherri:music:queue-clear":
+        case "flame:music:queue-clear":
           endDj();
           queueGen.current++;
           radioForced.current = false;
           setMusicState((prev) => ({ ...prev, queue: [], index: 0 }));
           break;
-        case "cherri:music:queue-reorder":
+        case "flame:music:queue-reorder":
           setMusicState((prev) => {
             const currentTrack = prev.queue[prev.index];
             const newIndex = currentTrack
@@ -2568,16 +2568,16 @@ export default function App() {
             };
           });
           break;
-        case "cherri:music:radio-start":
+        case "flame:music:radio-start":
           void startRadio(data.track, data.artistId, data.artist);
           break;
-        case "cherri:music:dj-start":
+        case "flame:music:dj-start":
           void startDj();
           break;
-        case "cherri:music:dj-stop":
+        case "flame:music:dj-stop":
           endDj();
           break;
-        case "cherri:music:feedback":
+        case "flame:music:feedback":
           giveFeedback(data);
           break;
       }
@@ -2615,7 +2615,7 @@ export default function App() {
   // nothing; open the prompt from here if that turns out to matter.
   useEffect(() => {
     if (!musicState.refused) return;
-    applyMusicCommandRef.current({ type: "cherri:music:queue-clear" });
+    applyMusicCommandRef.current({ type: "flame:music:queue-clear" });
     postToMusic({ type: MUSIC_SIGN_IN_MESSAGE });
   }, [musicState.refused, postToMusic]);
 
@@ -2624,40 +2624,40 @@ export default function App() {
       const data = e.data as (MusicCommand | PartyCommand) | undefined;
       if (!data || typeof data.type !== "string") return;
 
-      if (data.type.startsWith("cherri:party:")) {
+      if (data.type.startsWith("flame:party:")) {
         switch (data.type) {
-          case "cherri:party:create":
+          case "flame:party:create":
             void createParty();
             break;
-          case "cherri:party:join":
+          case "flame:party:join":
             void joinParty(data.partyId);
             break;
-          case "cherri:party:leave":
+          case "flame:party:leave":
             leaveParty();
             break;
-          case "cherri:party:set-open-control":
+          case "flame:party:set-open-control":
             setPartyOpenControl(data.openControl);
             break;
-          case "cherri:party:request-state":
+          case "flame:party:request-state":
             broadcastPartyRoster(partyRosterRef.current);
             break;
-          case "cherri:party:open-chat": {
+          case "flame:party:open-chat": {
             const chatTab = tabs.find((t) => t.internalPath === "chat");
             if (chatTab) {
               setActiveId(chatTab.id);
-              setInputVal("cherri://chat");
+              setInputVal("flame://chat");
             } else {
-              openTabRef.current("cherri://chat");
+              openTabRef.current("flame://chat");
             }
             break;
           }
-          case "cherri:party:open-music": {
+          case "flame:party:open-music": {
             const musicTab = tabs.find((t) => t.internalPath === "music");
             if (musicTab) {
               setActiveId(musicTab.id);
-              setInputVal("cherri://music");
+              setInputVal("flame://music");
             } else {
-              openTabRef.current("cherri://music");
+              openTabRef.current("flame://music");
             }
             break;
           }
@@ -2665,7 +2665,7 @@ export default function App() {
         return;
       }
 
-      if (!data.type.startsWith("cherri:music:")) return;
+      if (!data.type.startsWith("flame:music:")) return;
       const cmd = data as MusicCommand;
 
       const party = partyRosterRef.current;
@@ -2831,7 +2831,7 @@ export default function App() {
 
       releaseFrame(sjFrameRefs.current[id]);
       // Wiping the container orphans the internal page's React root, so going
-      // back to a cherri:// page rendered into a dead root and left the tab blank.
+      // back to a flame:// page rendered into a dead root and left the tab blank.
       internalRootRefs.current[id]?.unmount();
       delete internalRootRefs.current[id];
       container.innerHTML = "";
@@ -2959,7 +2959,7 @@ export default function App() {
       })
       .catch((err) => {
         proxyBootRef.current = null;
-        console.error("[cherri] proxy init failed:", err);
+        console.error("[flame] proxy init failed:", err);
         setProxyError(
           err instanceof Error ? err.message : "The proxy failed to start.",
         );
@@ -3027,10 +3027,10 @@ export default function App() {
   const openTabRef = useRef<(url?: string) => void>(() => {});
 
   const openTab = useCallback(
-    (url: string = "cherri://home") => {
+    (url: string = "flame://home") => {
       let resolved = resolveUrl(url);
-      // cherri://settings is the modal, not a page. As the launch URL
-      // (/?w=cherri://settings) it still needs a tab underneath it. Fern's is
+      // flame://settings is the modal, not a page. As the launch URL
+      // (/?w=flame://settings) it still needs a tab underneath it. Fern's is
       // a page with a route and opens like any other.
       if (!__FERN__ && isInternal(resolved) && getInternalPath(resolved) === "settings") {
         setSettingsOpen(true);
@@ -3182,7 +3182,7 @@ export default function App() {
             active: t.id === activeIdRef.current,
           };
         },
-        // Internal pages (cherri://home) stay listed, as chrome://newtab does in
+        // Internal pages (flame://home) stay listed, as chrome://newtab does in
         // Chrome. Hiding them left tabs.query({active:true}) empty on the home
         // page, which hung popups (Tampermonkey's never got past its spinner).
         getAllTabs: () =>
@@ -3200,14 +3200,14 @@ export default function App() {
           if (tabId === null) openTabRef.current(url);
           else navigateTabRef.current(url, tabId);
         },
-        // The proxy boots lazily in Cherri; extension backgrounds and popups need
+        // The proxy boots lazily in Flame; extension backgrounds and popups need
         // it, so start it as soon as Sapphire asks (installed extension, popup).
         ensureController: () => startProxyRef.current(),
         // tabs.create needs the new tab's id back, not just a navigation.
         createTab: (url) => {
           const next = tabIdCounter;
           openTabRef.current(url);
-          // cherri://settings opens the modal instead of a tab.
+          // flame://settings opens the modal instead of a tab.
           return tabIdCounter > next ? next : activeIdRef.current;
         },
         closeTab: (tabId) => closeTabRef.current(tabId),
@@ -3273,14 +3273,14 @@ export default function App() {
       .then(({ Sapphire: SapphireCtor }) => {
         const instance = buildSapphire(SapphireCtor);
         sapphireRef.current = instance;
-        window.__cherriSapphire = instance;
+        window.__flameSapphire = instance;
         setSapphire(instance);
         // Started here, not by the idle check below: with nothing installed
         // that check never loads Sapphire, and the Extensions page and the
         // proxy boot would be handed an instance that was never started.
         void instance
           .init()
-          .catch((err) => console.error("[cherri] sapphire init failed:", err));
+          .catch((err) => console.error("[flame] sapphire init failed:", err));
         return instance;
       })
       .catch((err) => {
@@ -3315,7 +3315,7 @@ export default function App() {
     () =>
       void hasInstalledExtensions()
         .then((installed) => (installed ? ensureSapphireRef.current() : null))
-        .catch((err) => console.error("[cherri] sapphire load failed:", err)),
+        .catch((err) => console.error("[flame] sapphire load failed:", err)),
     [],
   );
 
@@ -3335,7 +3335,7 @@ export default function App() {
     // seconds or more to start (it competes with the app bundle for the main
     // thread), and this used to be the last statement in the chain — so the
     // whole shell sat blank for that entire time. Nothing here needs the proxy:
-    // the default launch URL is internal (cherri://home) and renders as a React
+    // the default launch URL is internal (flame://home) and renders as a React
     // route, and an external one queues its frame via setupScramjetFrame until
     // the controller shows up.
     openTab(launchUrl);
@@ -3590,7 +3590,7 @@ export default function App() {
     if (!url) return;
     // /embed, not /?w=: both keep a controller of their own (so navigations
     // inside are proxied rather than reading as escaped popups), but /?w=
-    // reopened the entire Cherri shell -- tab bar and all -- when the point of
+    // reopened the entire Flame shell -- tab bar and all -- when the point of
     // popping out is to get the page on its own.
     const target = isInternal(url)
       ? appUrl(`/?${launchQuery(url)}`)
@@ -3684,16 +3684,16 @@ export default function App() {
   }, [activeId, activeInternalPath, openTab, handleRefresh, closeTab]);
 
   useEffect(() => {
-    window.__cherriNavigate = (url: string) => navigateTab(url);
+    window.__flameNavigate = (url: string) => navigateTab(url);
     return () => {
-      delete window.__cherriNavigate;
+      delete window.__flameNavigate;
     };
   }, [navigateTab]);
 
   useEffect(() => {
-    window.__cherriOpenTab = (url: string) => openTab(url);
+    window.__flameOpenTab = (url: string) => openTab(url);
     return () => {
-      delete window.__cherriOpenTab;
+      delete window.__flameOpenTab;
     };
   }, [openTab]);
 
@@ -3722,7 +3722,7 @@ export default function App() {
         // a reload would put the form back up. With no ?next it lands on the
         // profile, so the tab is renamed to match.
         if (token && !new URLSearchParams(getInternalQuery(t.url)).has("next"))
-          navigateTabRef.current("cherri://profile", t.id);
+          navigateTabRef.current("flame://profile", t.id);
       }
       // Fern: the page whose redirect opened the dialog. In the tab that asked
       // for it while that one still sits on the new-tab page it was sent to,
@@ -3739,8 +3739,8 @@ export default function App() {
         } else openTabRef.current(back.url);
       }
     };
-    window.addEventListener("cherri:session", onSession);
-    return () => window.removeEventListener("cherri:session", onSession);
+    window.addEventListener("flame:session", onSession);
+    return () => window.removeEventListener("flame:session", onSession);
   }, [reloadInternalTab, leaveParty]);
 
   // Once a day, so a device whose fingerprint changed shape is on record
@@ -3752,13 +3752,13 @@ export default function App() {
     void syncCheck();
   }, [sessionToken]);
 
-  // Park Sapphire where the detached cherri://extensions page can reach it.
+  // Park Sapphire where the detached flame://extensions page can reach it.
   // The instance is set by ensureSapphire once it has loaded.
   useEffect(() => {
-    window.__cherriLoadSapphire = () => void ensureSapphireRef.current().catch(() => {});
+    window.__flameLoadSapphire = () => void ensureSapphireRef.current().catch(() => {});
     return () => {
-      delete window.__cherriSapphire;
-      delete window.__cherriLoadSapphire;
+      delete window.__flameSapphire;
+      delete window.__flameLoadSapphire;
     };
   }, []);
 
@@ -3888,7 +3888,7 @@ export default function App() {
     </div>
   );
 
-  // What a shell draws from. Cherri's chrome below reads these names straight
+  // What a shell draws from. Flame's chrome below reads these names straight
   // from this scope; Fern's (src/v2/Shell.tsx) gets them through this object,
   // which is new on every render, as the inline JSX is.
   const shell: Shell = {
@@ -3982,7 +3982,7 @@ export default function App() {
             </button>
           </div>
         )}
-        {/* The seam. Fern draws its own chrome around the same panes. Cherri's
+        {/* The seam. Fern draws its own chrome around the same panes. Flame's
             chrome keeps the indentation it had before this wrapped it, so the
             change that added the seam shows that none of it was touched. The
             test is the bare global so that each build drops the other side. */}
@@ -4015,9 +4015,9 @@ export default function App() {
                     onClick={() => {
                       if (tabForPath) {
                         setActiveId(tabForPath.id);
-                        setInputVal(`cherri://${item.path}`);
+                        setInputVal(`flame://${item.path}`);
                       } else {
-                        openTab(`cherri://${item.path}`);
+                        openTab(`flame://${item.path}`);
                       }
                     }}
                   >
@@ -4046,9 +4046,9 @@ export default function App() {
                   onClick={() => {
                     if (tabForPath) {
                       setActiveId(tabForPath.id);
-                      setInputVal(`cherri://${item.path}`);
+                      setInputVal(`flame://${item.path}`);
                     } else {
-                      openTab(`cherri://${item.path}`);
+                      openTab(`flame://${item.path}`);
                     }
                   }}
                 >
@@ -4070,9 +4070,9 @@ export default function App() {
                 );
                 if (existing) {
                   setActiveId(existing.id);
-                  setInputVal("cherri://extensions");
+                  setInputVal("flame://extensions");
                 } else {
-                  openTab("cherri://extensions");
+                  openTab("flame://extensions");
                 }
               }}
             >
@@ -4105,9 +4105,9 @@ export default function App() {
               const existing = tabs.find((t) => t.internalPath === "profile");
               if (existing) {
                 setActiveId(existing.id);
-                setInputVal("cherri://profile");
+                setInputVal("flame://profile");
               } else {
-                openTab("cherri://profile");
+                openTab("flame://profile");
               }
             }}
           />
@@ -4472,14 +4472,14 @@ export default function App() {
               onPrev={playPrev}
               onOpenMusic={() => {
                 if (musicTabId !== undefined) setActiveId(musicTabId);
-                else openTab("cherri://music");
+                else openTab("flame://music");
               }}
             />
 
             <ExtensionToolbar
               sapphire={sapphire}
               activeTabId={activeId}
-              onOpenManager={() => openTab("cherri://extensions")}
+              onOpenManager={() => openTab("flame://extensions")}
             />
 
             <div className="flex items-center gap-0.5">

@@ -2,11 +2,11 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as ui from "./ui";
-import { CHERRI_UI, FERN_UI } from "./ui";
+import { FLAME_UI, FERN_UI } from "./ui";
 
 // Table row -> constant name. Textarea has no string of its own in a table: its
 // row is a rule applied to the input's.
-const ROWS: Record<string, keyof typeof CHERRI_UI> = {
+const ROWS: Record<string, keyof typeof FLAME_UI> = {
   "Primary button": "BTN_PRIMARY",
   "Secondary button": "BTN_SECONDARY",
   "Danger button": "BTN_DANGER",
@@ -35,7 +35,7 @@ const FERN_PATTERNS: Record<string, string> = {
 // Each site's look is one file, and CLAUDE.md imports both. The same element
 // names are in both tables.
 const read = (path: string) => readFileSync(join(import.meta.dir, "../..", path), "utf8");
-const cherriDoc = read("docs/design-cherri.md");
+const flameDoc = read("docs/design-flame.md");
 const fernDoc = read("docs/design-fern.md");
 const claude = read("CLAUDE.md");
 
@@ -50,18 +50,18 @@ const tableOf = (text: string) => {
 // to end. A second copy of a table is the same drift waiting, so CLAUDE.md
 // points at the two files and holds no table of its own.
 test("CLAUDE.md imports both design files and repeats neither", () => {
-  expect(claude).toContain("@docs/design-cherri.md");
+  expect(claude).toContain("@docs/design-flame.md");
   expect(claude).toContain("@docs/design-fern.md");
   expect([...tableOf(claude).keys()]).toEqual([]);
 });
 
-test("every Cherri recipe is its row in design-cherri.md, byte for byte", () => {
-  const table = tableOf(cherriDoc);
+test("every Flame recipe is its row in design-flame.md, byte for byte", () => {
+  const table = tableOf(flameDoc);
   for (const [row, key] of Object.entries(ROWS)) {
-    expect({ row, recipe: table.get(row) }).toEqual({ row, recipe: CHERRI_UI[key] });
+    expect({ row, recipe: table.get(row) }).toEqual({ row, recipe: FLAME_UI[key] });
   }
-  expect(cherriDoc).toContain("| Textarea | same as input, replace `h-9 px-3` with `p-3 resize-none` |");
-  expect(CHERRI_UI.TEXTAREA).toBe(CHERRI_UI.INPUT.replace("h-9 px-3", "p-3 resize-none"));
+  expect(flameDoc).toContain("| Textarea | same as input, replace `h-9 px-3` with `p-3 resize-none` |");
+  expect(FLAME_UI.TEXTAREA).toBe(FLAME_UI.INPUT.replace("h-9 px-3", "p-3 resize-none"));
 });
 
 test("every Fern recipe is its row in design-fern.md, byte for byte", () => {
@@ -83,21 +83,21 @@ test("the Fern page patterns are their rows in design-fern.md", () => {
 });
 
 test("both brands define the same recipes", () => {
-  expect(Object.keys(FERN_UI).sort()).toEqual(Object.keys(CHERRI_UI).sort());
+  expect(Object.keys(FERN_UI).sort()).toEqual(Object.keys(FLAME_UI).sort());
   // The same 13 rows (Textarea is a rule, not a string) in the same order.
-  expect([...tableOf(fernDoc).keys()].slice(0, 13)).toEqual([...tableOf(cherriDoc).keys()].slice(0, 13));
+  expect([...tableOf(fernDoc).keys()].slice(0, 13)).toEqual([...tableOf(flameDoc).keys()].slice(0, 13));
 });
 
-// Bun has no define, so __FERN__ is undefined and the named exports are Cherri's.
-test("the named exports are Cherri's recipes under test", () => {
+// Bun has no define, so __FERN__ is undefined and the named exports are Flame's.
+test("the named exports are Flame's recipes under test", () => {
   const named = ui as unknown as Record<string, unknown>;
-  for (const key of Object.keys(CHERRI_UI)) expect(named[key]).toBe(CHERRI_UI[key as keyof typeof CHERRI_UI]);
+  for (const key of Object.keys(FLAME_UI)) expect(named[key]).toBe(FLAME_UI[key as keyof typeof FLAME_UI]);
 });
 
 test("the two other button heights change the size and nothing else", () => {
   const brands = [
     {
-      table: CHERRI_UI,
+      table: FLAME_UI,
       prefix: "h-9 px-3 rounded-xl ",
       text: "text-xs",
       swap: { "h-9": "h-10", "px-3": "px-4", "text-xs": "text-sm" } as Record<string, string>,

@@ -31,7 +31,7 @@ server/data/db
 server/data/db/**
 
 # database path
-server/data/db/cherri.db
+server/data/db/flame.db
 
 # user uploaded content
 public/uploads
@@ -72,8 +72,8 @@ server/data/octave-pbtoken.json
 # generated browser builds and their handover archives
 dist-standalone/
 dist-react-src/
-cherri-browser.zip
-cherri-browser-react.zip
+flame-browser.zip
+flame-browser-react.zip
 
 # soundcloud service disk cache
 services/soundcloud-backend/cache/

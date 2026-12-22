@@ -20,9 +20,9 @@ export function writeJson(key: string, value: unknown): void {
 /** Keys that name this device (the install ids, the signed device id and its
  * stamps, the anonymous presence id). They are minted per device, so cloud
  * save, export and import must neither carry them to another device nor let a
- * reset hand this one a new identity. `cherri_dev` is a prefix on purpose: it
- * covers cherri_device, cherri_device_synced and the stamps beside the signed
+ * reset hand this one a new identity. `flame_dev` is a prefix on purpose: it
+ * covers flame_device, flame_device_synced and the stamps beside the signed
  * id. Mirrored by DEVICE_LOCAL_KEY_PREFIXES in server/lib/cloudSaves.ts. */
 export function isDeviceKey(key: string): boolean {
-  return key.startsWith("cherri_dev") || key === "cherri_visitor_token";
+  return key.startsWith("flame_dev") || key === "flame_visitor_token";
 }

@@ -12,7 +12,7 @@ const INTRO = `Our Terms of Service now include binding arbitration and a class 
 // and that shell has to ask.
 function inShellPane(): boolean {
   try {
-    return window.parent !== window && !!window.parent.__cherriNavigate;
+    return window.parent !== window && !!window.parent.__flameNavigate;
   } catch {
     return false;
   }
@@ -45,11 +45,11 @@ export default function TermsPrompt() {
     check();
     window.addEventListener(ME_REFRESHED, check);
     // Outside the shell nothing turns a sign-in into a refreshMe().
-    window.addEventListener("cherri:session", check);
+    window.addEventListener("flame:session", check);
     return () => {
       cancelled = true;
       window.removeEventListener(ME_REFRESHED, check);
-      window.removeEventListener("cherri:session", check);
+      window.removeEventListener("flame:session", check);
     };
   }, []);
 
@@ -70,10 +70,10 @@ export default function TermsPrompt() {
     // someone was typing would accept the terms unread. The flag stops Chat
     // pulling their typing back into the composer behind this.
     panel.current?.focus();
-    const raised = document.body.dataset.cherriModalOpen !== "true";
-    if (raised) document.body.dataset.cherriModalOpen = "true";
+    const raised = document.body.dataset.flameModalOpen !== "true";
+    if (raised) document.body.dataset.flameModalOpen = "true";
     return () => {
-      if (raised) delete document.body.dataset.cherriModalOpen;
+      if (raised) delete document.body.dataset.flameModalOpen;
     };
   }, [open]);
 
@@ -101,7 +101,7 @@ export default function TermsPrompt() {
     await fetch("/api/auth/logout", { method: "POST", headers: authHeaders() }).catch(() => {});
     clearSessionToken();
     refreshMe();
-    window.dispatchEvent(new Event("cherri:session"));
+    window.dispatchEvent(new Event("flame:session"));
     setBusy(false);
   };
 

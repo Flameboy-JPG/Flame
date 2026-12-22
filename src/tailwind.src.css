@@ -10,7 +10,7 @@
 /* Same for the Fern v2 brief, which quotes another site's class names, and
    for the two design files, which quote each site's recipes whole. */
 @source not "../docs/fern-v2-brief.md";
-@source not "../docs/design-cherri.md";
+@source not "../docs/design-flame.md";
 @source not "../docs/design-fern.md";
 /* And for /design-sync's kit, preview cards and notes: they are bundled for
    Claude Design by another tool, never by this build. */
@@ -38,7 +38,7 @@
    input, a search bar; `rounded-chip` is what is 32px tall or less: an icon
    button, a menu row, a chip, a tooltip. Both are a full pill unless the
    shadow host sets `--radius-pill` / `--radius-chip` (src/main.tsx), which
-   Cherri does, to wear the look with squarer controls. Two sizes because one
+   Flame does, to wear the look with squarer controls. Two sizes because one
    radius that squares a 36px button still leaves a 24px chip a pill. They are
    variables for the reason the other radii are: one value on the host and no
    page edits. Avatars, switches, dots and count badges stay `rounded-full`. */

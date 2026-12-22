@@ -26,7 +26,7 @@ import {
 
 
 const ENGINE = "scramjet"; 
-const STORAGE_KEY = "cherri_compat_results";
+const STORAGE_KEY = "flame_compat_results";
 
 
 const AUTO_SIGNALS: Signal[] = ["navigates", "renders", "xhr-ok"];

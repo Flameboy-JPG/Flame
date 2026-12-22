@@ -12,8 +12,8 @@ export type ViewAs = { token: string; username: string; expiresAt: string };
 
 // The token comes over in window.name, cleared as soon as it is read, and is
 // kept only in this tab's sessionStorage, so a reload stays in the view.
-const NAME_PREFIX = "cherri-view-as:";
-const SESSION_KEY = "cherri_view_as";
+const NAME_PREFIX = "flame-view-as:";
+const SESSION_KEY = "flame_view_as";
 
 /** Every view-as window's IndexedDB databases start with this; the owner's
  * own cloud save skips them. */

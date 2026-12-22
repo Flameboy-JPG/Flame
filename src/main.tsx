@@ -163,7 +163,7 @@ function mount() {
     // inline on the host, because Tailwind pins its defaults on `:host`: a
     // value on <html> (where the theme tokens go) is inherited, and loses to
     // that rule before it reaches anything in the shadow tree.
-    // Cherri wears the look a notch squarer than Fern does. Its two largest
+    // Flame wears the look a notch squarer than Fern does. Its two largest
     // steps are set as well, because the look's own layouts ask for them by
     // name (rounded-3xl cards, rounded-4xl dialogs) and would stay Fern's size.
     // --radius-pill and --radius-chip are what `rounded-pill` and

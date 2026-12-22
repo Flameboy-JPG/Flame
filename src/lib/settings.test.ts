@@ -5,7 +5,7 @@ import { join } from "node:path";
 let applyGoogleFont: (family: string) => void;
 beforeAll(async () => {
   // A salted key, like a built app, so nothing here passes only because the
-  // dev key happens to be cherri_settings.
+  // dev key happens to be flame_settings.
   Object.assign(globalThis, {
     __API_POOL__: [],
     __API_URL__: "",
@@ -47,7 +47,7 @@ test("bundled font choices never request a Google stylesheet", () => {
     // Adwaita Sans included: Google does not carry it, so it has to stay here.
     for (const family of ["Adwaita Sans", "gg sans", "Netflix Sans", "Helvetica Neue"]) {
       applyGoogleFont(family);
-      expect(properties.get("--cherri-font")).toBe(
+      expect(properties.get("--flame-font")).toBe(
         `"${family}", ui-sans-serif, system-ui, sans-serif`,
       );
     }
@@ -64,7 +64,7 @@ test("Inter is linked from Google at the UI's weights, whatever casing was store
       expect(appended.at(-1)?.href).toBe(
         "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap",
       );
-      expect(properties.get("--cherri-font")).toBe('"Inter", ui-sans-serif, system-ui, sans-serif');
+      expect(properties.get("--flame-font")).toBe('"Inter", ui-sans-serif, system-ui, sans-serif');
     }
     applyGoogleFont("Space Grotesk");
     expect(appended.at(-1)?.href).toBe(
@@ -188,7 +188,7 @@ test("the custom theme still writes every token, surfaces under their -base name
 
 test("a stored theme the list does not have reads back as the default", async () => {
   const { DEFAULTS, THEMES, readSettings, writeSettings } = await import("./settings");
-  // Tests run as Cherri, whose list has no "fern": what a copy of the other
+  // Tests run as Flame, whose list has no "fern": what a copy of the other
   // site's settings holds.
   expect(THEMES.some((t) => t.id === "fern")).toBe(false);
   const originalStorage = globalThis.localStorage;
@@ -196,9 +196,9 @@ test("a stored theme the list does not have reads back as the default", async ()
 
   try {
     writeSettings({ ...DEFAULTS, theme: "fern" });
-    expect(readSettings().theme).toBe("cherri");
+    expect(readSettings().theme).toBe("flame");
     writeSettings({ ...DEFAULTS, theme: "nope" as never });
-    expect(readSettings().theme).toBe("cherri");
+    expect(readSettings().theme).toBe("flame");
     writeSettings({ ...DEFAULTS, theme: "mono" });
     expect(readSettings().theme).toBe("mono");
   } finally {
@@ -321,8 +321,8 @@ test("a new build adopts the newest settings a past build left and drops the res
   const { storage, m } = fakeStorage({
     abc1: oldSchema,
     abc2: newSchema,
-    cherri_settings: oldSchema,
-    cherri_eq_v1: "{}",
+    flame_settings: oldSchema,
+    flame_eq_v1: "{}",
     q9: JSON.stringify({ theme: 3 }),
     x7: "not json",
   });
@@ -330,7 +330,7 @@ test("a new build adopts the newest settings a past build left and drops the res
   expect(m.get("zzz1")).toBe(newSchema);
   expect(m.has("abc1")).toBe(false);
   expect(m.has("abc2")).toBe(false);
-  expect([...m.keys()].sort()).toEqual(["cherri_eq_v1", "cherri_settings", "q9", "x7", "zzz1"]);
+  expect([...m.keys()].sort()).toEqual(["flame_eq_v1", "flame_settings", "q9", "x7", "zzz1"]);
 });
 
 test("existing settings on the current key are kept and stale copies still cleared", async () => {
@@ -343,10 +343,10 @@ test("existing settings on the current key are kept and stale copies still clear
 
 test("with no past build copy the legacy key is copied, not moved", async () => {
   const { migrateSettingsKey } = await import("./settings");
-  const { storage, m } = fakeStorage({ cherri_settings: oldSchema });
+  const { storage, m } = fakeStorage({ flame_settings: oldSchema });
   migrateSettingsKey(storage, "zzz1");
   expect(m.get("zzz1")).toBe(oldSchema);
-  expect(m.get("cherri_settings")).toBe(oldSchema);
+  expect(m.get("flame_settings")).toBe(oldSchema);
 });
 
 test("settings under the salted key survive export, import and reset", async () => {
@@ -358,9 +358,9 @@ test("settings under the salted key survive export, import and reset", async () 
 
   try {
     writeSettings({ ...DEFAULTS, theme: "mono" });
-    m.set("cherri_settings", JSON.stringify({ theme: "light" }));
+    m.set("flame_settings", JSON.stringify({ theme: "light" }));
     const file = exportAll();
-    expect(JSON.parse(file).cherri_settings.theme).toBe("mono");
+    expect(JSON.parse(file).flame_settings.theme).toBe("mono");
 
     m.clear();
     importAll(file);
@@ -374,31 +374,31 @@ test("settings under the salted key survive export, import and reset", async () 
 });
 
 const DEVICE_KEYS = {
-  cherri_dev: "id.sig",
-  cherri_dev_hello: "1",
-  cherri_dev_sync: "2",
-  cherri_device: "legacy",
-  cherri_device_synced: "1",
-  cherri_visitor_token: "v.sig",
+  flame_dev: "id.sig",
+  flame_dev_hello: "1",
+  flame_dev_sync: "2",
+  flame_device: "legacy",
+  flame_device_synced: "1",
+  flame_visitor_token: "v.sig",
 };
 
 test("export leaves device ids out, import ignores them and reset keeps them", async () => {
   const { exportAll, importAll, resetAll } = await import("./settings");
-  const { storage, m } = fakeStorage({ ...DEVICE_KEYS, cherri_bookmarks: "[1]" });
+  const { storage, m } = fakeStorage({ ...DEVICE_KEYS, flame_bookmarks: "[1]" });
   const originalStorage = globalThis.localStorage;
   Object.assign(globalThis, { localStorage: storage });
 
   try {
     const file = exportAll();
     const exported = JSON.parse(file);
-    expect(exported.cherri_bookmarks).toEqual([1]);
+    expect(exported.flame_bookmarks).toEqual([1]);
     for (const k of Object.keys(DEVICE_KEYS)) expect(k in exported).toBe(false);
 
     // A file from another device (or an older export) that carries ids.
-    importAll(JSON.stringify({ ...DEVICE_KEYS, cherri_dev: "theirs.sig", cherri_bookmarks: [2] }));
-    expect(m.get("cherri_dev")).toBe("id.sig");
-    expect(m.get("cherri_visitor_token")).toBe("v.sig");
-    expect(m.get("cherri_bookmarks")).toBe("[2]");
+    importAll(JSON.stringify({ ...DEVICE_KEYS, flame_dev: "theirs.sig", flame_bookmarks: [2] }));
+    expect(m.get("flame_dev")).toBe("id.sig");
+    expect(m.get("flame_visitor_token")).toBe("v.sig");
+    expect(m.get("flame_bookmarks")).toBe("[2]");
 
     resetAll();
     expect(Object.fromEntries(m)).toEqual(DEVICE_KEYS);
@@ -506,7 +506,7 @@ test("a write while logged in is marked for cloud save, and the mark stays out o
 
 const IMAGE = `data:image/png;base64,${"A".repeat(4000)}`;
 const OTHER_IMAGE = `data:image/png;base64,${"B".repeat(4000)}`;
-const WALLPAPER = "cherri_wallpaper";
+const WALLPAPER = "flame_wallpaper";
 
 // The settings module against a storage of its own, logged out.
 async function withStorage(
@@ -641,7 +641,7 @@ test("the wallpaper survives export and import in the settings, and reset remove
   await withStorage(made, ({ DEFAULTS, exportAll, importAll, patchSettings, readSettings, resetAll }) => {
     patchSettings({ background: { ...DEFAULTS.background, type: "image", value: IMAGE } });
     const file = exportAll();
-    expect(JSON.parse(file).cherri_settings.background.value).toBe(IMAGE);
+    expect(JSON.parse(file).flame_settings.background.value).toBe(IMAGE);
     expect(Object.keys(JSON.parse(file))).not.toContain(WALLPAPER);
 
     resetAll();
@@ -659,17 +659,17 @@ test("the pre-salt copy loses its wallpaper without replacing the current one", 
   const legacy = JSON.stringify({ theme: "fall", wisp: "", background: { type: "image", value: IMAGE } });
 
   // A salted copy exists, so the old one is dead weight in every cloud save.
-  const dead = fakeStorage({ zzz1: newSchema, cherri_settings: legacy, [WALLPAPER]: OTHER_IMAGE });
+  const dead = fakeStorage({ zzz1: newSchema, flame_settings: legacy, [WALLPAPER]: OTHER_IMAGE });
   migrateSettingsKey(dead.storage, "zzz1");
-  expect(dead.m.get("cherri_settings")).not.toContain("AAAA");
+  expect(dead.m.get("flame_settings")).not.toContain("AAAA");
   expect(dead.m.get(WALLPAPER)).toBe(OTHER_IMAGE);
   expect(dead.m.get("zzz1")).toBe(newSchema);
 
   // Nothing newer: it is adopted, in a store its copy would not have fit in.
-  const only = fakeStorage({ cherri_settings: legacy }, 6000);
+  const only = fakeStorage({ flame_settings: legacy }, 6000);
   migrateSettingsKey(only.storage, "zzz1");
   expect(only.m.get(WALLPAPER)).toBe(IMAGE);
-  expect(only.m.get("zzz1")).toBe(only.m.get("cherri_settings"));
+  expect(only.m.get("zzz1")).toBe(only.m.get("flame_settings"));
   expect(only.m.get("zzz1")).toContain("data:,device-wallpaper-");
 });
 

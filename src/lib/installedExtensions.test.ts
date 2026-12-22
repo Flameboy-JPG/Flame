@@ -52,7 +52,7 @@ test("reads Sapphire's real database and store", async () => {
 });
 
 test("no database means nothing installed, and it is not opened into existence", async () => {
-  const { idb, seen } = fakeIdb({ cherri_roms: { roms: 3 } });
+  const { idb, seen } = fakeIdb({ flame_roms: { roms: 3 } });
   expect(await hasInstalledExtensions(idb)).toBe(false);
   expect(seen.opened).toEqual([]);
 });

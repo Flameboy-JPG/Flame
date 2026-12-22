@@ -17,7 +17,7 @@ let inflight: Promise<DeviceIds> | null = null;
 // managed school laptops exposes the same thing on every one of them: on prod
 // one visitor id sat on 263 accounts across 495 IPs. Its own key rather than
 // a setting: a settings reset or import must not hand a device a new identity.
-const INSTALL_KEY = "cherri_device";
+const INSTALL_KEY = "flame_device";
 // Read before this page can mint one: a fingerprint salted with an install id
 // made a moment ago is new on every cleared browser, and names nothing.
 const hadInstall = (() => {

@@ -1089,33 +1089,33 @@ async function from(ip: string, method: "GET" | "POST", url: string, token: stri
 
 test("a nearby room is listed on its own network only, with no names or code, until it starts", async () => {
   const host = hostGuest;
-  const made = await from("203.0.113.7", "POST", "/api/play/matches", host, { game: "connect4", visibility: "network", site: "cherri" });
+  const made = await from("203.0.113.7", "POST", "/api/play/matches", host, { game: "connect4", visibility: "network", site: "flame" });
   expect(made.status).toBe(200);
   const room = made.body.match;
   matchIds.push(room.id);
 
-  const here = await from("203.0.113.7", "GET", "/api/play/nearby?site=cherri", joinGuest);
+  const here = await from("203.0.113.7", "GET", "/api/play/nearby?site=flame", joinGuest);
   expect(here.body.matches.map((m) => m.id)).toContain(room.id);
   expect(here.text).not.toContain(room.code!);
   expect(here.text).not.toContain(room.seats[0].name);
 
   // Not to the host, who is already in it.
-  expect((await from("203.0.113.7", "GET", "/api/play/nearby?site=cherri", host)).body.matches.map((m) => m.id)).not.toContain(room.id);
+  expect((await from("203.0.113.7", "GET", "/api/play/nearby?site=flame", host)).body.matches.map((m) => m.id)).not.toContain(room.id);
   // Not from another address, or from the other site on this one.
-  expect((await from("203.0.113.8", "GET", "/api/play/nearby?site=cherri", joinGuest)).body.matches).toEqual([]);
+  expect((await from("203.0.113.8", "GET", "/api/play/nearby?site=flame", joinGuest)).body.matches).toEqual([]);
   expect((await from("203.0.113.7", "GET", "/api/play/nearby?site=fern", joinGuest)).body.matches).toEqual([]);
   // An id alone doesn't open it from elsewhere; from here it does.
-  expect((await from("203.0.113.8", "POST", "/api/play/join", thirdGuest, { id: room.id, site: "cherri" })).status).toBe(404);
-  expect((await from("203.0.113.7", "POST", "/api/play/join", joinGuest, { id: room.id, site: "cherri" })).status).toBe(200);
+  expect((await from("203.0.113.8", "POST", "/api/play/join", thirdGuest, { id: room.id, site: "flame" })).status).toBe(404);
+  expect((await from("203.0.113.7", "POST", "/api/play/join", joinGuest, { id: room.id, site: "flame" })).status).toBe(200);
 
   await call("POST", `/api/play/${room.id}/start`, host);
-  expect((await from("203.0.113.7", "GET", "/api/play/nearby?site=cherri", thirdGuest)).body.matches).toEqual([]);
+  expect((await from("203.0.113.7", "GET", "/api/play/nearby?site=flame", thirdGuest)).body.matches).toEqual([]);
 });
 
 test("a plain code room is never listed", async () => {
-  const made = await from("203.0.113.9", "POST", "/api/play/matches", hostGuest, { game: "connect4", site: "cherri" });
+  const made = await from("203.0.113.9", "POST", "/api/play/matches", hostGuest, { game: "connect4", site: "flame" });
   matchIds.push(made.body.match.id);
-  expect((await from("203.0.113.9", "GET", "/api/play/nearby?site=cherri", joinGuest)).body.matches).toEqual([]);
+  expect((await from("203.0.113.9", "GET", "/api/play/nearby?site=flame", joinGuest)).body.matches).toEqual([]);
 });
 
 const savedNetworkSeats = (id: string) =>
@@ -1123,10 +1123,10 @@ const savedNetworkSeats = (id: string) =>
 
 async function startFrom(ips: string[]) {
   const tokens = [hostGuest, joinGuest, thirdGuest];
-  const room = (await from(ips[0], "POST", "/api/play/matches", tokens[0], { game: "lastcard", site: "cherri" })).body.match;
+  const room = (await from(ips[0], "POST", "/api/play/matches", tokens[0], { game: "lastcard", site: "flame" })).body.match;
   matchIds.push(room.id);
   for (let i = 1; i < ips.length; i++)
-    expect((await from(ips[i], "POST", "/api/play/join", tokens[i], { code: room.code, site: "cherri" })).status).toBe(200);
+    expect((await from(ips[i], "POST", "/api/play/join", tokens[i], { code: room.code, site: "flame" })).status).toBe(200);
   const started = await call("POST", `/api/play/${room.id}/start`, tokens[0]);
   expect(started.status).toBe(200);
   expect(JSON.stringify(started.body)).not.toContain("sameNetwork");
@@ -1150,13 +1150,13 @@ test("two addresses in one IPv6 /64 count as one network", async () => {
 });
 
 test("a seat the server has no address for, or a game played alone, saves nothing", async () => {
-  const room = (await from("203.0.113.25", "POST", "/api/play/matches", hostGuest, { game: "lastcard", site: "cherri" })).body.match;
+  const room = (await from("203.0.113.25", "POST", "/api/play/matches", hostGuest, { game: "lastcard", site: "flame" })).body.match;
   matchIds.push(room.id);
   await db.insert(playSeats).values({ matchId: room.id, seat: 1, guestId: "seated-before-a-restart", name: "Old Seat", joinedAt: new Date().toISOString() });
   expect((await call("POST", `/api/play/${room.id}/start`, hostGuest)).status).toBe(200);
   expect(savedNetworkSeats(room.id)).toBeNull();
 
-  const solo = (await from("203.0.113.26", "POST", "/api/play/matches", joinGuest, { game: "minesweeper", site: "cherri" })).body.match;
+  const solo = (await from("203.0.113.26", "POST", "/api/play/matches", joinGuest, { game: "minesweeper", site: "flame" })).body.match;
   matchIds.push(solo.id);
   expect(solo.status).toBe("active");
   expect(savedNetworkSeats(solo.id)).toBeNull();

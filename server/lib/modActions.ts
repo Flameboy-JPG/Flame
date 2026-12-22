@@ -6,7 +6,7 @@ import { closeEvaderNetworks, getRiskMode, recordRiskEvent, watchAccount } from 
 import { getAuditChannel, writeAuditEvent, type AuditActor, type AuditTarget, type Via } from "./auditLog";
 import { AUTOMOD_TIMEOUT_MINUTES } from "./automod";
 import { deletedEvent, getChatLogChannel, writeChatLogDeletions } from "./chatLog";
-import { CHERRIBOT_ID } from "./cherribot";
+import { FLAMEBOT_ID } from "./flamebot";
 import { AUTOMOD_ISSUER, recordInfraction } from "./infractions";
 import { removeFromVoice } from "./livekit";
 import { staffUserIds } from "./moderationHierarchy";
@@ -17,7 +17,7 @@ import { invalidateUser } from "./userCache";
 import { findStrongAltLinks } from "./userDevices";
 import { deleteRecentUserMessages } from "./messageBatches";
 
-// Moderation actions shared by the /api/mod routes and CherriBot's automod.
+// Moderation actions shared by the /api/mod routes and FlameBot's automod.
 // Permission and hierarchy checks stay in the callers: automod has no
 // session, and a route has already refused anyone who may not do this.
 
@@ -27,7 +27,7 @@ export const MAX_MUTE_MINUTES = 60 * 24 * 28;
 export const MAX_BAN_DAYS = 3650;
 export const MAX_MOD_REASON_LENGTH = 300;
 
-export const CHERRIBOT_ACTOR: AuditActor = { id: CHERRIBOT_ID, username: AUTOMOD_ISSUER };
+export const FLAMEBOT_ACTOR: AuditActor = { id: FLAMEBOT_ID, username: AUTOMOD_ISSUER };
 
 export type Disclosure = { announce: boolean; audit: boolean };
 export const DISCLOSE_ALL: Disclosure = { announce: true, audit: true };
@@ -56,8 +56,8 @@ export async function auditTarget(userId: string): Promise<AuditTarget> {
   return { id: userId, username: user?.username };
 }
 
-// Only CherriBot signs its notices; staff stay out of them (see modNotices).
-const noticeBy = (actor: AuditActor) => (actor.id === CHERRIBOT_ID ? AUTOMOD_ISSUER : undefined);
+// Only FlameBot signs its notices; staff stay out of them (see modNotices).
+const noticeBy = (actor: AuditActor) => (actor.id === FLAMEBOT_ID ? AUTOMOD_ISSUER : undefined);
 
 /** Bans the account; `days` 0 is permanent. Its devices follow
  * (banDevicesOf: its browsers, its hardware when that is one machine, and its
@@ -112,7 +112,7 @@ export async function banAccount(
   }
   await closeEvaderNetworks(userId);
 
-  // Chat bans no longer log the user out of Cherri — they still have
+  // Chat bans no longer log the user out of Flame — they still have
   // access to music/games/movies, they just can't post/DM/join voice. The
   // client picks up the banner via /api/me/chat-status and the notify.
   void removeFromVoice(userId);
@@ -191,7 +191,7 @@ async function watchLinkedAccounts(bannedId: string): Promise<void> {
   }
 }
 
-/** CherriBot's first word on spam: a nudge only they see. No infraction,
+/** FlameBot's first word on spam: a nudge only they see. No infraction,
  * no public notice, since a fast typer trips this as easily as a spammer. */
 export function automodWarn(userId: string, reason: string): void {
   notifyUser(userId, {
@@ -200,10 +200,10 @@ export function automodWarn(userId: string, reason: string): void {
   });
 }
 
-/** CherriBot's timeout (spam, blocked links, screening strikes). It only ever
+/** FlameBot's timeout (spam, blocked links, screening strikes). It only ever
  * lengthens a timeout, so a moderator's longer one stands. The setter is
- * CherriBot, which keeps trial mods (who may only lift their own) from undoing
- * it, and the infraction is issued by CherriBot so excusing it lifts the
+ * FlameBot, which keeps trial mods (who may only lift their own) from undoing
+ * it, and the infraction is issued by FlameBot so excusing it lifts the
  * timeout again. Returns when the timeout in force ends. */
 export async function automodTimeout(
   userId: string,
@@ -220,7 +220,7 @@ export async function automodTimeout(
   if (row?.until && row.until >= until) return row.until;
   await db
     .update(users)
-    .set({ chatMutedUntil: until, muteReason: reason, mutedBy: CHERRIBOT_ID })
+    .set({ chatMutedUntil: until, muteReason: reason, mutedBy: FLAMEBOT_ID })
     .where(eq(users.id, userId));
   invalidateUser(userId);
   await recordInfraction({ userId, kind: "mute", reason, issuedBy: AUTOMOD_ISSUER });
@@ -229,7 +229,7 @@ export async function automodTimeout(
   const target = await auditTarget(userId);
   await writeAuditEvent({
     type: "member.muted",
-    actor: CHERRIBOT_ACTOR,
+    actor: FLAMEBOT_ACTOR,
     target,
     duration: `${minutes} minutes`,
     reason,
@@ -245,7 +245,7 @@ export async function automodTimeout(
   return until;
 }
 
-/** CherriBot's warning as a real infraction (the spam nudge above is not one).
+/** FlameBot's warning as a real infraction (the spam nudge above is not one).
  * It counts toward the slowmode and timeout barriers like a staff warning,
  * and excusing it removes it. */
 export async function automodWarnInfraction(
@@ -258,7 +258,7 @@ export async function automodWarnInfraction(
   const target = await auditTarget(userId);
   await writeAuditEvent({
     type: "member.warned",
-    actor: CHERRIBOT_ACTOR,
+    actor: FLAMEBOT_ACTOR,
     target,
     reason,
     at: new Date().toISOString(),
@@ -277,10 +277,10 @@ export async function deleteAutomodMessages(ids: number[], room: string): Promis
   for (const messageId of ids) broadcast(room, { type: "delete", messageId });
   // The chat log is what staff have left of a message once it is gone.
   const at = new Date().toISOString();
-  await writeChatLogDeletions(rows.map((row) => deletedEvent(row, CHERRIBOT_ACTOR, at)));
+  await writeChatLogDeletions(rows.map((row) => deletedEvent(row, FLAMEBOT_ACTOR, at)));
   await writeAuditEvent({
     type: "chat.message_deleted",
-    actor: CHERRIBOT_ACTOR,
+    actor: FLAMEBOT_ACTOR,
     target: { label: `#${room}` },
     changes: `${ids.length} spam messages`,
     at: new Date().toISOString(),

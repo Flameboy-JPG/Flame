@@ -79,7 +79,7 @@ export function stripLinks(text: string): string {
 }
 
 export function extractLinks(text: string): string[] {
-  // Spaces are dropped so a spaced-out cherri link still fetches and passes.
+  // Spaces are dropped so a spaced-out flame link still fetches and passes.
   return (text.match(LINK_RE) ?? []).map((raw) =>
     asLink(raw.replace(/\s+/g, "").replace(/[).,!?'"]+$/, "")),
   );
@@ -101,13 +101,13 @@ export function isJitsiHost(host: string): boolean {
 // ponytail: public fingerprint, so anyone can paste these two strings into a
 // page to get it through. Upgrade to a per-build HMAC'd <meta name="generator">
 // if that starts happening.
-// Fern's build keeps the __cherriHs marker and only changes the <title>.
-export function isCherriDocument(text: string): boolean {
-  // "Dashboard | Coursera" is what a Cherri build is titled since the cloak
-  // preset became its default; older builds and mirrors still say cherri.
+// Fern's build keeps the __flameHs marker and only changes the <title>.
+export function isFlameDocument(text: string): boolean {
+  // "Dashboard | Coursera" is what a Flame build is titled since the cloak
+  // preset became its default; older builds and mirrors still say flame.
   return (
-    text.includes("__cherriHs") &&
-    /<title>\s*(?:cherri|fern|Dashboard \| Coursera)\s*<\/title>/i.test(text)
+    text.includes("__flameHs") &&
+    /<title>\s*(?:flame|fern|Dashboard \| Coursera)\s*<\/title>/i.test(text)
   );
 }
 
@@ -115,7 +115,7 @@ export function isBlockedIp(ip: string): boolean {
   return isIP(ip) === 0 || BLOCKED_RANGES.some((range) => ipMatchesRule(ip, range));
 }
 
-/** Hosts of the links in `text` that are neither jitsi nor a cherri build;
+/** Hosts of the links in `text` that are neither jitsi nor a flame build;
  * empty when the text may be posted. Jitsi hosts never appear here, so staff
  * notices built from it can't leak the exemption either. */
 export async function blockedLinkHosts(text: string): Promise<string[]> {
@@ -135,7 +135,7 @@ export async function blockedLinkHosts(text: string): Promise<string[]> {
   }
   if (toFetch.size > MAX_FETCHED_LINKS) return [...new Set([...bad, ...toFetch.values()])];
   const hrefs = [...toFetch.keys()];
-  const results = await Promise.all(hrefs.map(cachedIsCherri));
+  const results = await Promise.all(hrefs.map(cachedIsFlame));
   hrefs.forEach((href, i) => {
     if (!results[i]) bad.add(toFetch.get(href)!);
   });
@@ -188,12 +188,12 @@ export function offersLinkByDm(text: string, repliedTo: () => string = () => "")
 // Holding the promise also folds a burst of sends of the same link into one fetch.
 const cache = new Map<string, { expires: number; ok: Promise<boolean> }>();
 
-function cachedIsCherri(href: string): Promise<boolean> {
+function cachedIsFlame(href: string): Promise<boolean> {
   const now = Date.now();
   const hit = cache.get(href);
   if (hit && hit.expires > now) return hit.ok;
   cache.delete(href);
-  const entry = { expires: now + FAIL_TTL_MS, ok: isCherriUrl(href) };
+  const entry = { expires: now + FAIL_TTL_MS, ok: isFlameUrl(href) };
   void entry.ok.then((ok) => {
     if (ok) entry.expires = Date.now() + PASS_TTL_MS;
   });
@@ -211,7 +211,7 @@ async function isPublicHost(hostname: string): Promise<boolean> {
   return addrs.length > 0 && !addrs.some(isBlockedIp);
 }
 
-async function isCherriUrl(href: string): Promise<boolean> {
+async function isFlameUrl(href: string): Promise<boolean> {
   try {
     const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
     let url = new URL(href);
@@ -243,7 +243,7 @@ async function isCherriUrl(href: string): Promise<boolean> {
         body[0] === 0x1f && body[1] === 0x8b
           ? gunzipSync(body, { maxOutputLength: MAX_DOC_BYTES * 4 })
           : body;
-      return isCherriDocument(doc.toString("utf8")) || (await answersAsBackend(url, signal));
+      return isFlameDocument(doc.toString("utf8")) || (await answersAsBackend(url, signal));
     }
     return false;
   } catch {

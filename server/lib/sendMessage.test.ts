@@ -4,7 +4,7 @@ import { eq, like } from "drizzle-orm";
 import { db } from "../data/db";
 import { coinLedger, messages, users } from "../data/schema";
 import { sentLogRow } from "./chatLog";
-import { CHERRIBOT_ID } from "./cherribot";
+import { FLAMEBOT_ID } from "./flamebot";
 import { DAILY_EARN_CAP } from "./economy";
 import { storeSentMessage } from "./sendMessage";
 import { invalidateUser } from "./userCache";
@@ -51,7 +51,7 @@ test("one commit stores the message, one coin and the log channel's copy", async
 
   const copies = await inRoom(logRoom);
   expect(copies).toEqual([out.logCopy!]);
-  expect(copies[0].fromUserId).toBe(CHERRIBOT_ID);
+  expect(copies[0].fromUserId).toBe(FLAMEBOT_ID);
   expect(copies[0].content).toContain(`sent message ${out.message.id} at`);
   expect(copies[0].content).toContain("Content: hello there");
 });

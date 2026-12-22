@@ -2,7 +2,7 @@ import { and, count, eq, gt, inArray, isNull, ne, or } from "drizzle-orm";
 import { db } from "../data/db";
 import { filterHits, messageReports, users } from "../data/schema";
 import { writeAuditEvent } from "./auditLog";
-import { CHERRIBOT_ID, CHERRIBOT_USERNAME } from "./cherribot";
+import { FLAMEBOT_ID, FLAMEBOT_USERNAME } from "./flamebot";
 
 /** Dismissed reports after which someone can no longer file new ones. */
 export const REPORT_BLOCK_AFTER_DISMISSED = 10;
@@ -53,7 +53,7 @@ export async function autoResolveReportsAgainst(userId: string, outcome: string)
       .update(messageReports)
       .set({
         status: "resolved",
-        resolvedBy: CHERRIBOT_USERNAME,
+        resolvedBy: FLAMEBOT_USERNAME,
         resolvedAt: new Date().toISOString(),
       })
       .where(
@@ -72,7 +72,7 @@ export async function autoResolveReportsAgainst(userId: string, outcome: string)
       .limit(1);
     await writeAuditEvent({
       type: "report.auto_resolved",
-      actor: { id: CHERRIBOT_ID, username: CHERRIBOT_USERNAME },
+      actor: { id: FLAMEBOT_ID, username: FLAMEBOT_USERNAME },
       target: { id: userId, username: u?.username },
       count: closed.length,
       note: outcome,
@@ -99,7 +99,7 @@ export async function autoResolveFilterHitsAgainst(userId: string, outcome: stri
       .update(filterHits)
       .set({
         status: "resolved",
-        resolvedBy: CHERRIBOT_USERNAME,
+        resolvedBy: FLAMEBOT_USERNAME,
         resolvedAt: new Date().toISOString(),
       })
       .where(and(eq(filterHits.userId, userId), eq(filterHits.status, "pending")))
@@ -112,7 +112,7 @@ export async function autoResolveFilterHitsAgainst(userId: string, outcome: stri
       .limit(1);
     await writeAuditEvent({
       type: "filter.auto_resolved",
-      actor: { id: CHERRIBOT_ID, username: CHERRIBOT_USERNAME },
+      actor: { id: FLAMEBOT_ID, username: FLAMEBOT_USERNAME },
       target: { id: userId, username: u?.username },
       count: closed.length,
       note: outcome,

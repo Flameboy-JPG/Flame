@@ -55,7 +55,7 @@ export default function PublicPlaylistStrip({
             key={pl.id}
             type="button"
             onClick={() =>
-              window.__cherriNavigate?.(`cherri://music?playlist=${pl.id}`)
+              window.__flameNavigate?.(`flame://music?playlist=${pl.id}`)
             }
             className={`group flex w-32 shrink-0 flex-col overflow-hidden rounded-xl ${cardSurface(grad, "bg-(--bg-2) border border-(--border-4)")} text-left ${grad ? "hover:border-white/25" : "hover:border-(--border-2)"}`}
           >

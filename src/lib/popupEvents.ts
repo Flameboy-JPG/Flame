@@ -1,5 +1,5 @@
 /**
- * Popups caught inside a proxied frame, on their way to becoming Cherri tabs.
+ * Popups caught inside a proxied frame, on their way to becoming Flame tabs.
  *
  * Its own module because more than one page creates frames: the browser shell
  * subscribes and opens a tab, while /embed can run standalone with nothing

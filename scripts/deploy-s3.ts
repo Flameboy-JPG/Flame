@@ -86,7 +86,7 @@ interface Item extends S3Meta {
 	path: string;
 	size: number;
 }
-const stage = await mkdtemp(resolve(tmpdir(), "cherri-s3-"));
+const stage = await mkdtemp(resolve(tmpdir(), "flame-s3-"));
 process.on("exit", () => rmSync(stage, { recursive: true, force: true }));
 
 const stamp = (await Bun.file(resolve(src, "build.txt")).text()).trim();

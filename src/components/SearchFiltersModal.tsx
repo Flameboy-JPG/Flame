@@ -187,7 +187,7 @@ export default function SearchFiltersModal({
 
           <label className="block">
             <span className={LABEL}>Author type</span>
-            <span className={HINT}>Sent by a member or by Cherribot</span>
+            <span className={HINT}>Sent by a member or by Flamebot</span>
             <select value={author} onChange={(e) => setAuthor(e.target.value)} className={FIELD}>
               <option value="">Anyone</option>
               <option value="user">Members</option>

@@ -3,7 +3,7 @@ import { Database } from "bun:sqlite";
 import { runMigrations } from "./migrate";
 
 const columnsOf = (table: string) => {
-  const sqlite = new Database("./server/data/db/cherri.db");
+  const sqlite = new Database("./server/data/db/flame.db");
   try {
     return (sqlite.query(`PRAGMA table_info('${table}')`).all() as { name: string }[]).map((c) => c.name);
   } finally {

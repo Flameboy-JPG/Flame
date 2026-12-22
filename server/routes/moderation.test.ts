@@ -313,7 +313,7 @@ test("a profile reads device-banned only for a ban that keeps someone out", asyn
       JSON.parse((await app.inject({ method: "GET", url: `/api/mod/status/${s.member.id}`, headers: asUser(s.mod) })).body)
         .deviceBanned;
     const auto = (fingerprint: string) =>
-      upsertHardwareBan({ fingerprint, reason: "auto", bannedBy: "CherriBot", expiresAt: null, sourceUserId: SOURCE });
+      upsertHardwareBan({ fingerprint, reason: "auto", bannedBy: "FlameBot", expiresAt: null, sourceUserId: SOURCE });
     const lift = (fingerprint: string) => db.delete(hardwareBans).where(eq(hardwareBans.fingerprint, fingerprint));
 
     // Automatic bans on hardware hashes are sign-up signals only.

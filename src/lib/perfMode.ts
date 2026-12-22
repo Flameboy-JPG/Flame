@@ -17,8 +17,8 @@ import { useSyncExternalStore } from "react";
  *   - a frame-rate probe: a short requestAnimationFrame run once the page is
  *     idle, slow when the median frame takes over 40ms (under 25fps). The
  *     static signals cannot see a throttled CPU, a busy machine or a software
- *     renderer; this can. Its verdict is kept for a week in `cherri_dev_perf`
- *     (a `cherri_dev*` key, so it stays on this device: cloud save and export
+ *     renderer; this can. Its verdict is kept for a week in `flame_dev_perf`
+ *     (a `flame_dev*` key, so it stays on this device: cloud save and export
  *     skip it) so only a first visit pays for it.
  * Every signal is a reason to turn it on and none is a reason to turn it off,
  * which is why "off" exists.
@@ -55,7 +55,7 @@ const PROBE_MAX_FRAMES = 60;
 const PROBE_MAX_MS = 3000;
 // How long a probe verdict is trusted before the device is looked at again.
 const PROBE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-export const PROBE_KEY = "cherri_dev_perf";
+export const PROBE_KEY = "flame_dev_perf";
 /** Polls run this many times as far apart in performance mode. */
 export const PERF_POLL_FACTOR = 2;
 

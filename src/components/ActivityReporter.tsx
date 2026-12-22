@@ -22,15 +22,15 @@ import { NAME } from "../lib/brand";
 // send it back on every later one, so one browser counts once no matter how
 // many tabs it has open. Kept in localStorage rather than a cookie because
 // the API may be on another origin (the CDN builds).
-const VISITOR_TOKEN_KEY = "cherri_visitor_token";
+const VISITOR_TOKEN_KEY = "flame_visitor_token";
 
 const IDLE_AFTER_MS = 10 * 60_000;
 
-// Login, Profile and Chat fire cherri:session after storing or removing the
+// Login, Profile and Chat fire flame:session after storing or removing the
 // token.
 const onSessionChange = (changed: () => void) => {
-  window.addEventListener("cherri:session", changed);
-  return () => window.removeEventListener("cherri:session", changed);
+  window.addEventListener("flame:session", changed);
+  return () => window.removeEventListener("flame:session", changed);
 };
 
 function deriveActivity(pathname: string, params: URLSearchParams): Activity | null {
@@ -101,7 +101,7 @@ export default function ActivityReporter() {
           // The mod panel's Deletions tab listens for this rather than
           // opening a second notify socket.
           if (ev?.type === "account_deletions_changed") {
-            window.dispatchEvent(new Event("cherri:account-deletions"));
+            window.dispatchEvent(new Event("flame:account-deletions"));
             return;
           }
           // Staff reset this user's name or picture, or their media access.
@@ -120,7 +120,7 @@ export default function ActivityReporter() {
             return;
           }
           if (ev?.type === "play_invite") {
-            window.dispatchEvent(new CustomEvent("cherri:play_invite", { detail: raw }));
+            window.dispatchEvent(new CustomEvent("flame:play_invite", { detail: raw }));
             return;
           }
           // Wallet traffic rides the same socket — hand it to WalletToasts

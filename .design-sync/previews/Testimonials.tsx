@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { SiteFrame, Testimonials } from "cherri-v3";
+import { SiteFrame, Testimonials } from "flame-v3";
 
 // The avatars are `loading="lazy"` and the marquee keeps half of them clipped
 // out of view, so they never start loading, and the capture harness, which
@@ -26,7 +26,7 @@ function Eager({ children }: { children: ReactNode }) {
 
 // With the edge fade the home gives it.
 export const Home = () => (
-  <SiteFrame site="cherri" style={{ height: 180, display: "flex", alignItems: "center" }}>
+  <SiteFrame site="flame" style={{ height: 180, display: "flex", alignItems: "center" }}>
     <Eager>
       <div className="w-full mask-x-from-90% mask-x-to-100%">
         <Testimonials />
@@ -36,7 +36,7 @@ export const Home = () => (
 );
 
 export const Light = () => (
-  <SiteFrame site="cherri" theme="light" style={{ height: 180, display: "flex", alignItems: "center" }}>
+  <SiteFrame site="flame" theme="light" style={{ height: 180, display: "flex", alignItems: "center" }}>
     <Eager>
       <div className="w-full mask-x-from-90% mask-x-to-100%">
         <Testimonials />

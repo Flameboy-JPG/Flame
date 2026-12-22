@@ -21,7 +21,7 @@
 //               The timeout covers the whole body: with integrity, fetch
 //               resolves only once every byte has been checked.
 (function (conf) {
-  var SHELL = "cherri-shell";
+  var SHELL = "flame-shell";
   var HOUR = 36e5;
   var scope = new URL(self.registration.scope);
   var shellKey = new URL("index.html", scope).href;

@@ -101,7 +101,7 @@ test("the public snapshot fills strangers in without undoing newer pushes", () =
 test("a stranger who drops out of the snapshot is cleared, a fresher push is kept", () => {
   ingestPublicActivities(1_000, {
     "pub-c": { kind: "page", title: "In chat", since: 500 },
-    "pub-d": { kind: "page", title: "On Cherri", since: 500 },
+    "pub-d": { kind: "page", title: "On Flame", since: 500 },
   });
   ingestActivity("pub-d", { kind: "page", title: "In chat", since: 3_000 });
   ingestActivity("pub-friend", { kind: "page", title: "Friends only", since: 500 });

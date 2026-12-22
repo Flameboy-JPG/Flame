@@ -67,31 +67,31 @@ test("each surface lists what it did before the registry, in that order", () => 
 });
 
 test("an address resolves to its route, and anything else to home", () => {
-  expect(routeForAddress("cherri://launcher")).toBe("/l");
-  expect(routeForAddress("cherri://emu?id=7&name=a%20b")).toBe("/emu?id=7&name=a%20b");
-  expect(routeForAddress("cherri://profile/view/@ann")).toBe("/profile/view/@ann");
-  expect(routeForAddress("cherri://settings")).toBe("/h");
-  expect(routeForAddress("cherri://nope?x=1")).toBe("/h?x=1");
+  expect(routeForAddress("flame://launcher")).toBe("/l");
+  expect(routeForAddress("flame://emu?id=7&name=a%20b")).toBe("/emu?id=7&name=a%20b");
+  expect(routeForAddress("flame://profile/view/@ann")).toBe("/profile/view/@ann");
+  expect(routeForAddress("flame://settings")).toBe("/h");
+  expect(routeForAddress("flame://nope?x=1")).toBe("/h?x=1");
   // The pattern with nothing filled in is not a place.
-  expect(routeForAddress("cherri://profile/view")).toBe("/h");
+  expect(routeForAddress("flame://profile/view")).toBe("/h");
   expect(internalPage("chat")?.label).toBe("Chatrooms");
 });
 
 test("a route a tab moved to maps back to its page and address", () => {
-  expect(addressForRoute("/l?g=x")).toEqual({ id: "launcher", label: "Launcher", url: "cherri://launcher?g=x" });
+  expect(addressForRoute("/l?g=x")).toEqual({ id: "launcher", label: "Launcher", url: "flame://launcher?g=x" });
   expect(addressForRoute("/profile/view/@ann")).toEqual({
     id: "profile/view",
     label: "Profile",
-    url: "cherri://profile/view/@ann",
+    url: "flame://profile/view/@ann",
   });
-  expect(addressForRoute("/login?next=/chat")?.url).toBe("cherri://login?next=/chat");
+  expect(addressForRoute("/login?next=/chat")?.url).toBe("flame://login?next=/chat");
   expect(addressForRoute("/")).toBeNull();
   expect(addressForRoute("/nope")).toBeNull();
 });
 
 test("every page's address survives the trip to a route and back", () => {
   for (const page of ROUTED_PAGES) {
-    const url = `cherri://${page.path.includes(":") ? "profile/view/@ann" : page.id}?a=1`;
+    const url = `flame://${page.path.includes(":") ? "profile/view/@ann" : page.id}?a=1`;
     expect(addressForRoute(routeForAddress(url))).toEqual({ id: page.id, label: page.label, url });
   }
 });
@@ -99,7 +99,7 @@ test("every page's address survives the trip to a route and back", () => {
 test("either scheme, in any case, reaches the same route", () => {
   // Links are pasted between the two sites, so both must resolve on both.
   for (const tail of ["chat", "emu?id=7&name=a%20b", "profile/view/@ann", "nope?x=1", "settings"]) {
-    const want = routeForAddress(`cherri://${tail}`);
+    const want = routeForAddress(`flame://${tail}`);
     expect(routeForAddress(`fern://${tail}`)).toBe(want);
     expect(routeForAddress(`FERN://${tail}`)).toBe(want);
   }
@@ -108,19 +108,19 @@ test("either scheme, in any case, reaches the same route", () => {
 });
 
 test("a page's address is spelled with this site's own scheme", () => {
-  expect(SCHEME).toBe("cherri://"); // bun tests run as Cherri
+  expect(SCHEME).toBe("flame://"); // bun tests run as Flame
   expect(addressForRoute("/chat")?.url).toBe(`${SCHEME}chat`);
 });
 
 test("internalRest and isInternalUrl read both schemes and nothing else", () => {
-  expect(internalRest("cherri://chat?x=1")).toBe("chat?x=1");
+  expect(internalRest("flame://chat?x=1")).toBe("chat?x=1");
   expect(internalRest("fern://profile/view/@ann")).toBe("profile/view/@ann");
   expect(internalRest("Fern://g")).toBe("g");
   expect(internalRest("fern://")).toBe("");
   expect(internalRest("https://example.com/fern://x")).toBeNull();
   expect(internalRest("fern:/chat")).toBeNull();
   expect(internalRest("")).toBeNull();
-  expect(isInternalUrl("cherri://g")).toBe(true);
+  expect(isInternalUrl("flame://g")).toBe(true);
   expect(isInternalUrl("fern://g")).toBe(true);
   expect(isInternalUrl("example.com")).toBe(false);
 });
@@ -128,35 +128,35 @@ test("internalRest and isInternalUrl read both schemes and nothing else", () => 
 test("a page marked for one site is skipped on the other", () => {
   const list = [
     { id: "both", label: "Both" },
-    { id: "c", label: "C", only: "cherri" as const },
+    { id: "c", label: "C", only: "flame" as const },
     { id: "f", label: "F", only: "fern" as const },
   ];
-  expect(ids(pagesFor(list, "cherri"))).toEqual(["both", "c"]);
+  expect(ids(pagesFor(list, "flame"))).toEqual(["both", "c"]);
   expect(ids(pagesFor(list, "fern"))).toEqual(["both", "f"]);
-  expect(pagesFor(INTERNAL_PAGES, "cherri")).toEqual([...INTERNAL_PAGES]);
+  expect(pagesFor(INTERNAL_PAGES, "flame")).toEqual([...INTERNAL_PAGES]);
 });
 
 test("fern's sidebar positions are unique and in the agreed order", () => {
   const fern = INTERNAL_PAGES.filter((p) => p.fern).sort((a, b) => (a.fern?.nav ?? 0) - (b.fern?.nav ?? 0));
   expect(ids(fern)).toEqual(["assistant", "chat", "music", "g", "play", "shop", "settings", "mod"]);
   expect(fern.map((p) => p.fern?.nav)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
-  expect(fern.map((p) => p.fern?.label)).toEqual(["Cherri AI", undefined, undefined, undefined, undefined, "Marketplace", undefined, "Mod"]);
+  expect(fern.map((p) => p.fern?.label)).toEqual(["Flame AI", undefined, undefined, undefined, undefined, "Marketplace", undefined, "Mod"]);
 });
 
-test("cherri in fern's look keeps its own name for the shop", () => {
-  const live = (brand: "cherri" | "fern", site?: "cherri" | "fern"): InternalPage[] =>
+test("flame in fern's look keeps its own name for the shop", () => {
+  const live = (brand: "flame" | "fern", site?: "flame" | "fern"): InternalPage[] =>
     pagesFor(PAGES, brand, site);
-  const label = (brand: "cherri" | "fern", site?: "cherri" | "fern") =>
+  const label = (brand: "flame" | "fern", site?: "flame" | "fern") =>
     live(brand, site).find((p) => p.id === "shop")?.label;
   expect(label("fern")).toBe("Marketplace");
-  expect(label("fern", "cherri")).toBe("Shop");
-  expect(label("cherri")).toBe("Shop");
+  expect(label("fern", "flame")).toBe("Shop");
+  expect(label("flame")).toBe("Shop");
   // A label that belongs to the look still comes through.
-  expect(live("fern", "cherri").find((p) => p.id === "mod")?.label).toBe("Mod");
+  expect(live("fern", "flame").find((p) => p.id === "mod")?.label).toBe("Mod");
 });
 
-test("settings has a route on fern and stays the routeless modal on cherri", () => {
-  for (const brand of ["cherri", "fern"] as const) {
+test("settings has a route on fern and stays the routeless modal on flame", () => {
+  for (const brand of ["flame", "fern"] as const) {
     const live: InternalPage[] = pagesFor(PAGES, brand);
     expect(new Set(ids(live)).size).toBe(live.length);
     expect(live.filter((p) => p.id === "settings").map((p) => p.path)).toEqual([
@@ -181,9 +181,9 @@ test("the person's order comes first and the rest keep their built-in order", ()
 });
 
 test("one saved order arranges each shell's own sidebar", () => {
-  const cherri: InternalPage[] = pagesFor(PAGES, "cherri");
+  const flame: InternalPage[] = pagesFor(PAGES, "flame");
   const fern: InternalPage[] = pagesFor(PAGES, "fern");
-  expect(sidebarGroups(false, [], cherri).map(ids)).toEqual([
+  expect(sidebarGroups(false, [], flame).map(ids)).toEqual([
     ["home", "g", "music", "chat", "assistant", "shop"],
     ["play", "members", "profile", "changelog", "mod", "activity"],
   ]);
@@ -191,8 +191,8 @@ test("one saved order arranges each shell's own sidebar", () => {
     ["assistant", "chat", "music", "g", "play", "shop", "settings", "mod"],
   ]);
   const order = ["profile", "shop", "chat", "play"];
-  // On Cherri an entry moves inside its group and never across the rule.
-  expect(sidebarGroups(false, order, cherri).map(ids)).toEqual([
+  // On Flame an entry moves inside its group and never across the rule.
+  expect(sidebarGroups(false, order, flame).map(ids)).toEqual([
     ["shop", "chat", "home", "g", "music", "assistant"],
     ["profile", "play", "members", "changelog", "mod", "activity"],
   ]);

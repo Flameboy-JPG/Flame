@@ -8,7 +8,7 @@ import { MAX_BLOB_BYTES, MAX_ORIGIN_LENGTH, lsForResponse, splitLegacyBlob, stri
 const JSON_TYPE = "application/json; charset=utf-8";
 
 export async function savesRoutes(fastify: FastifyInstance) {
-  // Cherri v2 route, removed in the July rewrite. Browsers still running a
+  // Flame v2 route, removed in the July rewrite. Browsers still running a
   // cached v2 bundle poll it forever — one client accounted for 2164 requests
   // in an hour. 410 rather than 404 so a sane client stops asking.
   fastify.get("/api/cloud-saves/:userId", async (_req, reply) =>

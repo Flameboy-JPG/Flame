@@ -1,4 +1,4 @@
-export const SESSION_COOKIE_NAME = "cherri_session";
+export const SESSION_COOKIE_NAME = "flame_session";
 export const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30;
 /** Bios render in the profile card, the hover popover and every /api/users/list
  * row, so an unbounded one breaks those layouts and bloats the payload. The

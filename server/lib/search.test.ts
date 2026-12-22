@@ -60,10 +60,10 @@ test("a trailing backslash does not produce a dangling escape", async () => {
 });
 
 test("matches case-insensitively on both sides", async () => {
-  const db = seed(["CherriBot"]);
+  const db = seed(["FlameBot"]);
 
-  expect(await find(db, "cherribot")).toEqual(["CherriBot"]);
-  expect(await find(db, "CHERRIBOT")).toEqual(["CherriBot"]);
+  expect(await find(db, "flamebot")).toEqual(["FlameBot"]);
+  expect(await find(db, "FLAMEBOT")).toEqual(["FlameBot"]);
 });
 
 test("matches a substring anywhere in the value", async () => {

@@ -1,12 +1,12 @@
 ---
 category: Parts
 ---
-The row of widgets on Cherri's home: a clock, a to-do list and notes, each a card the visitor can drag and resize.
+The row of widgets on Flame's home: a clock, a to-do list and notes, each a card the visitor can drag and resize.
 
 ```jsx
-const { SiteFrame, HomeWidgets } = window.CherriFern;
+const { SiteFrame, HomeWidgets } = window.FlameFern;
 
-<SiteFrame site="cherri" style={{ height: 400 }}>
+<SiteFrame site="flame" style={{ height: 400 }}>
   <HomeWidgets />
 </SiteFrame>
 ```

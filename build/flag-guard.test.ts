@@ -28,9 +28,9 @@ test("NAME_RULES fail a setup, proxy or transport name", () => {
 
 test("PAIR_RULE fails a history call near the marker, and History.prototype in a document", () => {
   const pair = (text: string, name = "a.js") => scanText(name, text).filter((h: { rule: string }) => h.rule === "PAIR_RULE");
-  expect(pair('w.__cherriHs={ps:history.pushState}').length).toBe(1);
-  expect(pair(`history.replaceState(null,"");${" ".repeat(250)}__cherriHs`).length).toBe(1);
-  expect(pair(`history.pushState(null,"");${" ".repeat(400)}__cherriHs`)).toEqual([]);
+  expect(pair('w.__flameHs={ps:history.pushState}').length).toBe(1);
+  expect(pair(`history.replaceState(null,"");${" ".repeat(250)}__flameHs`).length).toBe(1);
+  expect(pair(`history.pushState(null,"");${" ".repeat(400)}__flameHs`)).toEqual([]);
   expect(pair("var p=History.prototype.pushState", "index.html").length).toBe(1);
   expect(pair("var p=History.prototype.pushState", "index.svg").length).toBe(1);
   expect(pair("var p=History.prototype.pushState", "bundle.js")).toEqual([]);
@@ -42,7 +42,7 @@ test("scanDir walks a tree and reports names and contents with their path", () =
   writeFileSync(join(dir, "assets", "proxy-codec-x.js"), "ok");
   writeFileSync(join(dir, "assets", "app.css"), ".a{background:url(/cloaks/x.png)}");
   writeFileSync(join(dir, "assets", "font.woff2"), "scramjet");
-  writeFileSync(join(dir, "index.html"), "<meta content=__cherriHs><script>history.pushState()</script>");
+  writeFileSync(join(dir, "index.html"), "<meta content=__flameHs><script>history.pushState()</script>");
   const hits = scanDir(dir).map((h: { file: string; rule: string }) => `${h.file} ${h.rule}`).sort();
   expect(hits).toEqual(["assets/app.css DENY", "assets/proxy-codec-x.js NAME_RULES", "index.html PAIR_RULE"]);
 });

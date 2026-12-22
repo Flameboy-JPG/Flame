@@ -6,11 +6,11 @@ const ALPHA = "abcdefghijklmnopqrstuvwxyz0123456789";
 
 // The one place the brand is read: vite.config.ts, postbuild and the svg/s3
 // scripts all import this file, so they cannot disagree about what a run is
-// building. A typo must stop the build; falling back to cherri would write a
-// Cherri build wherever the caller meant Fern to go.
-export const BRAND = process.env.BRAND || "cherri";
-if (BRAND !== "cherri" && BRAND !== "fern") {
-  throw new Error(`BRAND must be "cherri" or "fern" (got "${BRAND}")`);
+// building. A typo must stop the build; falling back to flame would write a
+// Flame build wherever the caller meant Fern to go.
+export const BRAND = process.env.BRAND || "flame";
+if (BRAND !== "flame" && BRAND !== "fern") {
+  throw new Error(`BRAND must be "flame" or "fern" (got "${BRAND}")`);
 }
 // On every per-brand output (dist, svg, the manifest below), so one brand's
 // build never overwrites or reads the other's.
@@ -25,8 +25,8 @@ export const GLOBAL_NAMES = [
 
 export const DOM_IDS = [
   "root",
-  "cherri-google-font",
-  "cherri-lyrics-tweaks",
+  "flame-google-font",
+  "flame-lyrics-tweaks",
   "splash",
 ];
 
@@ -90,7 +90,7 @@ export const FINGERPRINT_LITERALS = [
   "scramjet",
   "$riptideRouter",
   "$sapphireRouter",
-  "cherri-popups",
+  "flame-popups",
   "RiptideController",
   "riptide-sw-router",
   "sapphire-sw-router",

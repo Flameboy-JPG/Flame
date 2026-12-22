@@ -19,7 +19,7 @@ import {
 const args = Bun.argv.slice(2);
 const dbFlag = args.indexOf("--db");
 // Matches server/data/db.ts, so this is cwd-relative: run it from the repo root.
-const path = dbFlag >= 0 ? args[dbFlag + 1] : "./server/data/db/cherri.db";
+const path = dbFlag >= 0 ? args[dbFlag + 1] : "./server/data/db/flame.db";
 
 const sqlite = new Database(path);
 sqlite.exec("pragma busy_timeout = 5000");

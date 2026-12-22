@@ -8,9 +8,9 @@ beforeAll(async () => {
   ({ assetUrl } = await import("./assetUrl"));
 });
 
-const scope = globalThis as { __cherriAssets?: string };
+const scope = globalThis as { __flameAssets?: string };
 afterEach(() => {
-  delete scope.__cherriAssets;
+  delete scope.__flameAssets;
 });
 
 test("without a cdn every public file follows the page", () => {
@@ -19,7 +19,7 @@ test("without a cdn every public file follows the page", () => {
 });
 
 test("a proven cdn takes images, and only images", () => {
-  scope.__cherriAssets = "https://cdn.example/mirror@abc/";
+  scope.__flameAssets = "https://cdn.example/mirror@abc/";
   expect(assetUrl("/elements/pfpdeco/x.png")).toBe("https://cdn.example/mirror@abc/elements/pfpdeco/x.png");
   expect(assetUrl("favicon.svg")).toBe("https://cdn.example/mirror@abc/favicon.svg");
   // Parsed as data or code, and the cdn copy carries no integrity hash here.
@@ -28,7 +28,7 @@ test("a proven cdn takes images, and only images", () => {
 });
 
 test("a demoted cdn (empty string) sends images back to the page", () => {
-  scope.__cherriAssets = "";
+  scope.__flameAssets = "";
   expect(assetUrl("elements/a.png")).toBe("/elements/a.png");
 });
 
@@ -39,7 +39,7 @@ test("the launch address is built under w", async () => {
 
 test("readLaunch prefers w and still opens an old u link", async () => {
   const { readLaunch } = await import("./assetUrl");
-  expect(readLaunch(new URLSearchParams("w=cherri%3A%2F%2Fchat&u=cherri%3A%2F%2Fmusic"))).toBe("cherri://chat");
+  expect(readLaunch(new URLSearchParams("w=flame%3A%2F%2Fchat&u=flame%3A%2F%2Fmusic"))).toBe("flame://chat");
   expect(readLaunch(new URLSearchParams("u=https%3A%2F%2Fexample.com"))).toBe("https://example.com");
   expect(readLaunch(new URLSearchParams("ref=producthunt"))).toBeNull();
 });
@@ -52,7 +52,7 @@ test("clearLaunch removes both keys and nothing else", async () => {
 test("the cloaks open the app, not the CDN's front page", async () => {
   const { entryUrlFor } = await import("./assetUrl");
   // Normal build: the site root is the app.
-  expect(entryUrlFor({ origin: "https://cherri.example", pathname: "/chat" }, false)).toBe("https://cherri.example/");
+  expect(entryUrlFor({ origin: "https://flame.example", pathname: "/chat" }, false)).toBe("https://flame.example/");
   // SVG build on jsDelivr: the app is the file, and its routes live in the hash.
   expect(
     entryUrlFor({ origin: "https://cdn.jsdelivr.net", pathname: "/gh/user/repo@main/index.svg" }, true),

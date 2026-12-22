@@ -6,16 +6,16 @@
 // Strings and small class choices only. A branch on these exports does not let
 // the bundler drop the other brand's code, so a layout or an `import()` is
 // gated on the global `__FERN__` itself, in that file, with both sides lazy.
-// `typeof` because bun tests have no `define`: they run as Cherri.
+// `typeof` because bun tests have no `define`: they run as Flame.
 const F = typeof __FERN__ !== "undefined" && __FERN__;
 const B = typeof __FERN_BRAND__ !== "undefined" && __FERN_BRAND__;
 
-/** The look: Fern's shell, layouts, face and shapes. Cherri can wear it. */
+/** The look: Fern's shell, layouts, face and shapes. Flame can wear it. */
 export const FERN: boolean = F;
 /** Which set of pages and which default theme go with that look. */
-export const LOOK: "cherri" | "fern" = F ? "fern" : "cherri";
+export const LOOK: "flame" | "fern" = F ? "fern" : "flame";
 /** Whose site it is. Names, the scheme, the accent and anything a visitor
  * would read as the brand go by these, never by FERN. */
 export const FERN_BRAND: boolean = B;
-export const BRAND: "cherri" | "fern" = B ? "fern" : "cherri";
+export const BRAND: "flame" | "fern" = B ? "fern" : "flame";
 export const NAME = B ? "Fern" : "Flame";

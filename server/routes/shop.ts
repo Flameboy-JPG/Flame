@@ -47,7 +47,7 @@ import {
   validateItemOrder,
 } from "../lib/shopCatalog";
 
-// Cherri+ shoppers get 10% off cosmetics. Plus passes are excluded so the
+// Flame+ shoppers get 10% off cosmetics. Plus passes are excluded so the
 // entitlement can't cascade into cheaper renewals.
 const PLUS_DISCOUNT = 0.1;
 function effectivePrice(basePrice: number, kind: string, isPlus: boolean): number {
@@ -109,7 +109,7 @@ const SEED: SeedItem[] = [
   { id: "deco_airforce", kind: "avatar_decoration", name: "Air Force", sub: "Fighter pilot helmet, visor down", priceCoins: 1400, payload: { asset: "airforce.png" } },
   { id: "deco_moon", kind: "avatar_decoration", name: "Crescent", sub: "Crescent moon and scattered stars", priceCoins: 1400, payload: { asset: "moon.png" } },
   { id: "deco_chomp", kind: "avatar_decoration", name: "Chomp", sub: "A ring of very bad teeth", priceCoins: 1300, payload: { asset: "chomp.png" } },
-  { id: "deco_petals", kind: "avatar_decoration", name: "Blossom", sub: "Cherri blossom branch in bloom", priceCoins: 1200, payload: { asset: "petals.png" } },
+  { id: "deco_petals", kind: "avatar_decoration", name: "Blossom", sub: "Flame blossom branch in bloom", priceCoins: 1200, payload: { asset: "petals.png" } },
   { id: "deco_flames", kind: "avatar_decoration", name: "Flames", sub: "Licks of fire circling your pfp", priceCoins: 1100, payload: { asset: "flames.png" } },
   { id: "deco_purplering", kind: "avatar_decoration", name: "Halo", sub: "Glowing purple neon ring", priceCoins: 1000, payload: { asset: "purplering.png" } },
   { id: "deco_spacetravel", kind: "avatar_decoration", name: "Wormhole", sub: "Pale stone portal ring", priceCoins: 1000, payload: { asset: "spacetravel.png" } },
@@ -145,7 +145,7 @@ const SEED: SeedItem[] = [
   { id: "deco_freshpine", kind: "avatar_decoration", name: "Fresh Pine", sub: "Snow-dusted pine sprigs and pinecones", priceCoins: 1300, payload: { asset: "freshpine.png" }, collection: WINTER_2026 },
   { id: "deco_winterbuddy", kind: "avatar_decoration", name: "Winter Buddy", sub: "A fluffy little friend bundled up for the cold", priceCoins: 1200, payload: { asset: "winterbuddy.png" }, collection: WINTER_2026 },
 
-  // Username styles are no longer sold — Cherri+ subscribers customize
+  // Username styles are no longer sold — Flame+ subscribers customize
   // their own via /api/users/username-style (see Profile page).
 
   // Name tags — short text badge shown next to display name, like "cool"
@@ -193,7 +193,7 @@ const SEED: SeedItem[] = [
   // out on close (Discord-style). Animated formats loop.
   { id: "effect_doves", kind: "profile_effect", name: "Doves", sub: "Doves in flight across your card", priceCoins: 1800, payload: { asset: "doves.png" } },
   { id: "effect_mists", kind: "profile_effect", name: "Mists", sub: "Drifting mist over your profile", priceCoins: 1600, payload: { asset: "mists.png" } },
-  { id: "effect_pinkflowers", kind: "profile_effect", name: "Pink Flowers", sub: "Cherri blossoms scattered across the card", priceCoins: 2000, payload: { asset: "pinkflowers.png" } },
+  { id: "effect_pinkflowers", kind: "profile_effect", name: "Pink Flowers", sub: "Flame blossoms scattered across the card", priceCoins: 2000, payload: { asset: "pinkflowers.png" } },
   { id: "effect_whiteroses", kind: "profile_effect", name: "White Roses", sub: "Rose petals framing your profile", priceCoins: 2000, payload: { asset: "whiteroses.png" } },
   { id: "effect_samurai", kind: "profile_effect", name: "Cyber Samurai", sub: "Neon ronin on a glowing hex grid", priceCoins: 2400, payload: { asset: "samurai.png" } },
   { id: "effect_hellokitty", kind: "profile_effect", name: "Hello Kitty", sub: "Perched in a blossoming tree", priceCoins: 2200, payload: { asset: "hellokitty.png" } },
@@ -226,8 +226,8 @@ const SEED: SeedItem[] = [
   { id: "effect_snowman", kind: "profile_effect", name: "Snowman", sub: "Frosty, and far too cool for it", priceCoins: 2000, payload: { asset: "snowman.png" }, collection: WINTER_2026 },
 
   // Plus passes — max 3 days per purchase.
-  { id: "plus_1d", kind: "plus_pass", name: "Cherri+ for 1 day", sub: "24 hours of Plus", priceCoins: 3500, payload: { days: 1 } },
-  { id: "plus_3d", kind: "plus_pass", name: "Cherri+ for 3 days", sub: "72 hours of Plus", priceCoins: 8500, payload: { days: 3 } },
+  { id: "plus_1d", kind: "plus_pass", name: "Flame+ for 1 day", sub: "24 hours of Plus", priceCoins: 3500, payload: { days: 1 } },
+  { id: "plus_3d", kind: "plus_pass", name: "Flame+ for 3 days", sub: "72 hours of Plus", priceCoins: 8500, payload: { days: 3 } },
 ];
 
 // Insert-only: code introduces a built-in item once, and from then on the

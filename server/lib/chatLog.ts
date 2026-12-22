@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { db } from "../data/db";
 import { channels, chatLogConfig, messages, staffLog } from "../data/schema";
 import { viaSuffix, type Via } from "./auditLog";
-import { cherribotMessage, ensureCherribot, postAsCherribot } from "./cherribot";
+import { flamebotMessage, ensureFlamebot, postAsFlamebot } from "./flamebot";
 import { PERMISSIONS, can } from "./permissions";
 import { broadcast } from "./realtime";
 import { recordStaffLog, staffLogRow, type StaffLogEntry } from "./staffLog";
@@ -309,7 +309,7 @@ export function sentLogRow(channel: string, message: typeof messages.$inferSelec
       ...(message.pollId ? ["poll"] : []),
     ],
   });
-  return { ...cherribotMessage(channel, content), imageUrl: message.imageUrl ?? null };
+  return { ...flamebotMessage(channel, content), imageUrl: message.imageUrl ?? null };
 }
 
 // Read on every logged event (every message); it changes when a moderator
@@ -353,10 +353,10 @@ const productionDependencies: ChatLogDependencies = {
       .limit(1);
     return !!row;
   },
-  post: (room, content, imageUrl) => postAsCherribot(room, content, null, imageUrl),
+  post: (room, content, imageUrl) => postAsFlamebot(room, content, null, imageUrl),
   store: (event) => recordStaffLog(chatLogEntry(event)),
   async writeDeletions(channel, events) {
-    await ensureCherribot();
+    await ensureFlamebot();
     // Synchronous on purpose: an awaited query inside the callback would run
     // after bun:sqlite had already committed.
     const posted = db.transaction((tx) =>
@@ -365,7 +365,7 @@ const productionDependencies: ChatLogDependencies = {
         return tx
           .insert(messages)
           .values({
-            ...cherribotMessage(channel, formatChatLogEvent(event)),
+            ...flamebotMessage(channel, formatChatLogEvent(event)),
             imageUrl: event.imageUrl ?? null,
           })
           .returning()
@@ -394,8 +394,8 @@ export async function sentLogChannel(room: string, author: ChatLogActor): Promis
   if (!channel) return null;
   try {
     // The copy is inserted as the bot inside the sender's transaction, which
-    // cannot stop to create the account the way postAsCherribot does.
-    await ensureCherribot();
+    // cannot stop to create the account the way postAsFlamebot does.
+    await ensureFlamebot();
     return channel;
   } catch (error) {
     productionDependencies.reportError(error);

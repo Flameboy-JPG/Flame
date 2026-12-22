@@ -39,7 +39,7 @@ import { chatModel, DEFAULT_AI_MODEL } from "../lib/aiModels";
 import ModelSelect from "../components/ModelSelect";
 import type { LatticeStatus } from "../v2/Lattice";
 
-// Fern's loader. Lazy and behind the build-time global, so Cherri's bundle
+// Fern's loader. Lazy and behind the build-time global, so Flame's bundle
 // never carries it.
 const Lattice = __FERN_BRAND__ ? lazy(() => import("../v2/Lattice")) : null;
 
@@ -57,14 +57,14 @@ interface CopyButtonProps {
 
 const BASE = "/api/ai/chat";
 const TITLE_BASE = "/api/ai/title";
-// What was in the box when a signed-out send went to sign in. Cherri leaves
+// What was in the box when a signed-out send went to sign in. Flame leaves
 // this page for the sign-in one, so it is put back when the page returns.
 let heldDraft = "";
 // Everyone's model. Staff may pick another per chat (src/lib/aiModels.ts).
 const MODEL = DEFAULT_AI_MODEL;
 const MAX_CONTEXT = 15;
-const STORAGE_KEY = "cherri_chats";
-const RAIL_KEY = "cherri_ai_rail";
+const STORAGE_KEY = "flame_chats";
+const RAIL_KEY = "flame_ai_rail";
 
 const PLACEHOLDERS = [
   "How do I make a steak?",
@@ -358,7 +358,7 @@ function CopyButton({ text }: CopyButtonProps) {
 }
 
 // Lattice has the same clock, but importing it would ship that Fern-only
-// module to Cherri.
+// module to Flame.
 function clock(ms: number) {
   const tenths = Math.floor(ms / 100);
   return tenths < 600
@@ -448,7 +448,7 @@ function ThoughtLine({ ms, reasoning }: { ms?: number; reasoning?: string }) {
 // Fern's layout: the same markup, with these rules after the page's own in the
 // same <style>. Each selector is at least as specific as the one it replaces,
 // so the order alone decides. A separate string, appended only in a Fern build,
-// so that the text Cherri renders never changes. Inside Fern's panel --bg is
+// so that the text Flame renders never changes. Inside Fern's panel --bg is
 // already the panel's colour, which is why the page surfaces are left alone.
 const FERN_CSS = `
         #asst-sidebar, .asst-sidebar-header, .asst-sidebar-bottom, .asst-header, .asst-new-chat-btn, .asst-sidebar-search input, .asst-usage-panel, .user-content, .asst-chip, .asst-input-box, .asst-scroll-btn, .asst-send-btn.stop, .code-block-container, .code-block-top-bar, .ai-content h1, .ai-content blockquote, .ai-content table, .ai-content th, .ai-content img { border: none; }
@@ -594,10 +594,10 @@ export default function Assistant() {
         .catch(() => null);
     };
     load();
-    window.addEventListener("cherri:session", load);
+    window.addEventListener("flame:session", load);
     return () => {
       cancelled = true;
-      window.removeEventListener("cherri:session", load);
+      window.removeEventListener("flame:session", load);
     };
   }, []);
 
@@ -866,7 +866,7 @@ export default function Assistant() {
   const askSignIn = useCallback(() => {
     // Fern signs in with a dialog the shell draws; asking the shell for the
     // login address opens it and leaves this tab where it is.
-    if (__FERN__ && window.__cherriNavigate) window.__cherriNavigate(SCHEME + "login");
+    if (__FERN__ && window.__flameNavigate) window.__flameNavigate(SCHEME + "login");
     else navigate(`/login?next=${encodeURIComponent("/assistant")}`);
   }, [navigate]);
 

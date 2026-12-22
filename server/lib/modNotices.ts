@@ -1,12 +1,12 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import { db } from "../data/db";
 import { channelPostRoles, channelViewRoles, channels } from "../data/schema";
-import { postAsCherribot } from "./cherribot";
+import { postAsFlamebot } from "./flamebot";
 
 // Public notices posted into chat when someone is timed out, warned, banned,
 // kicked, excused or let back in. They name the member and the outcome only:
 // who did it is for the audit feed, so a moderator does not end up as the
-// target of the next argument. `by` is only ever CherriBot, which names
+// target of the next argument. `by` is only ever FlameBot, which names
 // itself so an automatic action isn't read as a staff member's call.
 
 export type ModNoticeKind =
@@ -67,7 +67,7 @@ export function formatSeconds(seconds: number): string {
   return unit(Math.round((s / 3600) * 10) / 10, "hour");
 }
 
-/** CherriBot's line when a channel's slowmode changes; `seconds` 0 is off. */
+/** FlameBot's line when a channel's slowmode changes; `seconds` 0 is off. */
 export function slowmodeNoticeText(seconds: number): string {
   return seconds > 0
     ? `🐢 Slowmode is on: one message every ${formatSeconds(seconds)}.`
@@ -79,7 +79,7 @@ export function slowmodeNoticeText(seconds: number): string {
 // the change that triggered it.
 export async function postSlowmodeNotice(channel: string, seconds: number): Promise<void> {
   try {
-    await postAsCherribot(channel, slowmodeNoticeText(seconds));
+    await postAsFlamebot(channel, slowmodeNoticeText(seconds));
   } catch (err) {
     console.error("[mod] slowmode notice post failed", err);
   }
@@ -146,7 +146,7 @@ export async function postModNotice(
   try {
     const room = await resolveNoticeRoom(opts.room);
     if (!room) return;
-    await postAsCherribot(room, modNoticeText(kind, username, opts));
+    await postAsFlamebot(room, modNoticeText(kind, username, opts));
   } catch (err) {
     console.error("[mod] notice post failed", err);
   }

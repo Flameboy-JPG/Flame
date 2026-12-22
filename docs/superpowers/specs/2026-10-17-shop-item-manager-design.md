@@ -169,7 +169,7 @@ README.md is updated in the same commit as each endpoint change.
   size, non-square decoration, bad magic bytes).
 - Migration runs twice without error.
 - `src/lib/shopAsset.test.ts` and a countdown-format test.
-- UI checked in cherri, light and mono, at 375px, and in a `BRAND=fern` build.
+- UI checked in flame, light and mono, at 375px, and in a `BRAND=fern` build.
 
 ## Follow-ups (separate specs)
 

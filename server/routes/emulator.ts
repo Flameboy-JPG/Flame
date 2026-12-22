@@ -260,7 +260,7 @@ export async function emulatorRoutes(fastify: FastifyInstance) {
 
     const res = await fetch(url.toString(), {
       // Homebrew Hub 403s requests without a User-Agent.
-      headers: { "User-Agent": "cherri-arcade" },
+      headers: { "User-Agent": "flame-arcade" },
       signal: AbortSignal.timeout(15000),
     }).catch(() => null);
     if (!res?.ok) return null;
@@ -549,7 +549,7 @@ export async function emulatorRoutes(fastify: FastifyInstance) {
     // ROM. Release assets on github.com redirect to their object store, which
     // fetch follows on every chunk.
     await proxyUpstreamRanged(req, reply, game.romUrl, {
-      headers: { "User-Agent": "cherri-arcade" },
+      headers: { "User-Agent": "flame-arcade" },
       signal: abort.signal,
       fallbackContentType: "application/octet-stream",
       responseHeaders: { "cache-control": "public, max-age=86400" },

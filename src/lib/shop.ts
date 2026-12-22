@@ -11,11 +11,11 @@ import { FERN_BRAND, NAME } from "./brand";
 export const SHOP_NAME = FERN_BRAND ? "Marketplace" : "Shop";
 
 /** The shop's catalog is one table for both sites, and a few of its names
- * carry Cherri's: the Plus passes, and two items that pun on cherry blossom.
- * What a Fern visitor reads instead. The same text on Cherri. */
+ * carry Flame's: the Plus passes, and two items that pun on cherry blossom.
+ * What a Fern visitor reads instead. The same text on Flame. */
 export const shopText = (text: string): string =>
   FERN_BRAND
-    ? text.replace(/\bCherri\+/g, `${NAME}+`).replace(/\bCherri (blossoms?)\b/g, "Cherry $1")
+    ? text.replace(/\bFlame\+/g, `${NAME}+`).replace(/\bFlame (blossoms?)\b/g, "Cherry $1")
     : text;
 
 export type ItemKind =
@@ -59,7 +59,7 @@ export interface Inventory {
  * that enforces it. */
 export const MAX_EQUIPPED_NAME_TAGS = 2;
 
-// "plus_pass" is deliberately absent: Cherri+ perks are free for everyone, so
+// "plus_pass" is deliberately absent: Flame+ perks are free for everyone, so
 // passes are no longer offered for sale. It is also the one kind with no slot
 // to wear it in.
 export const KIND_ORDER: ItemKind[] = [

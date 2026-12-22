@@ -10,7 +10,7 @@
  *
  *   bun run scripts/fix-fk-orphans.ts            # report only (default)
  *   bun run scripts/fix-fk-orphans.ts --apply    # actually delete
- *   bun run scripts/fix-fk-orphans.ts --apply --db /path/to/cherri.db
+ *   bun run scripts/fix-fk-orphans.ts --apply --db /path/to/flame.db
  *
  * TAKE A BACKUP FIRST: bun run backup
  */
@@ -22,7 +22,7 @@ const APPLY = args.includes("--apply");
 const dbIdx = args.indexOf("--db");
 const DB_PATH = resolve(
   process.cwd(),
-  dbIdx >= 0 && args[dbIdx + 1] ? args[dbIdx + 1] : "./server/data/db/cherri.db",
+  dbIdx >= 0 && args[dbIdx + 1] ? args[dbIdx + 1] : "./server/data/db/flame.db",
 );
 
 // bun:sqlite rejects `{ readonly: false }`, so the flag has to be omitted

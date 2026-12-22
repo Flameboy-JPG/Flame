@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { CherriHome, SiteFrame } from "cherri-v3";
+import { FlameHome, SiteFrame } from "flame-v3";
 
 // See previews/Testimonials.tsx: the marquee's lazy avatars never start
 // loading while clipped, and the capture harness waits on every image.
@@ -22,26 +22,26 @@ function Eager({ children }: { children: ReactNode }) {
   );
 }
 
-export const Cherri = () => (
-  <SiteFrame site="cherri">
+export const Flame = () => (
+  <SiteFrame site="flame">
     <Eager>
-      <CherriHome />
+      <FlameHome />
     </Eager>
   </SiteFrame>
 );
 
 export const Light = () => (
-  <SiteFrame site="cherri" theme="light">
+  <SiteFrame site="flame" theme="light">
     <Eager>
-      <CherriHome />
+      <FlameHome />
     </Eager>
   </SiteFrame>
 );
 
 export const Mono = () => (
-  <SiteFrame site="cherri" theme="mono">
+  <SiteFrame site="flame" theme="mono">
     <Eager>
-      <CherriHome />
+      <FlameHome />
     </Eager>
   </SiteFrame>
 );

@@ -110,7 +110,7 @@ test("an automatic ban on a bare hardware hash does not block; a legacy fingerpr
     deviceBanExempt: false,
   });
   const auto = (fingerprint: string) =>
-    upsertHardwareBan({ fingerprint, reason: "auto", bannedBy: "CherriBot", expiresAt: null, sourceUserId: "someone" });
+    upsertHardwareBan({ fingerprint, reason: "auto", bannedBy: "FlameBot", expiresAt: null, sourceUserId: "someone" });
   try {
     await auto(visitorId);
     await auto(legacy);

@@ -22,7 +22,7 @@ export const AUTO_MUTE_REASON_PREFIX = "Automatic:";
 
 // warnings.issued_by for anything automod did. The account standing page
 // shows these as automatic; every other issuer stays private to staff.
-export const AUTOMOD_ISSUER = "CherriBot";
+export const AUTOMOD_ISSUER = "FlameBot";
 
 // Deliberately not exclusive. Someone at the mute threshold whose timeout was
 // lifted (an approved appeal, an unban) is still slowed, and their next

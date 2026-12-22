@@ -15,7 +15,7 @@ jobs:
         run: |
           python3 - << 'EOF'
           import os, re
-          skip_dirs = {".git", "node_modules"}
+          skip_dirs = {".git", "node_modules", ".github"}
           for root, dirs, files in os.walk("."):
               dirs[:] = [d for d in dirs if d not in skip_dirs]
               for name in files:

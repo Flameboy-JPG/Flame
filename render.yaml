@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: flame
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/system/ping
+    envVars:
+      - key: MODE
+        value: PROD
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECRET
+        generateValue: true
+      - key: RSS_LIMIT_MB
+        value: "400"

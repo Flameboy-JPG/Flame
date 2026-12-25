@@ -1,3 +1,4 @@
+import { localUsernameFromToken } from "./localAuth";
 // The one place that knows where the session token is kept and how it goes
 // into a request, so a change to either is made here and not at fifty call
 // sites.
@@ -33,6 +34,8 @@ export function authHeaders(json = false): Record<string, string> {
 export function sessionUserId(
   token: string | null = getSessionToken(),
 ): string | null {
+  const localName = localUsernameFromToken(token);
+  if (localName) return localName;
   try {
     const body = token?.split(".")[1];
     if (!body) return null;

@@ -70,7 +70,7 @@ const STEPS: Step[] = [
     short: "Style",
     title: "Make it yours",
     body:
-      "Pick a theme, drop in a background, or set a custom Google Font from Settings. While you're there, add a recovery email on your profile so you never get locked out.",
+      "Pick a theme, drop in a background, or set a custom Google Font from Settings.",
   },
 ];
 

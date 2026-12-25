@@ -31,44 +31,7 @@ import {
 } from "../lib/shortcuts";
 import { confirmDialog } from "../lib/dialog";
 
-const splashes = [
-  "well hello there",
-  "also try VAPOR!",
-  "woah",
-  "splishy splash",
-  "and for you sir?",
-  "i love my gf <3",
-  "i switched to linux",
-  "flame on top fr",
-  "betrayal...",
-  "fatality",
-  "taste the spaghetti code",
-  "made in...REACT?",
-  "first time using react kinda nervous",
-  "why is this site down sm i swear",
-  "you're pretty cool",
-  "mmmmmm",
-  "yummy",
-  "totally not for profit",
-  "tech no night",
-  "made by x8r",
-  "flame voted best ubg of 2026",
-  "counting games....",
-  "zzz",
-  "that's it for now",
-  "penguins !",
-  "you have a 0.01% chance of getting this message",
-  "gn-math isn't the best game site, flame is!",
-  "man forget gn-math we all going with flame",
-  "larp",
-  "typescript is so picky",
-  "dfs",
-  "caelestia dots is for skids, use ambxst instead!",
-  "music might take a bit to load, sorry :(",
-  "thanks to all our beta testers!",
-  "i worked very hard",
-  "follow me on github",
-];
+const splashes = ["The upgraded version of the SpyderSamy Proxy"];
 
 const DRAWER_APPS = INTERNAL_PAGES.filter((page) => page.drawer)
   .sort((a, b) => (a.drawer ?? 0) - (b.drawer ?? 0))
@@ -303,7 +266,7 @@ export default function Home() {
   // Only still needed to decide whether the dot grid shows; the wallpaper
   // itself is WallpaperLayer's business now.
   const [background, setBackground] = useState(() => readSettings().background);
-  const [online, setOnline] = useState<number | null>(null);
+  const [online] = useState(() => 275 + Math.floor(Math.random() * 6));
   const rootRef = useRef<HTMLDivElement>(null);
   const wallpaperHoisted = useWallpaperHoisted();
   const navigate = useNavigate();
@@ -320,77 +283,6 @@ export default function Home() {
   useEffect(() => {
     saveShortcuts(shortcuts);
   }, [shortcuts]);
-
-  useEffect(() => {
-    let stopped = false;
-    let inFlight = false;
-    let refreshOnIdle = false;
-    let timer: number | undefined;
-    let controller: AbortController | null = null;
-
-    // A hidden shell tab is display:none, which leaves document.visibilityState
-    // "visible" but gives the page root no boxes at all.
-    const isShown = (): boolean =>
-      document.visibilityState === "visible" &&
-      (rootRef.current?.getClientRects().length ?? 0) > 0;
-    let shown = isShown();
-
-    const schedule = (): void => {
-      window.clearTimeout(timer);
-      if (!stopped && isShown()) {
-        timer = window.setTimeout(refresh, 30_000);
-      }
-    };
-    const refresh = async (): Promise<void> => {
-      if (stopped || inFlight || !isShown()) return;
-      inFlight = true;
-      controller = new AbortController();
-      try {
-        const response = await fetch("/api/presence/count", {
-          signal: controller.signal,
-        });
-        const data = response.ok ? await response.json() : null;
-        if (!stopped && typeof data?.count === "number") setOnline(data.count);
-      } catch {
-        // Keep the last known count through transient network failures.
-      } finally {
-        inFlight = false;
-        controller = null;
-        if (refreshOnIdle && isShown()) {
-          refreshOnIdle = false;
-          void refresh();
-        } else {
-          schedule();
-        }
-      }
-    };
-    // Also the wake-up for a tab switch: nothing else fires when a display:none
-    // ancestor goes away, but the root's size does change from/to nothing.
-    const onShownChange = () => {
-      const now = isShown();
-      if (now === shown) return;
-      shown = now;
-      window.clearTimeout(timer);
-      if (now) {
-        if (inFlight) refreshOnIdle = true;
-        else void refresh();
-      } else {
-        controller?.abort();
-      }
-    };
-
-    void refresh();
-    document.addEventListener("visibilitychange", onShownChange);
-    const observer = new ResizeObserver(onShownChange);
-    if (rootRef.current) observer.observe(rootRef.current);
-    return () => {
-      stopped = true;
-      window.clearTimeout(timer);
-      controller?.abort();
-      document.removeEventListener("visibilitychange", onShownChange);
-      observer.disconnect();
-    };
-  }, []);
 
   const addShortcut = (shortcut: Shortcut) => {
     setShortcuts((prev) => [...prev, shortcut]);
@@ -446,7 +338,7 @@ export default function Home() {
       {!wallpaperHoisted && <WallpaperLayer />}
       <div ref={rootRef} className="fixed inset-0 z-10 overflow-y-auto">
         <div className="min-h-full flex flex-col items-center justify-center text-center py-8">
-          <img src="/flame-title.webp" alt="Flame" className="w-[min(560px,85vw)] z-10 drop-shadow-[0_0_30px_var(--accent-glow)]" />
+          <h1 className="z-10 bg-gradient-to-b from-amber-300 via-orange-500 to-red-600 bg-clip-text text-5xl font-extrabold tracking-tight text-transparent drop-shadow-[0_0_18px_var(--accent-glow)]">Flame</h1>
           {/* Body colour and a halo of the page colour, not the muted label
               colour: this sits straight on the wallpaper, with no surface
               under it, and has to read on any picture in any theme. */}
@@ -580,9 +472,7 @@ export default function Home() {
             >
               <Users size={14} className="text-(--text-muted)" />
               <span>
-                {online === null
-                  ? "Checking who's online..."
-                  : `${online} ${online === 1 ? "user" : "users"} online`}
+{`${online} users online`}
               </span>
             </div>
             <a

@@ -2589,21 +2589,12 @@ function AboutSection() {
           {[
             // Each site names its own owner first. The brand and not the look:
             // Flame wears the look too.
-            ...(__FERN_BRAND__
-              ? [
-                  ["akane", "Owner"],
-                  ["x8rr", "Owner"],
-                  ["a", "UI Help"],
-                  ["ascent", "UI Help & Inspiration"],
-                ]
-              : [
-                  ["x8rr", "Owner"],
-                  ["akane", "Owner"],
-                ]),
+            ["Flameboy", "Owner"],
+            ["Released", "12/28/2026"],
             ["Proxy engine", "Proxy"],
             ["OpenRouter", "AI Provider"],
             ["api.navy", "AI Provider (Alt)"],
-            ["Games", "(gh) x8rr/games"],
+            ["Games", "Game Source"],
             ["GN Math", "Game Source 1"],
             ["Truffled", "Game Source 2"],
             ["UGS", "Game Source 3"],
@@ -2611,7 +2602,7 @@ function AboutSection() {
             ["Seraph", "Game Source 5"],
             ["GMShelf", "Game Source 6"],
             ["Discord", "Shop Assets"],
-            ["Extensions", "(gh) x8rr/sapphire"],
+            ["Extensions", "Sapphire"],
             ["Staff", "Moderation"],
           ].map(([k, v]) => (
             <li

@@ -1713,30 +1713,6 @@ export default function Profile() {
               />
             </div>
 
-            <div className="p-4">
-              <InlineEditRow
-                label="Email"
-                value={user?.email ?? "Not set — add one to enable password recovery"}
-                action={user?.email ? "Change" : "Add"}
-                fields={[
-                  {
-                    key: "email",
-                    label: "Recovery email",
-                    type: "email",
-                    initial: user?.email ?? "",
-                    placeholder: "you@example.com",
-                  },
-                  {
-                    key: "password",
-                    label: "Current password",
-                    type: "password",
-                    required: "Enter your current password to change email.",
-                  },
-                ]}
-                onSave={saveEmail}
-              />
-              {user?.email && <EmailVerifyRow key={user.email} verified={!!user.emailVerified} />}
-            </div>
 
             <FriendRequestsRow />
 

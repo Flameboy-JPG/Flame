@@ -16,7 +16,6 @@ import {
   Download,
   FlaskConical,
   Search,
-  Scale,
   MessageSquare,
   Music,
   Pencil,
@@ -77,7 +76,6 @@ import {
 import { choiceDialog, confirmDialog, promptDialog } from "../lib/dialog";
 import { copyText } from "../lib/clipboard";
 import { loadStyle } from "../lib/externals";
-import LegalSection from "./Legal";
 import ElasticSlider from "./ElasticSlider";
 import { APP_VERSION, BUILD_ID, BUILD_TIME, VERSION_LABEL } from "../lib/version";
 import {
@@ -155,7 +153,6 @@ const SECTIONS: {
     keywords: "storage export settings import settings danger zone clear browsing data reset all settings" },
   { id: "dev", label: "Dev", icon: <FlaskConical size={15} strokeWidth={2} />,
     keywords: "experimental flags riptide membrane scramjet flags" },
-  { id: "legal", label: "Legal", icon: <Scale size={15} strokeWidth={2} />,
     keywords: "privacy policy terms of service" },
   { id: "about", label: "About", icon: <Info size={15} strokeWidth={2} />,
     keywords: "build version built credits" },
@@ -2644,15 +2641,6 @@ function renderSection(
       return <DataSection />;
     case "dev":
       return <DevSection settings={settings} update={update} />;
-    case "legal":
-      // One long text, so one card. The other sections draw their own.
-      return __FERN__ ? (
-        <div className={F_CARD}>
-          <LegalSection />
-        </div>
-      ) : (
-        <LegalSection />
-      );
     case "about":
       return <AboutSection />;
   }

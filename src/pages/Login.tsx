@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, User, Lock } from "lucide-react";
 import { setSessionToken } from "../lib/session";
-import { loginLocal, registerLocal } from "../lib/localAuth";
 import { FERN, NAME } from "../lib/brand";
 import { BTN_PRIMARY, ERROR_BANNER, INPUT, btnCta } from "../lib/ui";
 
@@ -10,10 +9,7 @@ const SWAP_WORD = FERN
   ? "font-medium text-(--accent) underline-offset-4 group-hover/swap:underline"
   : "text-(--accent)";
 
-// Accounts are local to this browser (localStorage + cookie, see
-// lib/localAuth.ts). There is no backend account system: signing up stores
-// the username/password on this device, and signing in checks against what
-// is stored here.
+// Accounts live on the Flame backend (Cloudflare Worker + D1).
 export default function Login() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -25,15 +21,19 @@ export default function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setLoading(true);
     try {
-      const { token } = isRegister
-        ? registerLocal(username, password)
-        : loginLocal(username, password);
-      setSessionToken(token);
+      const res = await fetch(isRegister ? "/api/auth/register" : "/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: username.trim(), password }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { token?: string; error?: string };
+      if (!res.ok || !data.token) throw new Error(data.error || "Authentication failed");
+      setSessionToken(data.token);
       // Tell the shell a sign-in happened inside one of its tabs.
       window.dispatchEvent(new Event("flame:session"));
       navigate(next);

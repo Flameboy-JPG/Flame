@@ -35,7 +35,7 @@ function cachedBase(): string {
 // requests of every visit there (the session check among them, which left the
 // shell signed out) until the probe moved them to the mirror it had already
 // found last time.
-let base: string = cachedBase() || ((typeof __API_URL__ === "string" && __API_URL__) || "");
+let base: string = cachedBase() || ((typeof __API_URL__ === "string" && __API_URL__) || (typeof location !== "undefined" && location.hostname.endsWith("github.io") ? "https://flame-api.sharvesh-vijayanand.workers.dev" : ""));
 
 /** True when this build has any backend override to apply (baked base or pool). */
 export function hasApiBase(): boolean {

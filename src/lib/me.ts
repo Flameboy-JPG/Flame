@@ -7,7 +7,6 @@
 // answer is cached; a rejection is forgotten so the next caller asks again.
 
 import { getSessionToken, setSessionToken } from "./session";
-import { localUsernameFromToken } from "./localAuth";
 
 export type Me = {
   id: string;
@@ -65,15 +64,6 @@ function once<T>(
 }
 
 export function getMe(): Promise<Me | null> {
-  const localName = localUsernameFromToken(getSessionToken());
-  if (localName) {
-    return Promise.resolve({
-      id: localName,
-      username: localName,
-      display: localName,
-      email: null,
-    });
-  }
   return once<Me>("/api/auth/me", (body, entry) => {
     // A stale access token is answered from the refresh cookie, with a new
     // token alongside the user. No caller sees the response any more, so it is
@@ -87,7 +77,6 @@ export function getMe(): Promise<Me | null> {
 }
 
 export function getModAccess(): Promise<ModAccess | null> {
-  if (localUsernameFromToken(getSessionToken())) return Promise.resolve(null);
   return once<ModAccess>("/api/mod/access", (body) => body as ModAccess);
 }
 
@@ -101,9 +90,6 @@ export function isStaff(): Promise<boolean> {
 }
 
 export function getMyPermissions(): Promise<MyPermissions | null> {
-  if (localUsernameFromToken(getSessionToken())) {
-    return Promise.resolve({ permissions: 0, mediaRevoked: false });
-  }
   return once<MyPermissions>(
     "/api/me/permissions",
     (body) => body as MyPermissions,

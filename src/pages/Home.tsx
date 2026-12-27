@@ -266,7 +266,14 @@ export default function Home() {
   // Only still needed to decide whether the dot grid shows; the wallpaper
   // itself is WallpaperLayer's business now.
   const [background, setBackground] = useState(() => readSettings().background);
-  const [online] = useState(() => 275 + Math.floor(Math.random() * 6));
+  const [online, setOnline] = useState(0);
+  useEffect(() => {
+    let live = true;
+    const load = () => fetch("/api/presence/count").then(r=>r.json()).then(d=>{ if(live && typeof d.count==="number") setOnline(d.count); }).catch(()=>{});
+    load();
+    const t = setInterval(load, 30000);
+    return () => { live=false; clearInterval(t); };
+  }, []);
   const rootRef = useRef<HTMLDivElement>(null);
   const wallpaperHoisted = useWallpaperHoisted();
   const navigate = useNavigate();

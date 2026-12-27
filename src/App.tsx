@@ -58,6 +58,7 @@ import SnowLayer from "./components/SnowLayer";
 // shell's first render, one more round trip before anything paints.
 import HomePage from "./pages/Home";
 const GamesPage = lazy(() => import("./pages/Games"));
+const ProxyPage = lazy(() => import("./pages/Proxy"));
 const MusicPage = lazy(() => import("./pages/Music"));
 const ChatPage = lazy(() => import("./pages/ChatRouter"));
 const AssistantPage = lazy(() => import("./pages/Assistant"));
@@ -276,6 +277,7 @@ const PAGE_COMPONENTS: Record<RoutedPageId, ComponentType> = {
   // Fern's new-tab page goes with Fern's shell. Flame keeps its own under
   // the look: its wordmark in the app's face, and the shortcuts.
   home: __FERN_SHELL__ ? lazy(() => import("./v2/NewTab")) : HomePage,
+  proxy: ProxyPage,
   g: GamesPage,
   music: MusicPage,
   chat: ChatPage,

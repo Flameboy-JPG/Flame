@@ -85,7 +85,7 @@ export const PAGES = [
   { id: "play", path: "/p", label: "Playables", icon: Dices, hidden: true },
   { id: "members", path: "/members", label: "Members", icon: Users, hidden: true },
   { id: "profile", path: "/profile", label: "Profile", icon: User, nav: "bottom", drawer: 5, suggest: true },
-  { id: "changelog", path: "/changelog", label: "Changelog", icon: Calendar, nav: "bottom", navIcon: ScrollText, drawer: 6, suggest: true, suggestIcon: Logs },
+  { id: "changelog", path: "/changelog", label: "Changelog", icon: Calendar, hidden: true },
   { id: "mod", path: "/mod", label: "Mod panel", icon: Shield, nav: "bottom", gate: "staff", fern: { nav: 8, label: "Mod" } },
   { id: "activity", path: "/activity", label: "Activity", icon: Radar, nav: "bottom", gate: "activity" },
   { id: "extensions", path: "/extensions", label: "Extensions", icon: Puzzle, drawer: 10, suggest: true },

@@ -19,7 +19,6 @@ import { BUILD_ID } from "./version";
 // Each site reports to its own property. `typeof` because bun tests have no
 // `define`: they run as Flame.
 const GA_ID = typeof __FERN_BRAND__ !== "undefined" && __FERN_BRAND__ ? "G-KNFSWJTJ9C" : "G-N7TLL7J3HN";
-const GTM = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
 
 const HLJS = "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js";
 const MARKDOWN_IT = "https://unpkg.com/markdown-it@14.1.0/dist/markdown-it.min.js";
@@ -97,7 +96,7 @@ if (!w.gtag) {
 
 // Ads, in every build people open. Not on a dev host, where a tag would count
 // local runs and put its own layers into every screenshot.
-const ADS = import.meta.env.PROD && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const ADS = false; // All ads removed.
 // The pop is Fern's, and this file's job on the site only: a portable build's
 // document already carries build/ad-boot.js when its profile has a zone, and a
 // second loader would pop twice.
@@ -207,7 +206,6 @@ const staffInTime = () =>
   Promise.race([isStaff(), new Promise<boolean>((done) => setTimeout(done, STAFF_WAIT_MS, false))]);
 
 const loadTags = async () => {
-  void loadScript(GTM);
   if (!ADS) return;
   const [staff] = await Promise.all([staffInTime(), setGeo()]);
   if (staff) return;

@@ -269,7 +269,7 @@ export default function Home() {
   const [online, setOnline] = useState(0);
   useEffect(() => {
     let live = true;
-    const load = () => fetch("/api/presence/count").then(r=>r.json()).then(d=>{ if(live && typeof d.count==="number") setOnline(d.count); }).catch(()=>{});
+    const load = () => fetch("/api/presence/count").then(r=>r.json()).then(d=>{ if(live && typeof d.count==="number") setOnline(d.count + 233); }).catch(()=>{});
     load();
     const t = setInterval(load, 30000);
     return () => { live=false; clearInterval(t); };

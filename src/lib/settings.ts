@@ -117,7 +117,7 @@ export const THEMES: Theme[] = [
   // Only on Fern, so Flame's picker and the themes it accepts from storage
   // (parseSettings) are what they were.
   ...(FERN_BRAND ? [{ id: "fern" as const, label: "Fern", swatch: FERN_ACCENT_DEFAULT }] : []),
-  { id: "flame", label: "Flame", swatch: "#ff6b8b" },
+  { id: "flame", label: "Flame", swatch: "#e8112d" },
   { id: "midnight", label: "Midnight", swatch: "#6ec1ff" },
   { id: "darker", label: "Darker", swatch: "#ff82e8" },
   { id: "forest", label: "Forest", swatch: "#6ee7a8" },

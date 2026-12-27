@@ -153,7 +153,6 @@ const SECTIONS: {
     keywords: "storage export settings import settings danger zone clear browsing data reset all settings" },
   { id: "dev", label: "Dev", icon: <FlaskConical size={15} strokeWidth={2} />,
     keywords: "experimental flags riptide membrane scramjet flags" },
-    keywords: "privacy policy terms of service" },
   { id: "about", label: "About", icon: <Info size={15} strokeWidth={2} />,
     keywords: "build version built credits" },
 ];

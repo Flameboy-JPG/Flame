@@ -325,14 +325,14 @@
 
 :root,
 [data-theme="flame"] {
-  --bg-base: #0c0405;
-    --bg-1-base: #11070a;
-    --bg-2-base: #170a0d;
-    --bg-3-base: #1d0d11;
-    --bg-4-base: #261015;
-    --accent: #ff6b8b;
-    --accent-2: #c4344f;
-    --accent-glow: #ff6b8bbd;
+  --bg-base: #0d0203;
+    --bg-1-base: #140405;
+    --bg-2-base: #1c0608;
+    --bg-3-base: #26090c;
+    --bg-4-base: #330d11;
+    --accent: #e8112d;
+    --accent-2: #8f0f1d;
+    --accent-glow: #e8112dbd;
     --text: #f0d8dc;
     --text-muted: #b08791;
     --bright-text: #fff5f7;

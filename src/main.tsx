@@ -47,7 +47,6 @@ import WispVerifyNotice from "./components/WispVerifyNotice";
 import ProxyFaultNotice from "./components/ProxyFaultNotice";
 import PlayInvites from "./components/play/PlayInvites";
 import Onboarding from "./components/Onboarding";
-import TermsPrompt from "./components/TermsPrompt";
 import CheckoutReturn from "./components/CheckoutReturn";
 import { setAppRoot } from "./lib/app-root";
 import { attachPerfStyle } from "./lib/perfMode";
@@ -217,7 +216,6 @@ function mount() {
             <ActivityReporter />
             <AppRoutes />
             <Onboarding />
-            <TermsPrompt />
             <CheckoutReturn />
             <WalletToasts />
             <WispVerifyNotice />

@@ -58,7 +58,7 @@ import SnowLayer from "./components/SnowLayer";
 // shell's first render, one more round trip before anything paints.
 import HomePage from "./pages/Home";
 const GamesPage = lazy(() => import("./pages/Games"));
-const ProxyPage = lazy(() => import("./pages/Proxy"));
+const ProxyPage = lazy(() => import("./pages/Imp"));
 const MusicPage = lazy(() => import("./pages/Music"));
 const ChatPage = lazy(() => import("./pages/ChatRouter"));
 const AssistantPage = lazy(() => import("./pages/Assistant"));

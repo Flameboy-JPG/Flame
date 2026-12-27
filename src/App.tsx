@@ -4113,7 +4113,7 @@ export default function App() {
           />
           <div
             ref={tabStripRef}
-            className={`shrink-0 flex items-center gap-1 px-2 pt-1.5 pb-1.5 ${LOOKED ? "bg-(--bg)" : "bg-(--bg-1) border-b border-(--border-4)"} overflow-hidden overflow-x-auto overflow-y-hidden scrollbar-none`}
+            className="shrink-0 flex items-center gap-1 px-2 pt-1.5 pb-1.5 overflow-hidden overflow-x-auto overflow-y-hidden scrollbar-none border-b border-orange-900/60 bg-gradient-to-r from-[#3d0505] via-[#5c0a06] to-[#7a2403]"
           >
             {/* popLayout takes a closing tab out of the flow with a <style> it
                 adds to document.head by default, which the shadow root never
@@ -4212,7 +4212,7 @@ export default function App() {
                     {isActive && (
                       <motion.div
                         layoutId="active-tab-bg"
-                        className={`absolute inset-0 ${LOOKED ? "bg-(--accent)" : "bg-(--bg-4)"}`}
+                        className="absolute inset-0 bg-gradient-to-r from-red-700 via-red-600 to-orange-500"
                         style={{ borderRadius: CHROME_RADIUS }}
                         transition={{
                           type: "spring",
@@ -4223,7 +4223,7 @@ export default function App() {
                     )}
                     {!isActive && (
                       <div
-                        className={`absolute inset-0 transition-opacity duration-150 ${isPicking ? "opacity-100 bg-(--accent)/10" : "opacity-0 group-hover:opacity-100 bg-(--bg-2)"}`}
+                        className={`absolute inset-0 transition-opacity duration-150 ${isPicking ? "opacity-100 bg-orange-500/25" : "opacity-0 group-hover:opacity-100 bg-gradient-to-r from-red-900/70 to-orange-800/60"}`}
                         style={{ borderRadius: CHROME_RADIUS }}
                       />
                     )}

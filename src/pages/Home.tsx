@@ -338,7 +338,7 @@ export default function Home() {
       {!wallpaperHoisted && <WallpaperLayer />}
       <div ref={rootRef} className="fixed inset-0 z-10 overflow-y-auto">
         <div className="min-h-full flex flex-col items-center justify-center text-center py-8">
-          <h1 style={{ fontFamily: "'Bungee', sans-serif" }} className="z-10 bg-gradient-to-b from-amber-300 via-orange-500 to-red-700 bg-clip-text text-6xl font-bold tracking-wide text-transparent opacity-100 drop-shadow-[0_3px_0_rgba(0,0,0,0.55)]">Flame</h1>
+          <h1 style={{ fontFamily: "'Bungee', 'Arial Black', sans-serif", color: "#ff6a00", textShadow: "0 0 18px rgba(255,60,0,0.85), 0 3px 0 rgba(0,0,0,0.6)" }} className="z-10 text-6xl font-black tracking-wide">Flame</h1>
           {/* Body colour and a halo of the page colour, not the muted label
               colour: this sits straight on the wallpaper, with no surface
               under it, and has to read on any picture in any theme. */}

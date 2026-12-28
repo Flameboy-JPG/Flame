@@ -7038,13 +7038,6 @@ export default function Chat({
                       key={f.id}
                       className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-(--bg-2)"
                     >
-                      <img
-                        src={mediaUrl(f.user.pfp)}
-                        loading="lazy"
-                        decoding="async"
-                        alt=""
-                        className="h-7 w-7 shrink-0 rounded-full object-cover"
-                      />
                       <span className="min-w-0 flex-1 truncate text-(--text)">
                         {f.user.display || f.user.username}
                       </span>
@@ -7078,13 +7071,6 @@ export default function Chat({
                       key={f.id}
                       className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-(--bg-2)"
                     >
-                      <img
-                        src={mediaUrl(f.user.pfp)}
-                        loading="lazy"
-                        decoding="async"
-                        alt=""
-                        className="h-7 w-7 shrink-0 rounded-full object-cover opacity-70"
-                      />
                       <span className="min-w-0 flex-1 truncate text-(--text-muted)">
                         {f.user.display || f.user.username}
                       </span>
@@ -7125,13 +7111,6 @@ export default function Chat({
                         onClick={() => openProfile(f.user.username)}
                         className="flex min-w-0 flex-1 items-center gap-2 text-left"
                       >
-                        <img
-                          src={mediaUrl(f.user.pfp)}
-                          loading="lazy"
-                          decoding="async"
-                          alt=""
-                          className="h-7 w-7 shrink-0 rounded-full object-cover"
-                        />
                         <span className="flex min-w-0 flex-1 flex-col items-start">
                           <span className="w-full truncate text-(--text)">
                             {f.user.display || f.user.username}
@@ -7193,11 +7172,6 @@ export default function Chat({
                       key={b.id}
                       className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-(--bg-2)"
                     >
-                      <img
-                        src={b.user.pfp}
-                        alt=""
-                        className="h-7 w-7 shrink-0 rounded-full object-cover opacity-60 grayscale"
-                      />
                       <span className="min-w-0 flex-1 truncate text-(--text-muted)">
                         {b.user.display || b.user.username}
                       </span>

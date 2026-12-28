@@ -16,7 +16,7 @@ import { FERN_BRAND } from "./brand";
  * 3.x under another name. Bump each when that site ships, and add the entry to
  * that site's list in src/pages/Changelog.tsx.
  */
-export const APP_VERSION = FERN_BRAND ? "2.0" : "3.15.0";
+export const APP_VERSION = FERN_BRAND ? "2.0" : "1.0";
 
 /** Git short hash, injected by `define` in vite.config.ts. "dev" when built
  * without a git checkout; suffixed "-dirty" when the tree had uncommitted
@@ -29,4 +29,4 @@ export const BUILD_TIME = __BUILD_TIME__;
  * actually identifies a build — ask for this in bug reports, since "v3.2.2"
  * has covered every deploy for as long as it's been hardcoded.
  */
-export const VERSION_LABEL = `v${APP_VERSION} · ${BUILD_ID}`;
+export const VERSION_LABEL = `v${APP_VERSION}`;

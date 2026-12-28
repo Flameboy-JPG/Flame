@@ -151,8 +151,6 @@ const SECTIONS: {
     keywords: "tab disguise cloak auto cover frame confirm before leave character masking open in about:blank panic key panic redirect url" },
   { id: "data", label: "Data", icon: <Database size={15} strokeWidth={2} />,
     keywords: "storage export settings import settings danger zone clear browsing data reset all settings" },
-  { id: "dev", label: "Dev", icon: <FlaskConical size={15} strokeWidth={2} />,
-    keywords: "experimental flags riptide membrane scramjet flags" },
   { id: "about", label: "About", icon: <Info size={15} strokeWidth={2} />,
     keywords: "build version built credits" },
 ];
@@ -2617,6 +2615,7 @@ function AboutSection() {
   );
 }
 
+void DevSection; void FlaskConical;
 // Shared by the modal and by Fern's page.
 function renderSection(
   active: Section,
@@ -2639,7 +2638,7 @@ function renderSection(
     case "data":
       return <DataSection />;
     case "dev":
-      return <DevSection settings={settings} update={update} />;
+      return <AboutSection />;
     case "about":
       return <AboutSection />;
   }

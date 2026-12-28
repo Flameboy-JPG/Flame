@@ -482,20 +482,6 @@ export default function Home() {
 {`${online} users online`}
               </span>
             </div>
-            <a
-              href="https://discord.gg/hUYzETaQ9U"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="glass-pane group inline-flex h-9 items-center gap-2 rounded-pill bg-(--bg-2) border border-(--border-4) px-3 text-xs hover:border-(--border-2) hover:bg-(--bg-3) transition-colors"
-            >
-              <Link size={14} strokeWidth={2} className="text-(--accent)" />
-              <span className="font-medium text-(--bright-text)">
-                Join our Discord
-              </span>
-              <span className="text-(--text-muted) group-hover:text-(--text) transition-colors">
-                for more links
-              </span>
-            </a>
           </div>
           <HomeWidgets />
           <div className="w-full mt-8 mask-x-from-90% mask-x-to-100% [@media(max-height:680px)]:mt-4">

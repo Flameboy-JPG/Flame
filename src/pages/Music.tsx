@@ -1154,7 +1154,7 @@ const ExpandedPlayer = memo(function ExpandedPlayer({
             </button>
             <div className="flex items-center gap-2">
               <button
-                aria-label="Download"
+                aria-label="Download" style={{ display: "none" }}
                 title="Download"
                 onClick={onDownload}
                 className="w-9 h-9 rounded-xl bg-transparent hover:bg-white/10 text-white flex items-center justify-center transition-colors"
@@ -2231,7 +2231,7 @@ const PlayerBar = memo(function PlayerBar({
               )}
             </button>
             <button
-              aria-label="Download"
+              aria-label="Download" style={{ display: "none" }}
               title="Download"
               onClick={onDownload}
               disabled={!track}
@@ -3254,7 +3254,7 @@ function PlaylistDetail({
             >
               <Shuffle size={13} /> Shuffle
             </button>
-            <button
+            <button style={{ display: "none" }}
               onClick={async () => {
                 setDownloading(true);
                 // finally: a failed fetch or zip-library chunk left the button
@@ -4850,7 +4850,7 @@ export default function Music() {
     [playlists, me],
   );
 
-  const aiPlaylistButton = (
+  const aiPlaylistButton = null && (
     <button
       aria-label="Make a playlist with AI"
       title="Make a playlist with AI"
@@ -5048,10 +5048,10 @@ export default function Music() {
                     </button>
                   )}
                 </div>
-                <SourceSwitcher
-                  currentSource={currentSource}
-                  onSwitch={setPreferredStreamSource}
-                />
+                <span className="text-xs text-(--text-muted)">30-second previews</span>
+                {false && (
+                  <SourceSwitcher currentSource={currentSource} onSwitch={setPreferredStreamSource} />
+                )}
               </div>
             )}
 

@@ -14,6 +14,8 @@ export interface MusicTrack {
   isrc?: string;
   isDash?: boolean;
   source?: string;
+  /** 30-second Deezer preview MP3 (signed, expires). Played direct from CDN. */
+  previewUrl?: string;
   /** Put on the queue by autoplay or the DJ rather than by the listener: the
    * queue shows these under their own header, a song the listener adds goes
    * in front of them, and a quick skip of one counts against its artist. */
@@ -183,16 +185,21 @@ function getPlayTicket(): Promise<string | null> {
  * path that starts a song ends in one of the two players' load effects
  * (App.tsx in the shell, Music.tsx on its own), and both get the URL here. */
 export async function playUrlFor(track: Track): Promise<string | null> {
-  const { url } = streamUrlFor(track);
-  let ticket: string | null;
-  try {
-    ticket = await getPlayTicket();
-  } catch {
-    // The server could not be asked. Loaded without one, the stream fails the
-    // way any stream does, and the player's own recovery deals with it.
-    return url;
+  if (!getSessionToken()) return null;
+  if (track.previewUrl) return track.previewUrl;
+  // Saved tracks (playlists/favs/recents) have no stored previewUrl: signed
+  // URLs expire, so ask the backend for a fresh one by Deezer id.
+  if (/^\d+$/.test(String(track.id))) {
+    try {
+      const res = await fetch(`/api/music/track/${track.id}`);
+      if (res.ok) {
+        const data = (await res.json()) as { track?: Track };
+        if (data.track?.previewUrl) return data.track.previewUrl;
+      }
+    } catch { /* fall through to redirect route */ }
   }
-  return ticket && `${url}&${PLAY_TICKET_PARAM}=${ticket}`;
+  const { url } = streamUrlFor(track);
+  return url;
 }
 
 /** Posted by a player that refused to load a song for someone signed out.
@@ -216,24 +223,9 @@ const artworkCache = new Map<string, string>();
  * Non-http values (same-origin uploads, data: URLs, empty) are passed through.
  */
 export function artworkUrl(raw: string | undefined | null): string {
-  if (!raw) return "";
-  if (!/^https?:\/\//i.test(raw)) return raw;
-  const base = apiOrigin() || window.location.origin;
-  // Called once per image on every render of a page that shows hundreds of
-  // them, and a URL construction each. Keyed on the origin as well because the
-  // API pool probe can move it after the first covers were drawn.
-  const key = `${base}|${raw}`;
-  const hit = artworkCache.get(key);
-  if (hit !== undefined) return hit;
-  const url = new URL("/api/music/art", base);
-  url.searchParams.set("u", raw);
-  const out = url.toString();
-  if (artworkCache.size >= ARTWORK_CACHE_MAX) {
-    // Map iterates in insertion order, so the first key is the oldest.
-    artworkCache.delete(artworkCache.keys().next().value as string);
-  }
-  artworkCache.set(key, out);
-  return out;
+  // Deezer artwork serves direct from its CDN; proxying every cover through
+  // the Worker would burn the free daily request quota.
+  return raw ?? "";
 }
 
 export type MusicCommand =
@@ -512,9 +504,5 @@ export function onPreferredStreamSourceChange(
 // The sources the music search can use, in the order SOURCE_ORDER in
 // server/routes/music.ts tries them. The Music page's switcher and the
 // Settings picker both render this list; keep it in step with the server.
-export const MUSIC_SOURCES = [
-  { id: "tidal", label: "Tidal", icon: "" },
-  { id: "scdlp", label: "SoundCloud (yt-dlp)", icon: "" },
-  { id: "soundcloud", label: "SoundCloud", icon: "" },
-];
+export const MUSIC_SOURCES = [{ id: "deezer", label: "Deezer previews", icon: "" }];
 

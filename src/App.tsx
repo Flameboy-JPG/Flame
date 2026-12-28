@@ -783,7 +783,7 @@ function MusicWidget({
         onClick={onOpenMusic}
         className="flex-1 min-w-0 text-left max-sm:hidden"
       >
-        {hasTrack && state.current ? (
+        {hasTrack && state.current && state.playing ? (
           <>
             <p className="text-[11px] font-medium text-(--bright-text) truncate leading-none">
               {state.current.title}
@@ -1003,6 +1003,11 @@ function fadeFrameInOnLoad(el: HTMLIFrameElement) {
 }
 
 export default function App() {
+  // Synchronous, not in an effect: a Music tab mounting in the same commit
+  // checks this flag to decide shell-vs-standalone playback; set in an
+  // effect it was still false, so Music played locally and the toolbar
+  // widget (shell state) stayed on "Nothing playing".
+  if (typeof window !== "undefined") window.__flameHost = true;
   // Set when proxy init fails outright (service worker blocked, /sw.js
   // unreachable, transport refused). Surfaced as a banner because the failure
   // is otherwise completely silent — see the init effect's catch.

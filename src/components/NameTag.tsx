@@ -56,7 +56,9 @@ export function loadFont(family: string) {
   const link = document.createElement("link");
   link.rel = "stylesheet";
   link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(clean).replace(/%20/g, "+")}&display=swap`;
+  link.onerror = () => loadedFonts.delete(clean);
   document.head.appendChild(link);
+  document.fonts?.load(`400 16px "${clean}"`).catch(() => {});
 }
 
 // Compiled CSS for whatever the user has equipped in username_color.

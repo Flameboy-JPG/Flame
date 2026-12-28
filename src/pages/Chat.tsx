@@ -7224,13 +7224,8 @@ export default function Chat({
               title="Your profile"
               className="flex min-w-0 flex-1 items-center gap-2 text-left"
             >
-              <img
-                src={me.pfp}
-                alt=""
-                className="h-8 w-8 rounded-full object-cover"
-              />
               <span className="truncate text-sm text-(--bright-text)">
-                {me.display || me.username}
+                {me.username}
               </span>
             </button>
             {hasModAccess && (

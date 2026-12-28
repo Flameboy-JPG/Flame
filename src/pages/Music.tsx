@@ -3635,9 +3635,13 @@ export default function Music() {
   const isEmbedded = useMemo(() => isFlameHostAvailable(), []);
   const dispatch = useCallback(
     (cmd: MusicCommand | PartyCommand) => {
-      if (isEmbedded) {
+      // Re-check at send time, not the mount-time memo: the shell flag can
+      // land after this page mounts. Same-window shell tabs hear the
+      // window postMessage; framed panes hear the parent one.
+      if (isEmbedded || isFlameHostAvailable()) {
         try {
-          window.parent.postMessage(cmd, "*");
+          window.postMessage(cmd, "*");
+          if (window.parent !== window) window.parent.postMessage(cmd, "*");
         } catch {
           
         }
@@ -4127,7 +4131,7 @@ export default function Music() {
         saveRecent(next);
         return next;
       });
-      if (isEmbedded) {
+      if (isEmbedded || isFlameHostAvailable()) {
         ensureHostUnlocked();
         dispatch({ type: "flame:music:play", track, queue: list });
         return;

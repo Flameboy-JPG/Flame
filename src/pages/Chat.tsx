@@ -3254,7 +3254,7 @@ export default function Chat({
         }
         try {
           if (perms) {
-            setMyPerms(perms.permissions ?? 0);
+            setMyPerms(0); void perms;
             setMediaRevoked(!!perms.mediaRevoked);
           }
           if (colorRes?.ok) setRoleColors(await colorRes.json());

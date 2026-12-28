@@ -1115,7 +1115,7 @@ function SidebarCard({
     const load = () => {
       getModAccess()
         .then((a) => {
-          if (!stale) setAccess({ staff: !!a?.panel, activity: !!a?.activity });
+          if (!stale) { void a; setAccess({ staff: false, activity: false }); }
         })
         .catch(() => {});
     };

@@ -1167,8 +1167,8 @@ export default function App() {
       getModAccess()
         .then((access) => {
           if (stale) return;
-          setModPanel(!!access?.panel);
-          setActivityPanel(!!access?.activity);
+          setModPanel(false); void access;
+          setActivityPanel(false);
         })
         .catch(() => {});
     };

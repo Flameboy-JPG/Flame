@@ -47,7 +47,7 @@ export default function Activity() {
       getModAccess()
         .catch(() => null)
         .then((access) => {
-          if (!stale) setAllowed(!!access?.activity);
+          if (!stale) { void access; setAllowed(false); }
         });
     };
     load();

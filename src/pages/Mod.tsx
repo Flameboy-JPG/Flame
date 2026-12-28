@@ -34,10 +34,11 @@ export default function Mod() {
         orNull(getModAccess()),
       ]).then(([perms, me, access]) => {
         if (stale) return;
+        void access;
         const next = {
           perms: perms?.permissions ?? 0,
           meId: me?.id ?? null,
-          panel: !!access?.panel,
+          panel: false,
         };
         // A refresh that changed nothing must not re-render the whole panel.
         setViewer((v) =>

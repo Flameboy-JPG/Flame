@@ -1172,7 +1172,15 @@ export function applyGoogleFont(name: string) {
     link.rel = "stylesheet";
     document.head.appendChild(link);
   }
+  // A family without every requested weight makes css2 answer 400 for the
+  // whole stylesheet, so the font silently never loads. Fall back to the
+  // plain family request (default weight) when that happens.
+  link.onerror = () => {
+    const plain = `https://fonts.googleapis.com/css2?family=${family}&display=swap`;
+    if (link.href !== plain) link.href = plain;
+  };
   if (link.href !== href) link.href = href;
+  document.fonts?.load(`400 16px "${shown}"`).catch(() => {});
   const stack = `"${shown}", ui-sans-serif, system-ui, sans-serif`;
   document.documentElement.style.setProperty("--flame-font", stack);
 }

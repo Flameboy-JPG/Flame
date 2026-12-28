@@ -65,14 +65,15 @@ export const BADGE_ICON_OPTIONS: Record<string, LucideIcon> = {
 };
 
 const ROLE_BADGES: Record<string, { label: string; colorClass: string }> = {
-  OWNER: { label: "Owner", colorClass: "bg-amber-500 text-black" },
+  OWNER: { label: "Owner", colorClass: "bg-red-500 text-white" },
+  "CO-OWNER": { label: "Co-Owner", colorClass: "bg-orange-500 text-white" },
   // Synthesized by the server for MANAGE_ROLES holders, never stored.
   MANAGER: { label: "Manager", colorClass: "bg-orange-500 text-white" },
   PREMIUM: { label: "Premium", colorClass: "bg-fuchsia-500 text-white" },
   PLUS: { label: "Plus", colorClass: "bg-fuchsia-500 text-white" },
   "FLAME+": { label: `${NAME}+`, colorClass: "bg-fuchsia-500 text-white" },
   MODERATOR: { label: "Moderator", colorClass: "bg-blue-500 text-white" },
-  ADMIN: { label: "Admin", colorClass: "bg-rose-500 text-white" },
+  ADMIN: { label: "Admin", colorClass: "bg-yellow-400 text-black" },
   DEVELOPER: { label: "Developer", colorClass: "bg-violet-500 text-white" },
   DEV: { label: "Dev", colorClass: "bg-violet-500 text-white" },
   STAFF: { label: "Staff", colorClass: "bg-cyan-500 text-black" },

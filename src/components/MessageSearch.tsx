@@ -104,7 +104,7 @@ export default function MessageSearch({
       return ["all", ...channels]
         .filter((c) => c.startsWith(prefix))
         .slice(0, 8)
-        .map((c) => ({ value: c === "all" ? "all" : `#${c}`, label: c === "all" ? "All channels" : `#${c}` }));
+        .map((c) => ({ value: c === "all" ? "all" : c, label: c === "all" ? "All channels" : c.charAt(0).toUpperCase() + c.slice(1) }));
     if (!staff) return [];
     if (pendingKey === "has")
       return HAS_KINDS.filter((h) => h.startsWith(prefix)).map((h) => ({ value: h, label: h }));
@@ -192,7 +192,7 @@ export default function MessageSearch({
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onKeyDown={onKeyDown}
-          placeholder={currentRoom ? `Search #${currentRoom}` : "Search messages"}
+          placeholder={currentRoom ? `Search ${currentRoom.charAt(0).toUpperCase() + currentRoom.slice(1)}` : "Search messages"}
           aria-label="Search messages"
           autoFocus={autoFocus}
           className={inputClassName}

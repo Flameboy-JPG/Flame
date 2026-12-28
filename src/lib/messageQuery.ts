@@ -78,7 +78,7 @@ export function serializeMessageQuery(f: MessageFilters): string {
     f.before && `before:${quote(f.before)}`,
     f.after && `after:${quote(f.after)}`,
     f.author && `author:${f.author}`,
-    f.in && `in:${f.in === "all" ? "all" : `#${f.in}`}`,
+    f.in && `in:${f.in}`,
   ]
     .filter(Boolean)
     .join(" ");

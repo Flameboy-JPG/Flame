@@ -1011,7 +1011,6 @@ const SLASH_COMMANDS: SlashCmd[] = [
   { name: "flip", args: "", desc: "Flip a coin" },
   { name: "roll", args: "[max]", desc: "Roll a die" },
   { name: "8ball", args: "<question>", desc: "Ask the magic 8-ball" },
-  { name: "giphy", args: "<query>", desc: "Open the GIF picker" },
   {
     name: "check",
     args: "[filter] <url>",
@@ -1159,6 +1158,10 @@ interface Me {
 // server-side), while message rows carry the raw JSON column. Accept both —
 // passing an array to the string path used to throw twice over, once in
 // JSON.parse and again on the .split fallback.
+/** Channel names show capitalized with no # in front: General, Announcements. */
+const channelLabel = (name: string | null | undefined) =>
+  name ? name.charAt(0).toUpperCase() + name.slice(1) : "—";
+
 function parseBadges(raw: string | BadgeEntry[] | null | undefined): BadgeEntry[] {
   if (Array.isArray(raw)) return raw;
   if (!raw) return [];
@@ -2179,7 +2182,6 @@ const MessageRow = memo(function MessageRow({
   isMine,
   canDelete,
   canManagePoll,
-  avatarSrc,
   display,
   roleColor,
   metaBadges,
@@ -2298,19 +2300,6 @@ const MessageRow = memo(function MessageRow({
         </AnimatePresence>
       )}
 
-      <div className="w-10 shrink-0">
-        {!grouped && (
-          <DecoratedAvatar
-            src={avatarSrc}
-            size={40}
-            username={m.username}
-            animateOnHover
-            onClick={() => actions.openProfile(m.username)}
-            wrapClassName="mt-0.5"
-            className="rounded-full object-cover"
-          />
-        )}
-      </div>
       <div className="min-w-0 flex-1">
         {m.replyToId != null && (
           <button
@@ -4533,10 +4522,6 @@ export default function Chat({
           return null;
         case "spoiler":
           return arg ? `||${arg}||` : null;
-        case "giphy":
-          setGifQuery(arg);
-          setShowGif(true);
-          return null;
         case "check": {
           if (!parts.length)
             return (setError("Usage: /check [filter] <url>"), null);
@@ -4797,10 +4782,10 @@ export default function Chat({
             const data: { state: "enabled" | "moved" | "unchanged" } = await res.json();
             flash(
               data.state === "moved"
-                ? `Audit logging moved to #${active}`
+                ? `Audit logging moved to ${channelLabel(active)}`
                 : data.state === "unchanged"
-                  ? `Audit logging is already enabled in #${active}`
-                  : `Audit logging enabled in #${active}`,
+                  ? `Audit logging is already enabled in ${channelLabel(active)}`
+                  : `Audit logging enabled in ${channelLabel(active)}`,
             );
           } else await fail(res, "Couldn't start audit logging");
           return null;
@@ -4833,10 +4818,10 @@ export default function Chat({
             const data: { state: "enabled" | "moved" | "unchanged" } = await res.json();
             flash(
               data.state === "moved"
-                ? `Chat logging moved to #${active}`
+                ? `Chat logging moved to ${channelLabel(active)}`
                 : data.state === "unchanged"
-                  ? `Chat logging is already enabled in #${active}`
-                  : `Chat logging enabled in #${active}`,
+                  ? `Chat logging is already enabled in ${channelLabel(active)}`
+                  : `Chat logging enabled in ${channelLabel(active)}`,
             );
           } else await fail(res, "Couldn't start chat logging");
           return null;
@@ -5009,8 +4994,8 @@ export default function Chat({
     if (!target) return false;
     const go = await confirmDialog({
       title: "Images and GIFs aren't allowed here",
-      message: `Post it in #${target.name} instead.`,
-      confirmText: `Go to #${target.name}`,
+      message: `Post it in ${channelLabel(target.name)} instead.`,
+      confirmText: `Go to ${channelLabel(target.name)}`,
       cancelText: "Stay here",
     });
     if (go) {
@@ -6113,7 +6098,7 @@ export default function Chat({
     async (name: string) => {
       const ok = await confirmDialog({
         title: "Delete channel",
-        message: `Delete #${name}? This removes all its messages.`,
+        message: `Delete ${channelLabel(name)}? This removes all its messages.`,
         confirmText: "Delete",
         danger: true,
       });
@@ -6832,10 +6817,8 @@ export default function Chat({
                         <Lock size={14} className="shrink-0" />
                       ) : ch.postRoleIds && ch.postRoleIds.length > 0 ? (
                         <Megaphone size={14} className="shrink-0" />
-                      ) : (
-                        <Hash size={15} className="shrink-0" />
-                      )}
-                      <span className="flex-1 truncate text-left">{ch.name}</span>
+                      ) : null}
+                      <span className="flex-1 truncate text-left">{channelLabel(ch.name)}</span>
                       {unread[`ch:${ch.name}`] > 0 ? (
                         <span className="ml-1 shrink-0 rounded-full bg-rose-500 px-1.5 py-0.5 text-center text-[10px] font-bold leading-none text-white">
                           {unread[`ch:${ch.name}`]}
@@ -7290,9 +7273,8 @@ export default function Chat({
               )}
             </button>
           )}
-          <Hash size={18} className="text-(--text-muted)" />
           <span className="font-semibold text-(--bright-text) min-w-0 truncate">
-            {active ?? "—"}
+            {channelLabel(active)}
           </span>
           <MessageSearch
             value={searchQ}
@@ -7378,7 +7360,7 @@ export default function Chat({
               {searching && searchResults.length === 0
                 ? "Searching…"
                 : `${searchResults.length}${searchNext ? "+" : ""} result${searchResults.length === 1 ? "" : "s"} ${
-                    searchScope === "all" ? "in every channel" : `in #${searchScope}`
+                    searchScope === "all" ? "in every channel" : `in ${channelLabel(searchScope)}`
                   }`}
             </div>
             {searchError && (
@@ -7399,7 +7381,7 @@ export default function Chat({
                         {personLabel({ username: r.username, display: r.display ?? r.username })}
                       </span>
                       <span className="text-(--text-muted)">
-                        {r.room && channels.some((c) => c.name === r.room) ? `#${r.room}` : "Direct message"}
+                        {r.room && channels.some((c) => c.name === r.room) ? channelLabel(r.room) : "Direct message"}
                         {" · "}
                         {new Date(r.sentAt).toLocaleDateString()}
                       </span>
@@ -8073,14 +8055,14 @@ export default function Chat({
               {activeChannel?.locked ? (
                 <>
                   <Lock size={15} />
-                  #{active} is locked. Only managers can post.
+                  {channelLabel(active)} is locked. Only managers can post.
                 </>
               ) : (
                 <>
                   <Megaphone size={15} />
                   {activeChannel?.trustedOnly
-                    ? `#${active} is for trusted members. Keep chatting elsewhere and you'll unlock it.`
-                    : `You don't have permission to post in #${active}.`}
+                    ? `${channelLabel(active)} is for trusted members. Keep chatting elsewhere and you'll unlock it.`
+                    : `You don't have permission to post in ${channelLabel(active)}.`}
                 </>
               )}
             </div>
@@ -8129,12 +8111,6 @@ export default function Chat({
                       disabled: uploading || mediaRevoked,
                       onSelect: () => fileRef.current?.click(),
                     },
-                    {
-                      label: mediaRevoked ? "Staff turned off GIFs for you" : "GIF",
-                      icon: <Film size={14} />,
-                      disabled: mediaRevoked,
-                      onSelect: () => setShowGif((v) => !v),
-                    },
                     { label: "Share music", icon: <Music2 size={14} />, onSelect: () => setShowShare((v) => !v) },
                     can(myPerms, PERMISSIONS.CREATE_POLLS) && {
                       label: "Poll",
@@ -8153,16 +8129,6 @@ export default function Chat({
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--bg-2) text-(--text-muted) transition-colors hover:text-(--bright-text) disabled:opacity-40 max-sm:hidden"
               >
                 <ImagePlus size={18} />
-              </button>
-              <button
-                onClick={() => setShowGif((v) => !v)}
-                disabled={!target || !canPostHere || mediaRevoked}
-                title={mediaRevoked ? "Staff turned off GIFs for you" : "GIF"}
-                className={`flex h-10 shrink-0 items-center justify-center rounded-xl bg-(--bg-2) px-2.5 text-xs font-bold tracking-wide transition-colors hover:text-(--bright-text) disabled:opacity-40 max-sm:hidden ${
-                  showGif ? "text-(--accent)" : "text-(--text-muted)"
-                }`}
-              >
-                GIF
               </button>
               <button
                 onClick={() => setShowShare((v) => !v)}
@@ -8287,7 +8253,7 @@ export default function Chat({
                 disabled={!target || !canPostHere}
                 placeholder={
                   target
-                    ? `Message #${active}`
+                    ? `Message ${channelLabel(active)}`
                     : "Select a channel"
                 }
                 className="max-h-32 min-h-[40px] min-w-0 flex-1 resize-none [field-sizing:content] rounded-xl bg-(--bg-2) px-3 py-2.5 text-sm text-(--bright-text) outline-none placeholder:text-(--text-muted) disabled:opacity-50 touch:py-2"

@@ -12,7 +12,6 @@ import {
   useDms,
   type DmMessage,
 } from "../../lib/dms";
-import DmGifPicker from "./DmGifPicker";
 import type { DmEmojiKit } from "./emojiKit";
 
 const TYPING_EVERY_MS = 3000;
@@ -154,23 +153,6 @@ export default function DmComposer({
     });
   };
 
-  const sendGif = async (gifId: string) => {
-    if (busy || disabled) return;
-    setPanel(null);
-    setBusy(true);
-    setError("");
-    try {
-      const { message } = await dmApi.sendGif(conversationId, gifId, text.trim() || undefined, replyingTo?.id);
-      applySent(conversationId, message);
-      setText("");
-      onClearReply();
-    } catch (err) {
-      setError(dmErrorText(err));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const typingLine =
     typers.length === 0
       ? ""
@@ -209,7 +191,6 @@ export default function DmComposer({
             it, a click on an emoji landed on the catcher and only closed the panel. */}
         <AnimatePresence>
           {panel === "emoji" && <EmojiSlot kit={emoji} onPick={insertEmoji} onClose={() => setPanel(null)} />}
-          {panel === "gif" && canAttach && <DmGifPicker onPick={(id) => void sendGif(id)} />}
         </AnimatePresence>
         {token && matches.length > 0 && (
           <SuggestSlot kit={emoji} query={token.query} matches={matches} sel={sel} onHover={setSel} onPick={applySuggest} />
@@ -236,17 +217,6 @@ export default function DmComposer({
               <ImagePlus size={18} />
             </button>
           </>
-        )}
-        {canAttach && (
-          <button
-            onClick={() => setPanel((p) => (p === "gif" ? null : "gif"))}
-            disabled={disabled}
-            aria-label="GIF"
-            title="GIF"
-            className={`flex h-10 shrink-0 items-center justify-center rounded-xl bg-(--bg-2) px-2.5 text-xs font-bold tracking-wide transition-colors hover:text-(--bright-text) disabled:opacity-50 disabled:pointer-events-none ${panel === "gif" ? "text-(--accent)" : "text-(--text-muted)"}`}
-          >
-            GIF
-          </button>
         )}
         <textarea
           ref={box}

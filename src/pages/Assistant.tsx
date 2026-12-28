@@ -30,6 +30,7 @@ import { loadAssistantLibs } from "../lib/externals";
 import { escapeHtml, fenceHtml } from "../lib/assistantMarkdown";
 import { confirmDialog, promptDialog } from "../lib/dialog";
 import { authHeaders, getSessionToken } from "../lib/session";
+import { getMe } from "../lib/me";
 import { gatedFetch } from "../lib/check";
 import { readDidSync } from "../lib/deviceId";
 import { SCHEME } from "../lib/internalPages";
@@ -168,7 +169,7 @@ interface Chat {
 }
 
 interface AiUsage {
-  tier: "free" | "premium" | "staff";
+  tier: "free" | "premium" | "staff" | "owner" | "co-owner";
   day: string;
   requests: number;
   limit: number;
@@ -549,6 +550,7 @@ export default function Assistant() {
   const [think, setThink] = useState<LatticeStatus | null>(null);
   const [showScrollBtn, setShowScrollBtn] = useState(false);
   const [usage, setUsage] = useState<AiUsage | null>(null);
+  const [myUsername, setMyUsername] = useState("");
   const [placeholder] = useState(
     () => PLACEHOLDERS[Math.floor(Math.random() * PLACEHOLDERS.length)],
   );
@@ -570,10 +572,23 @@ export default function Assistant() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const activeChat = chats.find((c) => c.id === activeChatId) ?? null;
-  const isPlusUser = usage?.tier === "premium";
-  // Staff have no daily limit; the server still sends `limit` and `remaining`
-  // for builds from before the staff tier, so they are just not shown.
-  const isUnlimited = usage?.tier === "staff";
+  // Daily AI limits, enforced here so a reply is blocked before it is ever
+  // sent: Owner Flameboy unlimited, Co-Owner Phantom 15/day, everyone else
+  // 5/day. Username wins over the usage tier, and the frontend numbers win
+  // over the server's limit (an older backend may still report Phantom 20);
+  // the backend blocks too, this just stops the send first.
+  const dailyLimit =
+    /^flameboy$/i.test(myUsername) || usage?.tier === "owner" || usage?.tier === "staff"
+      ? Infinity
+      : /^phantom$/i.test(myUsername) || usage?.tier === "co-owner"
+        ? 15
+        : 5;
+  const isUnlimited = dailyLimit === Infinity;
+  const isPlusUser = dailyLimit === 15;
+  const usedToday = usage?.requests ?? 0;
+  const remainingToday = isUnlimited ? Infinity : Math.max(0, dailyLimit - usedToday);
+  const limitReached = !isUnlimited && usage !== null && usedToday >= dailyLimit;
+  const limitMessage = `Daily AI limit reached (${dailyLimit} messages/day)`;
 
   useEffect(() => {
     if (activeChat) setMessages(activeChat.messages);
@@ -585,7 +600,16 @@ export default function Assistant() {
     // Only an account has a count. Read again on a sign-in or sign-out: Fern
     // signs in with a dialog over this page, which stays mounted.
     const load = () => {
-      if (!getSessionToken()) return setUsage(null);
+      if (!getSessionToken()) {
+        setUsage(null);
+        setMyUsername("");
+        return;
+      }
+      getMe()
+        .then((me) => {
+          if (!cancelled) setMyUsername(me?.username ?? "");
+        })
+        .catch(() => null);
       fetch("/api/ai/usage", { headers: authHeaders() })
         .then(async (res) => {
           const data = await res.json().catch(() => null);
@@ -704,6 +728,11 @@ export default function Assistant() {
   const startAiResponse = useCallback(
     async (userText: string, images: string[]) => {
       if (isGenerating) return;
+      // Blocked at the daily limit: no request is made at all.
+      if (limitReached) {
+        setStreamingContent(`__error__:${limitMessage}. Try again tomorrow.`);
+        return;
+      }
       setIsGenerating(true);
       setShowTyping(true);
       if (__FERN_BRAND__) setThink("working");
@@ -779,7 +808,19 @@ export default function Assistant() {
         const data = responseText ? JSON.parse(responseText) : {};
 
         if (data?.usage) setUsage(data.usage);
-        if (!response.ok) throw new Error(data?.error || "API Error");
+        if (!response.ok) {
+          // The backend's own limit block: pin the local count at the limit
+          // so the composer disables without a refresh.
+          if (response.status === 429 && !isUnlimited)
+            setUsage((prev) =>
+              prev ? { ...prev, requests: Math.max(prev.requests, dailyLimit) } : prev,
+            );
+          throw new Error(data?.error || "API Error");
+        }
+        // Count this reply locally when the server sent no fresh usage, so
+        // the limit is hit in this tab without reloading.
+        if (!data?.usage && !isUnlimited)
+          setUsage((prev) => (prev ? { ...prev, requests: prev.requests + 1 } : prev));
 
         setShowTyping(false);
         // The answer carries how long it took now, so the loader just goes.
@@ -854,6 +895,9 @@ export default function Assistant() {
     [
       isGenerating,
       isUnlimited,
+      limitReached,
+      limitMessage,
+      dailyLimit,
       activeChatId,
       chats,
       createChat,
@@ -870,7 +914,7 @@ export default function Assistant() {
     else navigate(`/login?next=${encodeURIComponent("/assistant")}`);
   }, [navigate]);
 
-  const sendMessage = useCallback(() => {
+  const sendMessage = useCallback(async () => {
     if (isGenerating) {
       abortRef.current?.abort();
       return;
@@ -883,6 +927,32 @@ export default function Assistant() {
     if (!getSessionToken()) {
       heldDraft = inputText;
       return askSignIn();
+    }
+    // At the daily limit the AI is blocked from replying: nothing is sent
+    // and what was typed stays in the box. Usage is re-read first so a
+    // count from another tab or device still blocks here.
+    if (limitReached) return;
+    try {
+      const [me, res] = await Promise.all([
+        getMe().catch(() => null),
+        fetch("/api/ai/usage", { headers: authHeaders() }),
+      ]);
+      const fresh = res.ok ? await res.json().catch(() => null) : null;
+      if (me?.username) setMyUsername(me.username);
+      if (fresh) {
+        setUsage(fresh);
+        const name = me?.username ?? myUsername;
+        const limit =
+          /^flameboy$/i.test(name) || fresh.tier === "owner" || fresh.tier === "staff"
+            ? Infinity
+            : /^phantom$/i.test(name) || fresh.tier === "co-owner"
+              ? 15
+              : 5;
+        if (limit !== Infinity && (fresh.requests ?? 0) >= limit) return;
+      }
+    } catch {
+      // Usage unreadable: the local count above already had its say, and
+      // the backend still enforces its own limit.
     }
     heldDraft = "";
 
@@ -909,6 +979,8 @@ export default function Assistant() {
     scrollToBottom,
     startAiResponse,
     askSignIn,
+    limitReached,
+    myUsername,
   ]);
 
   // An address can carry a question as ?q= (the new tab page used to have a
@@ -936,9 +1008,9 @@ export default function Assistant() {
           setInputText(asked);
           return;
         }
-        if (!getSessionToken()) {
-          // Signed out it would only be refused. In the box, for the send
-          // button to ask for the sign-in.
+        if (!getSessionToken() || limitReached) {
+          // Signed out, or at the daily limit, it would only be refused.
+          // In the box instead of sent.
           setInputText(asked);
           return;
         }
@@ -972,6 +1044,7 @@ export default function Assistant() {
     createChat,
     persistChats,
     startAiResponse,
+    limitReached,
   ]);
 
   // Staff only: the picker sets the open chat's model, and a new chat starts
@@ -1264,7 +1337,7 @@ export default function Assistant() {
               Usage
             </span>
             <span className={`asst-tier ${isPlusUser || isUnlimited ? "plus" : ""}`}>
-              {isUnlimited ? "Staff" : isPlusUser ? "Plus" : "Free"}
+              {isUnlimited ? "Owner" : isPlusUser ? "Co-Owner" : "Free"}
             </span>
           </div>
           {!isUnlimited && (
@@ -1272,7 +1345,7 @@ export default function Assistant() {
               <span
                 style={{
                   width: usage
-                    ? `${Math.min(100, (usage.requests / usage.limit) * 100)}%`
+                    ? `${Math.min(100, (usedToday / dailyLimit) * 100)}%`
                     : "0%",
                 }}
               />
@@ -1282,12 +1355,12 @@ export default function Assistant() {
             <span>
               {usage
                 ? isUnlimited
-                  ? `${usage.requests} today`
-                  : `${usage.requests}/${usage.limit}`
+                  ? `${usedToday} today`
+                  : `${usedToday}/${dailyLimit}`
                 : "--"}
             </span>
             <span>
-              {usage ? (isUnlimited ? "Unlimited" : `${usage.remaining} left`) : "--"}
+              {usage ? (isUnlimited ? "Unlimited" : `${remainingToday} left`) : "--"}
             </span>
             <span>{usage ? `${usage.inputChars.toLocaleString()} chars` : "--"}</span>
             <span>{usage ? `${usage.images} images` : "--"}</span>
@@ -1440,6 +1513,9 @@ export default function Assistant() {
         .asst-send-btn.stop { background: var(--bg-3); border: 1px solid var(--border-2); color: var(--text); }
         .asst-send-btn.stop:hover { background: var(--bg-4); }
         .asst-input-footer { text-align: center; font-size: 11px; color: var(--text-2); margin-top: 8px; opacity: 0.5; }
+        .asst-limit-banner { text-align: center; font-size: 13px; font-weight: 600; color: var(--bright-text); background: var(--bg-2); border: 1px solid var(--border-2); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; }
+        .asst-textarea:disabled { opacity: 0.5; cursor: not-allowed; }
+        .asst-input-btn:disabled, .asst-chip:disabled { opacity: 0.5; pointer-events: none; }
         .asst-no-chats { padding: 24px 12px; text-align: center; color: var(--text-2); font-size: 13px; line-height: 1.6; }
         .asst-no-chats svg { margin: 0 auto 8px; display: block; opacity: 0.4; }
         
@@ -1615,6 +1691,7 @@ export default function Assistant() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.05 + idx * 0.03 }}
                         className="asst-chip"
+                        disabled={limitReached}
                         onClick={() => {
                           setInputText(s.prompt);
                           setTimeout(() => sendMessage(), 0);
@@ -1708,6 +1785,12 @@ export default function Assistant() {
 
           <div className="asst-input-area">
             <div className="asst-input-inner">
+              {limitReached && (
+                <div className="asst-limit-banner" role="status">
+                  {limitMessage}
+                  {usage ? ` · resets ${formatResetTime(usage.resetAt)}` : ""}
+                </div>
+              )}
               <AnimatePresence>
                 {pendingImages.length > 0 && (
                   <motion.div
@@ -1753,7 +1836,8 @@ export default function Assistant() {
                 <textarea
                   ref={textareaRef}
                   className="asst-textarea"
-                  placeholder={placeholder}
+                  disabled={limitReached}
+                  placeholder={limitReached ? limitMessage : placeholder}
                   rows={1}
                   value={inputText}
                   onChange={(e) => {
@@ -1772,6 +1856,7 @@ export default function Assistant() {
                     whileTap={{ scale: 0.95 }}
                     className="asst-input-btn"
                     title="Attach image"
+                    disabled={limitReached}
                     onClick={() => fileInputRef.current?.click()}
                   >
                     <Image size={16} />
@@ -1788,10 +1873,11 @@ export default function Assistant() {
                       duration: 0.5,
                       repeat: isGenerating ? Infinity : 0,
                     }}
-                    className={`asst-send-btn${isGenerating ? " stop" : !hasContent ? " disabled" : ""}`}
+                    className={`asst-send-btn${isGenerating ? " stop" : !hasContent || limitReached ? " disabled" : ""}`}
                     aria-label={isGenerating ? "Stop generating" : "Send message"}
-                    title={isGenerating ? "Stop generating" : "Send message"}
-                    onClick={sendMessage}
+                    title={isGenerating ? "Stop generating" : limitReached ? limitMessage : "Send message"}
+                    disabled={limitReached && !isGenerating}
+                    onClick={() => void sendMessage()}
                   >
                     {isGenerating ? (
                       <Square size={14} />
@@ -1802,11 +1888,13 @@ export default function Assistant() {
                 </div>
               </motion.div>
               <div className="asst-input-footer">
-                {usage
-                  ? isUnlimited
-                    ? `${usage.requests} today · unlimited`
-                    : `${usage.requests}/${usage.limit} today · ${usage.remaining} remaining · resets ${formatResetTime(usage.resetAt)}`
-                  : `${NAME} AI can make mistakes. Please verify important info.`}
+                {limitReached
+                  ? `${limitMessage} · resets ${usage ? formatResetTime(usage.resetAt) : "tomorrow"}`
+                  : usage
+                    ? isUnlimited
+                      ? `${usedToday} today · unlimited`
+                      : `${usedToday}/${dailyLimit} today · ${remainingToday} remaining · resets ${formatResetTime(usage.resetAt)}`
+                    : `${NAME} AI can make mistakes. Please verify important info.`}
               </div>
             </div>
           </div>

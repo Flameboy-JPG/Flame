@@ -14,7 +14,6 @@ import {
   Crown,
   Coins,
   ShoppingBag,
-  Trophy,
   Eye,
   CloudUpload,
   CloudDownload,
@@ -25,8 +24,6 @@ import AccountStandingRow from "../components/AccountStanding";
 import TrustProgressRow from "../components/TrustProgress";
 import InlineEditRow from "../components/InlineEditRow";
 import ProfileCardFace from "../components/ProfileCardFace";
-import PlayStats from "../components/play/PlayStats";
-import Wearing from "../components/Wearing";
 import { hasPlusPerks } from "../lib/permissions";
 import { confirmDialog } from "../lib/dialog";
 import {
@@ -54,24 +51,6 @@ import { launchQuery } from "../lib/assetUrl";
 import type { RecentGame } from "./Games";
 import { NAME } from "../lib/brand";
 
-const RECENT_ROW_LIMIT = 7;
-
-function gameHref(game: RecentGame): string {
-  const { launch, name, img } = game;
-  if (launch.startsWith("idb:")) {
-    return `/emu?idb=${encodeURIComponent(launch.slice(4))}&system=${encodeURIComponent(game.system ?? "")}&name=${encodeURIComponent(name)}`;
-  }
-  if (launch.startsWith("emu:")) {
-    return `/emu?id=${encodeURIComponent(launch.slice(4))}`;
-  }
-  if (launch.startsWith("arcade:")) {
-    const parts = launch.split(":");
-    const arcadeId = parts[1] ?? "";
-    const arcadeSys = parts[2] ?? "nes";
-    return `/emu?arcade=1&id=${encodeURIComponent(arcadeId)}&system=${arcadeSys}&name=${encodeURIComponent(name)}`;
-  }
-  return `/l?g=${encodeURIComponent(launch)}&name=${encodeURIComponent(name)}&img=${encodeURIComponent(img)}`;
-}
 
 const PRESET_BANNER_COLORS = [
   "#ff4d6d",
@@ -920,16 +899,6 @@ function ProfileStats({ user }: { user: UserProfile }) {
           <ShoppingBag size={10} className="ml-1 opacity-60" />
         </button>
       )}
-      <button
-        type="button"
-        onClick={() => {
-          window.__flameNavigate?.("flame://achievements");
-        }}
-        className="flex items-center gap-1 rounded-md bg-(--bg-2) px-2 py-0.5 text-(--text) hover:text-(--bright-text) hover:bg-(--bg-3)"
-      >
-        <Trophy size={11} className="text-(--accent)" />
-        Achievements
-      </button>
       {plusActive && (
         <span className="flex items-center gap-1 text-(--accent)">
           <Crown size={11} /> Plus until {plusExpiry}
@@ -951,8 +920,6 @@ export default function Profile() {
     recents: 0,
   });
   const [bookmarks, setBookmarks] = useState<BookmarkRow[]>([]);
-  const [recentGames, setRecentGames] = useState<RecentGame[]>([]);
-  const [showAllRecent, setShowAllRecent] = useState(false);
 
   const [pfpUploading, setPfpUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
@@ -1184,7 +1151,6 @@ export default function Profile() {
         recents: recents.length,
       });
       setBookmarks(bms.slice(0, 6));
-      setRecentGames(recents);
     };
 
     refresh();
@@ -1205,7 +1171,6 @@ export default function Profile() {
           <div className="min-w-0">
             <h1 className="text-2xl font-semibold tracking-tight">Profile</h1>
             {user && <ProfileStats user={user} />}
-            {user && <PlayStats username={user.username} />}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {billing?.hasBillingAccount && (
@@ -1454,19 +1419,6 @@ export default function Profile() {
                 </div>
               </section>
 
-              <section>
-                <h2 className="text-sm font-semibold text-(--bright-text) mb-3 px-0.5">
-                  Wearing
-                </h2>
-                <div className="rounded-xl border border-(--border-4) overflow-hidden">
-                  {user && (
-                    <Wearing
-                      me={{ username: user.username, display: user.display, pfp: user.pfp }}
-                      onOpenShop={() => navigate(navigateFn, "flame://shop")}
-                    />
-                  )}
-                </div>
-              </section>
             </div>
           </div>
         </div>
@@ -1544,61 +1496,6 @@ export default function Profile() {
           </section>
         )}
 
-        {recentGames.length > 0 && (
-          <section className="mb-10">
-            <h2 className="text-sm font-semibold text-(--bright-text) mb-3 px-0.5">
-              Recently played
-            </h2>
-            <div
-              className={
-                showAllRecent
-                  ? "flex flex-wrap gap-3"
-                  : "flex flex-nowrap gap-3 overflow-x-auto scrollbar-none pb-1"
-              }
-            >
-              {(showAllRecent
-                ? recentGames
-                : recentGames.slice(0, RECENT_ROW_LIMIT)
-              ).map((g) => (
-                <button
-                  key={g.launch}
-                  onClick={() => navigateFn(gameHref(g))}
-                  className="group relative shrink-0 w-24 sm:w-28 aspect-square rounded-xl overflow-hidden bg-(--bg-1) border border-(--border-4) hover:border-(--border-2) transition-colors block text-left"
-                  title={g.name}
-                >
-                  {g.img ? (
-                    <img
-                      src={g.img}
-                      alt={g.name}
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-(--bg-3)">
-                      <Gamepad2 size={24} className="text-(--text-muted)" />
-                    </div>
-                  )}
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 touch:opacity-100 bg-gradient-to-t from-black/95 via-black/55 to-transparent transition-opacity duration-150" />
-                  <div className="absolute inset-x-2 bottom-2 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 touch:opacity-100 touch:translate-y-0 transition-all duration-200">
-                    <p className="text-xs font-semibold text-white truncate drop-shadow-sm">
-                      {g.name}
-                    </p>
-                  </div>
-                </button>
-              ))}
-            </div>
-            {recentGames.length > RECENT_ROW_LIMIT && (
-              <button
-                onClick={() => setShowAllRecent((v) => !v)}
-                className="mt-3 text-xs font-medium text-(--text-muted) hover:text-(--bright-text) transition-colors"
-              >
-                {showAllRecent
-                  ? "Show less"
-                  : `View more (+${recentGames.length - RECENT_ROW_LIMIT})`}
-              </button>
-            )}
-          </section>
-        )}
 
         {totalSaves === 0 && (
           <section className="mb-10">
@@ -1769,6 +1666,17 @@ export default function Profile() {
                 onSave={deleteAccount}
               />
             </div>
+          </div>
+        </section>
+        <section className="mt-10">
+          <h2 className="text-sm font-semibold text-(--bright-text) mb-3 px-0.5">
+            Achievements
+          </h2>
+          <div className="rounded-xl border border-(--border-4) bg-(--bg-1) p-4">
+            <p className="text-lg font-semibold text-(--bright-text)">0/50</p>
+            <p className="text-xs text-(--text-muted) mt-1">
+              Achievements are coming soon
+            </p>
           </div>
         </section>
       </div>

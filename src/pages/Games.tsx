@@ -37,8 +37,8 @@ import { getFavs, isRemovedLaunch, saveFavs } from "../lib/favorites";
 import { readJson, writeJson } from "../lib/storage";
 import { navigateShell } from "../lib/shellNavigate";
 import { addressForRoute, SCHEME } from "../lib/internalPages";
-import { onSettingsChange, patchSettings, readSettings } from "../lib/settings";
-import { BTN_ICON, CARD } from "../lib/ui";
+import { onSettingsChange, readSettings } from "../lib/settings";
+import { BTN_ICON } from "../lib/ui";
 import { Pop } from "../v2/Fx";
 
 // Fern arranges this page differently. The bare global, so each build drops
@@ -465,12 +465,10 @@ export default function Games() {
   const [data, setData] = useState<Game[]>([]);
   const [source, setSource] = useState<SourceId>("fruit");
   const [legacy, setLegacy] = useState(() => readSettings().legacyGames);
-  const [noticed, setNoticed] = useState(() => readSettings().legacyGamesNoticed);
   useEffect(
     () =>
       onSettingsChange((s) => {
         setLegacy(s.legacyGames);
-        setNoticed(s.legacyGamesNoticed);
       }),
     [],
   );
@@ -883,39 +881,6 @@ export default function Games() {
         : filter === "recent"
           ? "Nothing recent yet."
           : "Nothing here.";
-  // Once, until dismissed, for everyone who has not turned the old catalogs
-  // back on: they were the page's default, and they are gone from it.
-  const notice =
-    !legacy && !noticed ? (
-      <div className={`${CARD} flex items-start gap-3`}>
-        <div className="min-w-0 flex-1">
-          <p className={`${__FERN__ ? "text-[13px]" : "text-sm"} font-semibold text-(--bright-text)`}>
-            The 6,000 legacy games have been removed
-          </p>
-          <p className="mt-0.5 text-xs text-(--text-muted)">
-            Games now has a smaller library that we look after ourselves, plus the emulator and the arcade. To see the old games again, turn on Display legacy games in{" "}
-            <button
-              type="button"
-              onClick={() => navigateShell(`${SCHEME}settings?s=proxy`, () => {})}
-              className="font-medium text-(--accent) hover:underline"
-            >
-              Settings → Proxy
-            </button>
-            .
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => patchSettings({ legacyGamesNoticed: true })}
-          aria-label="Dismiss"
-          title="Dismiss"
-          className={BTN_ICON}
-        >
-          <X size={16} />
-        </button>
-      </div>
-    ) : null;
-
   // A function, so the cards are built only where a grid is being drawn.
   const cards = () =>
     list.map((g) => (
@@ -943,7 +908,7 @@ export default function Games() {
             search={search}
             onSearch={setSearch}
             onRandom={list.length > 0 ? handleRandom : null}
-            notice={notice}
+            notice={null}
             // Flame swaps its All / Favorites / Recent row for the consoles
             // under Arcade and ignores the filter there. This row stays where
             // it is, so there it reads Browse and the other two are off.
@@ -1136,8 +1101,6 @@ export default function Games() {
             </span>
           )}
         </div>
-
-        {notice && <div className="mb-5">{notice}</div>}
 
         {source === "arcade" ? (
           <div className="flex items-center gap-0.5 mb-6 overflow-x-auto scrollbar-none -mx-1 px-1 pb-1">

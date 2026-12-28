@@ -4,12 +4,9 @@ import ElasticSlider from "../components/ElasticSlider";
 import { useState, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Gamepad2,
-  Bookmark,
   Clock,
   ArrowUpRight,
   Sparkles,
-  ExternalLink,
   MessagesSquare,
   Crown,
   Coins,
@@ -44,11 +41,8 @@ import { getMe, refreshMe } from "../lib/me";
 import EmailVerifyRow from "../components/EmailVerifyRow";
 import { authHeaders, clearSessionToken, getSessionToken } from "../lib/session";
 import { syncPushSubscription, unsubscribePush } from "../lib/notifications";
-import { readJson } from "../lib/storage";
-import { isRemovedLaunch } from "../lib/favorites";
 import { navigateShell } from "../lib/shellNavigate";
 import { launchQuery } from "../lib/assetUrl";
-import type { RecentGame } from "./Games";
 import { NAME } from "../lib/brand";
 
 
@@ -62,18 +56,6 @@ const PRESET_BANNER_COLORS = [
   "#ff79c6",
   "#6272a4",
 ];
-
-const STORAGE_KEYS = {
-  gameFavs: "flame_favorites",
-  gameRecent: "flame_recent",
-  bookmarks: "flame_bookmarks",
-  shortcuts: "flame_shortcuts",
-};
-
-interface BookmarkRow {
-  url: string;
-  name: string;
-}
 
 /** Mirrors MAX_BIO_LENGTH in server/config/constants.ts, which is the one that
  * actually enforces it — server/ isn't importable from the client bundle, so
@@ -107,11 +89,6 @@ interface UserProfile {
 // Plus perks are free for everyone -- see hasPlusPerks in lib/permissions.
 const hasPlus = hasPlusPerks;
 
-function readArray<T = unknown>(key: string): T[] {
-  const parsed = readJson<unknown>(key, []);
-  return Array.isArray(parsed) ? parsed : [];
-}
-
 function navigate(navigateFn: (p: string) => void, target: string) {
   if (target.startsWith("flame://")) {
     const path = target.slice("flame://".length);
@@ -119,52 +96,6 @@ function navigate(navigateFn: (p: string) => void, target: string) {
     return;
   }
   navigateShell(target, () => navigateFn(`/?${launchQuery(target)}`));
-}
-
-function StatCard({
-  label,
-  value,
-  icon,
-  onClick,
-}: {
-  label: string;
-  value: number | string;
-  icon: React.ReactNode;
-  onClick?: () => void;
-}) {
-  const content = (
-    <>
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-(--text-muted)">{icon}</span>
-        {onClick && (
-          <ArrowUpRight
-            size={14}
-            className="text-(--text-muted) opacity-0 group-hover:opacity-100 touch:opacity-100 transition-opacity"
-          />
-        )}
-      </div>
-      <p className="text-2xl font-semibold text-(--bright-text) tracking-tight">
-        {value}
-      </p>
-      <p className="text-xs text-(--text-muted) mt-1">{label}</p>
-    </>
-  );
-
-  if (onClick) {
-    return (
-      <button
-        onClick={onClick}
-        className="group text-left p-4 rounded-xl bg-(--bg-1) border border-(--border-4) hover:border-(--border-2) hover:bg-(--bg-2) transition-colors"
-      >
-        {content}
-      </button>
-    );
-  }
-  return (
-    <div className="p-4 rounded-xl bg-(--bg-1) border border-(--border-4)">
-      {content}
-    </div>
-  );
 }
 
 type ActivityScope = "everyone" | "friends" | "nobody";
@@ -914,12 +845,6 @@ export default function Profile() {
   const [billing, setBilling] = useState<BillingStatus | null>(null);
   const [billingBusy, setBillingBusy] = useState(false);
   const [billingError, setBillingError] = useState("");
-  const [counts, setCounts] = useState({
-    games: 0,
-    bookmarks: 0,
-    recents: 0,
-  });
-  const [bookmarks, setBookmarks] = useState<BookmarkRow[]>([]);
 
   const [pfpUploading, setPfpUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
@@ -1131,38 +1056,11 @@ export default function Profile() {
       .then(setBilling)
       .catch(() => {});
 
-    const refresh = () => {
-      const gameFavs = readArray<string>(STORAGE_KEYS.gameFavs).filter(
-        (f) => !isRemovedLaunch(f),
-      );
-      // Older clients stored bare launch strings; migrate those to cardless entries.
-      const recents = readArray<RecentGame | string>(
-        STORAGE_KEYS.gameRecent,
-      )
-        .map((r) =>
-          typeof r === "string" ? { launch: r, name: r, img: "" } : r,
-        )
-        .filter((r) => !isRemovedLaunch(r.launch));
-      const bms = readArray<BookmarkRow>(STORAGE_KEYS.bookmarks);
-
-      setCounts({
-        games: gameFavs.length,
-        bookmarks: bms.length,
-        recents: recents.length,
-      });
-      setBookmarks(bms.slice(0, 6));
-    };
-
-    refresh();
-    const onStorage = () => refresh();
-    window.addEventListener("storage", onStorage);
     return () => {
       stale = true;
-      window.removeEventListener("storage", onStorage);
     };
   }, [navigateFn]);
 
-  const totalSaves = counts.games + counts.bookmarks;
 
   return (
     <div className="min-h-full bg-(--bg) text-(--bright-text)">
@@ -1422,96 +1320,6 @@ export default function Profile() {
             </div>
           </div>
         </div>
-
-        <section className="mb-10">
-          <h2 className="text-sm font-semibold text-(--bright-text) mb-3 px-0.5">
-            Library
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <StatCard
-              label="Games"
-              value={counts.games}
-              icon={<Gamepad2 size={15} />}
-              onClick={() => navigate(navigateFn, "flame://g")}
-            />
-            <StatCard
-              label="Bookmarks"
-              value={counts.bookmarks}
-              icon={<Bookmark size={15} />}
-            />
-            <StatCard
-              label="Recent"
-              value={counts.recents}
-              icon={<Clock size={15} />}
-              onClick={() => navigate(navigateFn, "flame://g")}
-            />
-          </div>
-        </section>
-
-        {bookmarks.length > 0 && (
-          <section className="mb-10">
-            <h2 className="text-sm font-semibold text-(--bright-text) mb-3 px-0.5">
-              Bookmarks
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {bookmarks.map((bm, i) => {
-                let host = bm.url;
-                try {
-                  host = new URL(
-                    bm.url.startsWith("http") ? bm.url : `https://${bm.url}`,
-                  ).hostname.replace(/^www\./, "");
-                } catch {
-                  
-                }
-                return (
-                  <button
-                    key={i}
-                    onClick={() => navigate(navigateFn, bm.url)}
-                    className="group flex items-center gap-3 p-2.5 rounded-xl bg-(--bg-1) border border-(--border-4) hover:bg-(--bg-2) hover:border-(--border-2) transition-colors text-left"
-                  >
-                    <img
-                      src={`https://www.google.com/s2/favicons?domain=${host}&sz=64`}
-                      alt=""
-                      className="w-7 h-7 rounded-xl bg-(--bg-3) shrink-0 object-contain p-1"
-                      onError={(e) => {
-                        e.currentTarget.style.visibility = "hidden";
-                      }}
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-medium text-(--bright-text) truncate">
-                        {bm.name || host}
-                      </p>
-                      <p className="text-[11px] text-(--text-muted) truncate">
-                        {host}
-                      </p>
-                    </div>
-                    <ExternalLink
-                      size={12}
-                      className="text-(--text-muted) opacity-0 group-hover:opacity-100 touch:opacity-100 transition-opacity shrink-0"
-                    />
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-
-        {totalSaves === 0 && (
-          <section className="mb-10">
-            <div className="rounded-xl border border-dashed border-(--border-4) bg-(--bg-1)/50 p-8 text-center">
-              <p className="text-sm text-(--text)">Nothing saved yet.</p>
-              <div className="mt-5 flex items-center justify-center gap-2">
-                <button
-                  onClick={() => navigate(navigateFn, "flame://g")}
-                  className="h-8 px-3 rounded-xl bg-(--bg-2) border border-(--border-4) text-xs font-medium text-(--bright-text) hover:bg-(--bg-3) transition-colors"
-                >
-                  Games
-                </button>
-              </div>
-            </div>
-          </section>
-        )}
 
         <section>
           <h2 className="text-sm font-semibold text-(--bright-text) mb-3 px-0.5">

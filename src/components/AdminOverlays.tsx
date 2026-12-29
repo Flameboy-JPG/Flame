@@ -36,23 +36,23 @@ export function AdminOverlays() {
   return createPortal(
     <>
       {poll.command && !poll.banned && (
-        <div className="fixed left-0 right-0 top-12 bg-black px-4 py-2 text-center text-sm text-white" style={{ zIndex: 9998 }}>
+        <div className="fixed left-0 right-0 top-12 bg-black px-4 py-2 text-center text-sm text-white" style={{ zIndex: 9998, boxShadow: "0 6px 24px rgba(0,0,0,.6), inset 0 -1px 0 var(--accent)" }}>
           <b>{poll.command.username}:</b> {poll.command.message}
         </div>
       )}
       {poll.warning && !poll.banned && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/70 p-4" style={{ zIndex: 9999 }}>
-          <div className="w-96 max-w-full rounded-2xl border border-(--border-4) bg-(--bg-1) p-6 text-center">
-            <div className="text-lg font-bold text-(--bright-text)">Warning</div>
+          <div className="w-96 max-w-full rounded-2xl border border-(--border-4) p-6 text-center" style={{ background: "linear-gradient(160deg, var(--bg-2), var(--bg-1))", boxShadow: "0 24px 64px rgba(0,0,0,.7), 0 0 32px var(--accent-glow)" }}>
+            <div className="text-lg font-bold text-(--bright-text)">⚠ Warning</div>
             <p className="mt-2 text-sm text-(--text)">{poll.warning.reason || "You have received a warning."}</p>
             <p className="mt-1 text-xs text-(--text-muted)">From {poll.warning.warnedBy}</p>
-            <button onClick={ack} className="mt-4 rounded-lg bg-(--accent) px-4 py-2 text-sm font-semibold text-black">OK</button>
+            <button onClick={ack} className="mt-4 rounded-lg bg-(--accent) px-5 py-2 text-sm font-semibold text-black" style={{ boxShadow: "0 4px 18px var(--accent-glow)" }}>OK</button>
           </div>
         </div>
       )}
       {poll.banned && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/90 p-4" style={{ zIndex: 10000 }}>
-          <div className="w-96 max-w-full rounded-2xl border border-rose-500 bg-(--bg-1) p-6 text-center">
+          <div className="w-96 max-w-full rounded-2xl border p-6 text-center" style={{ borderColor: "#f43f5e", background: "linear-gradient(160deg, var(--bg-2), var(--bg-1))", boxShadow: "0 24px 64px rgba(0,0,0,.8), 0 0 40px rgba(244,63,94,.45)" }}>
             <div className="text-xl font-bold text-rose-400">You are banned from Flame</div>
             {poll.banned.reason && <p className="mt-2 text-sm text-(--text)">{poll.banned.reason}</p>}
             <p className="mt-2 text-xs text-(--text-muted)">

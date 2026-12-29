@@ -5,9 +5,7 @@ import { useState, useEffect, useMemo, useRef, useSyncExternalStore } from "reac
 import { useNavigate } from "react-router-dom";
 import {
   Clock,
-  ArrowUpRight,
   Sparkles,
-  MessagesSquare,
   Crown,
   Coins,
   ShoppingBag,
@@ -1321,43 +1319,6 @@ export default function Profile() {
           </div>
         </div>
 
-        <section>
-          <h2 className="text-sm font-semibold text-(--bright-text) mb-3 px-0.5">
-            Quick links
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {[
-              {
-                label: "Chat",
-                url: "flame://chat",
-                icon: <MessagesSquare size={13} />,
-              },
-              {
-                label: "Changelog",
-                url: "flame://changelog",
-                icon: <Sparkles size={13} />,
-              },
-            ].map((link) => (
-              <button
-                key={link.url}
-                onClick={() => navigate(navigateFn, link.url)}
-                className="group flex items-center gap-3 p-3 rounded-xl bg-(--bg-1) border border-(--border-4) hover:bg-(--bg-2) hover:border-(--border-2) transition-colors text-left"
-              >
-                <span className="w-7 h-7 rounded-xl bg-(--bg-2) border border-(--border-4) flex items-center justify-center text-(--text)">
-                  {link.icon}
-                </span>
-                <span className="flex-1 text-xs font-medium text-(--bright-text)">
-                  {link.label}
-                </span>
-                <ArrowUpRight
-                  size={12}
-                  className="text-(--text-muted) opacity-0 group-hover:opacity-100 touch:opacity-100 transition-opacity"
-                />
-              </button>
-            ))}
-          </div>
-        </section>
-
         <section className="mt-10">
           <h2 className="text-sm font-semibold text-(--bright-text) mb-3 px-0.5">
             Account
@@ -1477,12 +1438,14 @@ export default function Profile() {
           </div>
         </section>
         <section className="mt-10">
-          <h2 className="text-sm font-semibold text-(--bright-text) mb-3 px-0.5">
-            Achievements
-          </h2>
+          <div className="flex items-center justify-between mb-3 px-0.5">
+            <h2 className="text-sm font-semibold text-(--bright-text)">
+              Achievements
+            </h2>
+            <span className="text-sm font-semibold text-(--bright-text)">0/50</span>
+          </div>
           <div className="rounded-xl border border-(--border-4) bg-(--bg-1) p-4">
-            <p className="text-lg font-semibold text-(--bright-text)">0/50</p>
-            <p className="text-xs text-(--text-muted) mt-1">
+            <p className="text-xs text-(--text-muted)">
               Achievements are coming soon
             </p>
           </div>

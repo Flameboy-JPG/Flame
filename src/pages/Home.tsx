@@ -31,7 +31,7 @@ import {
 } from "../lib/shortcuts";
 import { confirmDialog } from "../lib/dialog";
 
-const splashes = ["The upgraded version of the SpyderSamy Proxy"];
+const splashes = ["SpyderSammy"];
 
 const DRAWER_APPS = INTERNAL_PAGES.filter((page) => page.drawer)
   .sort((a, b) => (a.drawer ?? 0) - (b.drawer ?? 0))

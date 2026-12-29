@@ -104,6 +104,7 @@ import { blockUser as postBlock } from "../lib/friends";
 import { type EquippedMap, invalidateEquipped, setEquipped } from "../lib/equipped";
 import { cardBannerStyle, cardSurface, parseCardGradient } from "../lib/cardSurface";
 import { PopoverDisplayName, ProfileCardShell } from "../components/ProfileCard";
+import { AdminProfileActions } from "../components/AdminProfileActions";
 import { safeArtworkUrl } from "../lib/artwork";
 import { pollWhileShown, watchShown } from "../lib/chatShownPoll";
 import { fetchRowsAfter } from "../lib/chatGapFill";
@@ -8334,6 +8335,9 @@ export default function Chat({
                     <TrustedMark roles={profile.badges} size={20} className="-ml-1" />
                     <NameTag username={profile.username} />
                     <Badges roles={profile.badges} showLabel />
+                  </div>
+                  <AdminProfileActions username={profile.username} />
+                  <div className="hidden">
                   </div>
                   <div className="text-xs text-(--text-muted) mt-0.5 font-mono">
                     @{profile.username}

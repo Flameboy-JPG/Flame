@@ -50,6 +50,8 @@ import SpectrumBars from "./components/SpectrumBars";
 import ErrorBoundary from "./components/ErrorBoundary";
 import WallpaperLayer, { WallpaperProvider } from "./components/WallpaperLayer";
 import SnowLayer from "./components/SnowLayer";
+import { AdminOverlays } from "./components/AdminOverlays";
+import { getAdminMe } from "./lib/admin";
 import { AchievementPopup } from "./components/Achievements";
 import { initAchievements, recordSong, recordWebsite, recordSection } from "./lib/achievements";
 
@@ -83,6 +85,7 @@ const LeaderboardPage = lazy(() => import("./pages/Leaderboard"));
 const PlayPage = lazy(() => import("./pages/Play"));
 const ModPage = lazy(() => import("./pages/Mod"));
 const ActivityPage = lazy(() => import("./pages/Activity"));
+const AdminPanelPage = lazy(() => import("./pages/AdminPanel"));
 // Opened from a button, so it stays out of the entry chunk until first use.
 // The only error boundary is around the whole shell, so a chunk that fails to
 // load (offline, or a tab left open across a deploy) must not throw here.
@@ -298,6 +301,7 @@ const PAGE_COMPONENTS: Record<RoutedPageId, ComponentType> = {
   changelog: ChangelogPage,
   mod: ModPage,
   activity: ActivityPage,
+  adminpanel: AdminPanelPage,
   extensions: ExtensionsPage,
   tools: ToolsPage,
   login: LoginPage,
@@ -1137,6 +1141,7 @@ export default function App() {
   const [mePfp, setMePfp] = useState<string | null>(null);
   const [modPanel, setModPanel] = useState(false);
   const [activityPanel, setActivityPanel] = useState(false);
+  const [adminPanel, setAdminPanel] = useState(false);
   // The person's sidebar order. Read back rather than taken from the event (an
   // import hands over a partial object). Every settings write parses a new
   // array, so the old one is kept unless the order itself changed: otherwise a
@@ -1177,6 +1182,7 @@ export default function App() {
           if (stale) return;
           setModPanel(false); void access;
           setActivityPanel(false);
+          void getAdminMe().then((m) => { if (!stale) setAdminPanel(!!m?.can.panel); });
         })
         .catch(() => {});
     };
@@ -3975,6 +3981,7 @@ export default function App() {
         <WallpaperLayer />
         <SnowLayer />
         <AchievementPopup />
+        <AdminOverlays />
         {proxyError && (
           <div
             role="alert"
@@ -4049,7 +4056,7 @@ export default function App() {
             {navBottom.filter(
               (item) =>
                 !item.gate ||
-                { staff: modPanel, activity: activityPanel }[item.gate],
+                { staff: modPanel, activity: activityPanel, admin: adminPanel }[item.gate],
             ).map((item) => {
               const isActive = activeInternalPath === item.path;
               const tabForPath = tabs.find((t) => t.internalPath === item.path);

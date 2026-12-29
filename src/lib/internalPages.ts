@@ -51,7 +51,7 @@ export type InternalPage = {
   navLabel?: string;
   navIcon?: LucideIcon;
   /** Sidebar entry shown only to those /api/mod/access lets in. */
-  gate?: "staff" | "activity";
+  gate?: "staff" | "activity" | "admin";
   /** Position in Home's All Apps drawer. A number because the drawer's order
    * (AI before Chat) is not the sidebar's. */
   drawer?: number;
@@ -85,6 +85,7 @@ export const PAGES = [
   { id: "play", path: "/p", label: "Playables", icon: Dices, hidden: true },
   { id: "members", path: "/members", label: "Members", icon: Users, hidden: true },
   { id: "profile", path: "/profile", label: "Profile", icon: User, nav: "bottom", drawer: 5, suggest: true },
+  { id: "adminpanel", path: "/adminpanel", label: "Admin Panel", icon: Shield, nav: "bottom", gate: "admin" },
   { id: "changelog", path: "/changelog", label: "Changelog", icon: Calendar, hidden: true },
   { id: "mod", path: "/mod", label: "Mod panel", icon: Shield, hidden: true },
   { id: "activity", path: "/activity", label: "Activity", icon: Radar, hidden: true },

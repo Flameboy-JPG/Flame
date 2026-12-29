@@ -2507,10 +2507,6 @@ const MessageRow = memo(function MessageRow({
 });
 
 // Below this many the offline section shows everything; above it, the first
-// OFFLINE_PREVIEW behind a "Show all" button. The server sends up to a thousand
-// offline rows and each is a button, an avatar and two hooks.
-const OFFLINE_PREVIEW = 100;
-
 const MemberRow = memo(function MemberRow({
   m,
   isOnline,
@@ -2531,26 +2527,12 @@ const MemberRow = memo(function MemberRow({
       onClick={() => onOpenProfile(m.username)}
       className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-(--text-muted) hover:bg-(--bg-2) hover:text-(--text)"
     >
-      <span className="relative shrink-0">
-        <DecoratedAvatar
-          src={m.pfp}
-          size={28}
-          username={m.username}
-          animateOnHover
-          wrapClassName={isOnline ? "" : "opacity-50"}
-          className="rounded-full object-cover"
-        />
-        <span
-          title={isOnline && isIdle ? "Idle" : undefined}
-          className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-(--bg-1) ${
-            isOnline
-              ? isIdle
-                ? "bg-amber-500"
-                : "bg-emerald-500"
-              : "bg-(--text-muted)"
-          }`}
-        />
-      </span>
+      <span
+        title={isIdle ? "Idle" : "Online"}
+        className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+          isIdle ? "bg-amber-500" : "bg-emerald-500"
+        }`}
+      />
       <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
         <span className="flex w-full min-w-0 items-center gap-1.5">
           <MemberName
@@ -2611,11 +2593,8 @@ const MembersSidebar = memo(function MembersSidebar({
   // chat tab.
   useEffect(() => fetchPublicActivities(token), [token]);
   useVisiblePoll(() => fetchPublicActivities(token), PUBLIC_ACTIVITY_POLL_MS, rootRef);
-  const [showAllOffline, setShowAllOffline] = useState(false);
-
-  const { onlineGroups, offlineList } = useMemo(() => {
+  const { onlineGroups } = useMemo(() => {
     const onlineList = members.filter((m) => online.has(m.id));
-    const offlineList = members.filter((m) => !online.has(m.id));
 
     const NO_ROLE = " online";
     const groups = new Map<
@@ -2638,7 +2617,7 @@ const MembersSidebar = memo(function MembersSidebar({
       (a, b) =>
         b.position - a.position || a.label.localeCompare(b.label),
     );
-    return { onlineGroups, offlineList };
+    return { onlineGroups };
   }, [members, online, topRoles]);
 
   const sortedGroups = useMemo(() => {
@@ -2659,8 +2638,6 @@ const MembersSidebar = memo(function MembersSidebar({
       onOpenProfile={onOpenProfile}
     />
   );
-  const offlineShown = showAllOffline ? offlineList : offlineList.slice(0, OFFLINE_PREVIEW);
-
   const panel = (
     <aside
       ref={rootRef}
@@ -2673,13 +2650,13 @@ const MembersSidebar = memo(function MembersSidebar({
       <div className="flex h-14 shrink-0 items-center gap-2 border-b border-(--border-4) px-4">
         <Users size={16} className="text-(--text-muted)" />
         <span className="flex-1 text-sm font-semibold text-(--bright-text)">
-          Members
+          Online
         </span>
         {isMobile && (
           <button
             type="button"
             onClick={onCloseMobile}
-            aria-label="Close members"
+            aria-label="Close online members"
             className="flex h-8 w-8 items-center justify-center rounded-md text-(--text-muted) hover:bg-(--bg-2) hover:text-(--bright-text)"
           >
             <X size={16} />
@@ -2698,24 +2675,9 @@ const MembersSidebar = memo(function MembersSidebar({
             {g.rows.map((m) => row(m, true))}
           </div>
         ))}
-        {offlineList.length > 0 && (
-          <p className="mt-2 px-2 py-1 text-[10px] uppercase tracking-wide text-(--text-muted)">
-            Offline — {offlineList.length}
-          </p>
-        )}
-        {offlineShown.map((m) => row(m, false))}
-        {offlineList.length > offlineShown.length && (
-          <button
-            type="button"
-            onClick={() => setShowAllOffline(true)}
-            className="mt-1 flex h-8 w-full items-center justify-center rounded-lg border border-(--border-4) bg-(--bg-2) px-3 text-xs font-medium text-(--bright-text) transition-colors hover:bg-(--bg-3)"
-          >
-            Show all offline ({offlineList.length})
-          </button>
-        )}
-        {members.length === 0 && (
+        {sortedGroups.length === 0 && (
           <p className="px-2 py-3 text-xs text-(--text-muted)">
-            No members.
+            No one online.
           </p>
         )}
       </div>
@@ -7298,7 +7260,7 @@ export default function Chat({
             <button
               type="button"
               onClick={() => setMobileMembersOpen(true)}
-              aria-label="Members"
+              aria-label="Online members"
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-(--text-muted) hover:bg-(--bg-2) hover:text-(--bright-text) lg:hidden"
             >
               <Users size={18} />

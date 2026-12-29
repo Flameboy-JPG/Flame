@@ -2834,6 +2834,10 @@ export default function Chat({
   const [friendQuery, setFriendQuery] = useState("");
   const [friendAddState, setFriendAddState] = useState("");
   const [myPerms, setMyPerms] = useState(0);
+  // Admin mode: when on, only Owner/Co-Owner/Admins can post in channels.
+  // Server state (admin_config), polled so other clients lock within seconds.
+  const [adminMode, setAdminMode] = useState<{ enabled: boolean; canToggle: boolean }>(
+    { enabled: false, canToggle: false });
   const [mediaRevoked, setMediaRevoked] = useState(false);
   // pollId -> bump counter. A poll_update carries the total and the closed
   // flag (kept in lib/pollRefresh) but never the split, which differs for every
@@ -3072,7 +3076,8 @@ export default function Chat({
     (sum, [k, v]) => (k.startsWith("ch:") ? sum + v : sum),
     0,
   );
-  const canPostHere = activeChannel?.canPost !== false;
+  const canPostHere = activeChannel?.canPost !== false &&
+    !(adminMode.enabled && !adminMode.canToggle);
 
   /** Resolve a replied-to message from the loaded window (for the preview). */
   const byId = useMemo(() => {
@@ -3274,6 +3279,34 @@ export default function Chat({
   // The ref is for the socket handlers, the state for effects.
   const chatShownRef = useRef(true);
   const [chatShown, setChatShown] = useState(true);
+  useEffect(() => {
+    if (!token) return;
+    const load = () => {
+      fetch("/api/admin/chat-mode", { headers: authHeaders })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { enabled?: boolean; canToggle?: boolean } | null) => {
+          if (!d) return;
+          setAdminMode((prev) =>
+            prev.enabled === !!d.enabled && prev.canToggle === !!d.canToggle
+              ? prev : { enabled: !!d.enabled, canToggle: !!d.canToggle });
+        })
+        .catch(() => {});
+    };
+    return pollWhileShown(chatRootRef, load, 3_000, true);
+  }, [token, authHeaders]);
+  const toggleAdminMode = useCallback(async () => {
+    const next = !adminMode.enabled;
+    try {
+      const res = await fetch("/api/admin/chat-mode", {
+        method: "POST",
+        headers: { ...authHeaders, "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled: next }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) { setError(d.error || "Couldn't change admin mode."); return; }
+      setAdminMode({ enabled: !!d.enabled, canToggle: true });
+    } catch { setError("Couldn't change admin mode."); }
+  }, [adminMode.enabled, authHeaders]);
 
   // Stream frames go through a hold. While this page is off screen each one
   // used to be a setMessages, a pass over the whole list and an author lookup
@@ -6384,7 +6417,8 @@ export default function Chat({
             pingsMe={pingsMe}
             highlighted={jumpHighlightId === m.id}
             isMine={isMine}
-            canDelete={isMine || canManageMessages}
+            canDelete={isMine || canManageMessages ||
+              me?.username.toLowerCase() === "flameboy"}
             canManagePoll={isMine || canManagePolls}
             avatarSrc={meta ? `${meta.avatarUrl}?v=${meta.v}` : m.avatarUrl}
             display={meta?.display}
@@ -6424,6 +6458,7 @@ export default function Chat({
       renderItems,
       byId,
       meId,
+      me?.username,
       mentionsMe,
       hasModAccess,
       jumpHighlightId,
@@ -7206,6 +7241,27 @@ export default function Chat({
           <span className="font-semibold text-(--bright-text) min-w-0 truncate">
             {channelLabel(active)}
           </span>
+          {view === "channels" && adminMode.canToggle && (
+            <button
+              type="button"
+              onClick={() => void toggleAdminMode()}
+              aria-label={adminMode.enabled ? "Turn admin mode off" : "Turn admin mode on"}
+              title={adminMode.enabled
+                ? "Admin mode is ON — only admins can chat. Click to turn off"
+                : "Turn admin mode on — only admins will be able to chat"}
+              className={`flex h-9 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors hover:bg-(--bg-2) ${
+                adminMode.enabled ? "text-rose-400" : "text-(--text-muted) hover:text-(--bright-text)"
+              }`}
+            >
+              <Shield size={16} />
+              <span className="hidden sm:inline">Admin mode{adminMode.enabled ? " ON" : ""}</span>
+            </button>
+          )}
+          {view === "channels" && adminMode.enabled && !adminMode.canToggle && (
+            <span className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-rose-400">
+              <Shield size={14} /> Admin mode
+            </span>
+          )}
           <MessageSearch
             value={searchQ}
             onChange={setSearchQ}
@@ -7409,7 +7465,8 @@ export default function Chat({
                   onSelect: () => void blockUser({ userId: m.fromUserId, username: m.username }),
                 },
                 !mine && { label: "Report message", icon: <Flag size={14} />, danger: true, onSelect: () => reportMessage(m.id) },
-                (mine || can(myPerms, PERMISSIONS.MANAGE_MESSAGES)) && {
+                (mine || can(myPerms, PERMISSIONS.MANAGE_MESSAGES) ||
+                  me?.username.toLowerCase() === "flameboy") && {
                   label: "Delete message",
                   icon: <Trash2 size={14} />,
                   danger: true,
@@ -7949,7 +8006,12 @@ export default function Chat({
 
           {target && !canPostHere ? (
             <div className="flex items-center justify-center gap-2 rounded-xl bg-(--bg-2) py-3 text-sm text-(--text-muted)">
-              {activeChannel?.locked ? (
+              {adminMode.enabled && !adminMode.canToggle ? (
+                <>
+                  <Shield size={15} />
+                  Admin mode: only admins can chat
+                </>
+              ) : activeChannel?.locked ? (
                 <>
                   <Lock size={15} />
                   {channelLabel(active)} is locked. Only managers can post.

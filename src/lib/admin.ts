@@ -3,8 +3,9 @@ import { authHeaders } from "./session";
 export type AdminRole = "Owner" | "Co-Owner" | "Admin" | "User";
 export type AdminMe = {
   username: string; role: AdminRole; color: string; permissions: string[];
+  chatAdminMode?: { enabled: boolean; by: string | null; at: string | null };
   can: { panel: boolean; roles: boolean; profiles: boolean; editProfiles: boolean;
-    banWarn: boolean; security: boolean; commands: boolean };
+    banWarn: boolean; security: boolean; commands: boolean; chatAdminMode?: boolean };
 };
 export async function adminFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, { ...init, headers: { ...authHeaders(!!init?.body), ...(init?.headers ?? {}) } });

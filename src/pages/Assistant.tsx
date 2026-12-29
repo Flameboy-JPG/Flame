@@ -36,6 +36,7 @@ import { readDidSync } from "../lib/deviceId";
 import { SCHEME } from "../lib/internalPages";
 import { readJson, writeJson } from "../lib/storage";
 import { copyText } from "../lib/clipboard";
+import { recordAiMessage } from "../lib/achievements";
 import { chatModel, DEFAULT_AI_MODEL } from "../lib/aiModels";
 import ModelSelect from "../components/ModelSelect";
 import type { LatticeStatus } from "../v2/Lattice";
@@ -804,6 +805,7 @@ export default function Assistant() {
           }),
         });
 
+        if (response.ok) recordAiMessage();
         const responseText = await response.text();
         const data = responseText ? JSON.parse(responseText) : {};
 

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { ImagePlus, Reply, Send, Smile, X } from "lucide-react";
 import { ERROR_BANNER } from "../../lib/ui";
+import { recordDm } from "../../lib/achievements";
 import {
   activeTypers,
   addPending,
@@ -89,6 +90,7 @@ export default function DmComposer({
       onClearReply();
       try {
         const { message } = await dmApi.send(conversationId, body, replyId ?? undefined);
+        recordDm();
         applySent(conversationId, message);
       } catch (err) {
         setText((t) => (t.trim() ? t : body));
@@ -103,6 +105,7 @@ export default function DmComposer({
       const { message } = file
         ? await dmApi.upload(conversationId, file, body || undefined)
         : await dmApi.send(conversationId, body, replyingTo?.id);
+      recordDm();
       applySent(conversationId, message);
       setText("");
       closeSuggest();

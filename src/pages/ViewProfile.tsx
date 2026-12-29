@@ -18,6 +18,7 @@ import { confirmDialog } from "../lib/dialog";
 import { blockUser, sendFriendRequest, type FriendActionResult } from "../lib/friends";
 import { navigateShell } from "../lib/shellNavigate";
 import { copyText } from "../lib/clipboard";
+import { AchievementsSection } from "../components/Achievements";
 
 interface PublicProfile {
   id: string;
@@ -257,6 +258,7 @@ export default function ViewProfile() {
           </div>
         </div>
 
+        <AchievementsSection username={profile.username} />
         <section className="mt-6 pt-4 border-t border-(--border-4) flex items-center gap-1.5 text-[10px] font-mono text-(--text-muted)">
           <Calendar size={12} />
           <span>

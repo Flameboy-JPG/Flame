@@ -50,6 +50,8 @@ import SpectrumBars from "./components/SpectrumBars";
 import ErrorBoundary from "./components/ErrorBoundary";
 import WallpaperLayer, { WallpaperProvider } from "./components/WallpaperLayer";
 import SnowLayer from "./components/SnowLayer";
+import { AchievementPopup } from "./components/Achievements";
+import { initAchievements, recordSong, recordWebsite, recordSection } from "./lib/achievements";
 
 // Lazy-loaded so each internal tab only pulls its own code (and heavy deps
 // like livekit it drags in) into the bundle when that tab
@@ -1008,6 +1010,7 @@ export default function App() {
   // effect it was still false, so Music played locally and the toolbar
   // widget (shell state) stayed on "Nothing playing".
   if (typeof window !== "undefined") window.__flameHost = true;
+  useEffect(() => { initAchievements(); }, []);
   // Set when proxy init fails outright (service worker blocked, /sw.js
   // unreachable, transport refused). Surfaced as a banner because the failure
   // is otherwise completely silent — see the init effect's catch.
@@ -1448,7 +1451,11 @@ export default function App() {
       // The OS scrubber sits at 0:00 until it's told the real duration.
       setPositionState(a);
     };
-    const onPlay = () => setMusicState((s) => ({ ...s, playing: true }));
+    let lastCountedSrc = "";
+    const onPlay = () => {
+      if (a.src && a.src !== lastCountedSrc) { lastCountedSrc = a.src; recordSong(); }
+      setMusicState((s) => ({ ...s, playing: true }));
+    };
     const onPause = () => setMusicState((s) => ({ ...s, playing: false }));
     // Also on playing: an element playing is not loading, so no flag left
     // behind can put a spinner over the music. Both fire again after every
@@ -3116,11 +3123,13 @@ export default function App() {
           setSignIn(signInMode(url));
           return;
         }
+        if (path === "music" || path === "games") recordSection(path);
         navigateInternalTab(id, path, url);
         if (id === activeId) setInputVal(url);
         return;
       }
 
+      recordWebsite(url);
       setInputVal(url);
       setLoading(true);
       setTabs((prev) =>
@@ -3965,6 +3974,7 @@ export default function App() {
       <div className="glass-shell flex h-full overflow-hidden max-sm:flex-col-reverse">
         <WallpaperLayer />
         <SnowLayer />
+        <AchievementPopup />
         {proxyError && (
           <div
             role="alert"

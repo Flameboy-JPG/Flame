@@ -1,0 +1,125 @@
+import { useEffect, useState } from "react";
+import { X } from "lucide-react";
+import {
+  ACHIEVEMENTS,
+  SPECIAL_ACHIEVEMENTS,
+  badgeUrl,
+  closePopup,
+  nextPopup,
+  unlockedIdsFor,
+  type AchievementDef,
+} from "../lib/achievements";
+
+function Bubble({ def, unlocked }: { def: AchievementDef; unlocked: boolean }) {
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-(--border-4) bg-(--bg-1) px-3 py-2.5">
+      <span className="relative h-12 w-12 shrink-0">
+        <img
+          src={badgeUrl(def.id)}
+          alt=""
+          className={`h-12 w-12 rounded-full ${unlocked ? "" : "blur-md opacity-70"}`}
+        />
+        {!unlocked && (
+          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/35 text-xl font-bold text-white">
+            ?
+          </span>
+        )}
+      </span>
+      <span
+        className={`text-sm font-semibold text-(--bright-text) ${unlocked ? "" : "blur-sm select-none"}`}
+      >
+        {def.title}
+      </span>
+    </div>
+  );
+}
+
+export function AchievementsSection({ username }: { username: string }) {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const on = () => setTick((t) => t + 1);
+    window.addEventListener("flame:achievements", on);
+    return () => window.removeEventListener("flame:achievements", on);
+  }, []);
+  const unlocked = unlockedIdsFor(username);
+  const count = ACHIEVEMENTS.filter((a) => unlocked.has(a.id)).length;
+  const lower = username.toLowerCase();
+  const special =
+    lower === "flameboy"
+      ? SPECIAL_ACHIEVEMENTS.filter((a) => a.id === "special-owner")
+      : lower === "phantom"
+        ? SPECIAL_ACHIEVEMENTS.filter((a) => a.id === "special-co-owner")
+        : [];
+  return (
+    <>
+      <section className="mt-10">
+        <div className="mb-3 flex items-center justify-between px-0.5">
+          <h2 className="text-sm font-semibold text-(--bright-text)">Achievements</h2>
+          <span className="text-sm font-semibold text-(--bright-text)">{count}/50</span>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {ACHIEVEMENTS.map((def) => (
+            <Bubble key={def.id} def={def} unlocked={unlocked.has(def.id)} />
+          ))}
+        </div>
+      </section>
+      {special.length > 0 && (
+        <section className="mt-10">
+          <div className="mb-3 px-0.5">
+            <h2 className="text-sm font-semibold text-(--bright-text)">
+              Special Achievements
+            </h2>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {special.map((def) => (
+              <Bubble key={def.id} def={def} unlocked />
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
+export function AchievementPopup() {
+  const [current, setCurrent] = useState<AchievementDef | null>(null);
+  useEffect(() => {
+    const check = () => setCurrent((c) => c ?? nextPopup());
+    check();
+    window.addEventListener("flame:achievement-popup", check);
+    return () => window.removeEventListener("flame:achievement-popup", check);
+  }, []);
+  if (!current) return null;
+  const close = () => {
+    setCurrent(null);
+    closePopup();
+  };
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4" onClick={close}>
+      <div
+        className="relative w-full max-w-xs rounded-2xl border border-(--border-4) bg-(--bg-1) p-6 text-center"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          aria-label="Close"
+          title="Close"
+          onClick={close}
+          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg text-(--text-muted) hover:bg-(--bg-3) hover:text-(--bright-text) transition-colors"
+        >
+          <X size={16} />
+        </button>
+        <p className="text-lg font-bold text-(--bright-text)">Congratulations!</p>
+        <img
+          src={badgeUrl(current.id)}
+          alt={current.title}
+          className="mx-auto my-4 h-28 w-28 rounded-full"
+          style={{ animation: "flame-badge-spin 2s ease-out" }}
+        />
+        <style>{"@keyframes flame-badge-spin{from{transform:rotateY(0)}to{transform:rotateY(720deg)}}"}</style>
+        <p className="text-base font-semibold text-(--bright-text)">{current.title}</p>
+        <p className="mt-1 text-sm text-(--text-muted)">{current.description}</p>
+      </div>
+    </div>
+  );
+}

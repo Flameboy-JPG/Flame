@@ -19,6 +19,7 @@ import { SCHEME } from "../lib/internalPages";
 import { BTN_PRIMARY, CARD } from "../lib/ui";
 import { NAME } from "../lib/brand";
 import { confirmDialog } from "../lib/dialog";
+import { recordExtension } from "../lib/achievements";
 
 // The look arranges this page differently. The bare global, so each build
 // drops the other arrangement.
@@ -244,6 +245,7 @@ export default function Extensions() {
     setInstalling(file.name);
     try {
       await sapphire.installExtension(await file.arrayBuffer(), file.name);
+      recordExtension();
       refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to install extension");
@@ -271,6 +273,7 @@ export default function Extensions() {
         throw new Error(body?.error ?? `Download failed (${res.status})`);
       }
       await sapphire.installExtension(await res.arrayBuffer(), `${name}.crx`);
+      recordExtension();
       refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : `Failed to install ${name}`);

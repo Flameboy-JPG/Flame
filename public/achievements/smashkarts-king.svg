@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="King of the Karts">
+<defs><radialGradient id="g" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#ffffff" stop-opacity=".55"/><stop offset="45%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#111111"/></radialGradient></defs>
+<circle cx="60" cy="60" r="56" fill="url(#g)" stroke="#ffd166" stroke-width="4"/>
+<circle cx="60" cy="60" r="46" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="4 5"/>
+<text x="60" y="76" text-anchor="middle" font-size="44">👑</text>
+</svg>

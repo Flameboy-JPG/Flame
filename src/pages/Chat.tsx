@@ -12,6 +12,7 @@ import {
 } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useIsMobile } from "../hooks/useIsMobile";
+import { recordChatMessage, recordFriends } from "../lib/achievements";
 import {
   Hash,
   Plus,
@@ -3245,6 +3246,7 @@ export default function Chat({
         if (frRes.ok) {
           const data = await frRes.json();
           setFriends(data.friends ?? []);
+          recordFriends((data.friends ?? []).length);
           setIncoming(data.incoming ?? []);
           setOutgoing(data.outgoing ?? []);
         }
@@ -3669,6 +3671,7 @@ export default function Chat({
       if (res.ok) {
         const data = await res.json();
         setFriends(data.friends ?? []);
+          recordFriends((data.friends ?? []).length);
         setIncoming(data.incoming ?? []);
         setOutgoing(data.outgoing ?? []);
       }

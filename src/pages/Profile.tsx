@@ -42,6 +42,7 @@ import { syncPushSubscription, unsubscribePush } from "../lib/notifications";
 import { navigateShell } from "../lib/shellNavigate";
 import { launchQuery } from "../lib/assetUrl";
 import { NAME } from "../lib/brand";
+import { AchievementsSection } from "../components/Achievements";
 
 
 const PRESET_BANNER_COLORS = [
@@ -1437,19 +1438,7 @@ export default function Profile() {
             </div>
           </div>
         </section>
-        <section className="mt-10">
-          <div className="flex items-center justify-between mb-3 px-0.5">
-            <h2 className="text-sm font-semibold text-(--bright-text)">
-              Achievements
-            </h2>
-            <span className="text-sm font-semibold text-(--bright-text)">0/50</span>
-          </div>
-          <div className="rounded-xl border border-(--border-4) bg-(--bg-1) p-4">
-            <p className="text-xs text-(--text-muted)">
-              Achievements are coming soon
-            </p>
-          </div>
-        </section>
+        {user && <AchievementsSection username={user.username} />}
       </div>
 
       <AnimatePresence>

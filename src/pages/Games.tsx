@@ -38,6 +38,7 @@ import { readJson, writeJson } from "../lib/storage";
 import { navigateShell } from "../lib/shellNavigate";
 import { addressForRoute, SCHEME } from "../lib/internalPages";
 import { onSettingsChange, readSettings } from "../lib/settings";
+import { recordGame, recordCatalogTotal } from "../lib/achievements";
 import { BTN_ICON } from "../lib/ui";
 import { Pop } from "../v2/Fx";
 
@@ -620,6 +621,7 @@ export default function Games() {
       const res = await fetch(assetUrl("assets/json/fruit.json"));
       if (!res.ok) throw new Error(`fruit ${res.status}`);
       const list = (await res.json()) as Array<{ id: string; name: string; path: string; img?: string }>;
+      recordCatalogTotal(list.length);
       setData(
         list.map((g) => ({
           id: `fruit:${g.id}`,
@@ -773,6 +775,7 @@ export default function Games() {
   }, []);
 
   const handlePlay = useCallback((game: Game) => {
+    recordGame(game.launch);
     saveRecent(game);
     setRecent(getRecent());
     pushCloudSave();

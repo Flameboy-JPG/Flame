@@ -13,9 +13,7 @@ import {
 function Bubble({ def, unlocked }: { def: AchievementDef; unlocked: boolean }) {
   return (
     <div
-      className={`flex w-full items-center gap-3 rounded-xl border bg-(--bg-1) px-3 py-2.5 ${
-        unlocked ? "border-(--border-4)" : "border-black"
-      }`}
+      className="flex w-full items-center gap-3 rounded-xl border border-(--border-4) bg-(--bg-1) px-3 py-2.5"
     >
       {unlocked ? (
         <img src={badgeUrl(def.id)} alt="" className="h-12 w-12 shrink-0 rounded-full" />
@@ -39,7 +37,13 @@ export function AchievementsSection({ username }: { username: string }) {
   useEffect(() => {
     const on = () => setTick((t) => t + 1);
     window.addEventListener("flame:achievements", on);
-    return () => window.removeEventListener("flame:achievements", on);
+    window.addEventListener("flame:achievement-popup", on);
+    window.addEventListener("storage", on);
+    return () => {
+      window.removeEventListener("flame:achievements", on);
+      window.removeEventListener("flame:achievement-popup", on);
+      window.removeEventListener("storage", on);
+    };
   }, []);
   const unlocked = unlockedIdsFor(username);
   const count = ACHIEVEMENTS.filter((a) => unlocked.has(a.id)).length;
@@ -58,7 +62,9 @@ export function AchievementsSection({ username }: { username: string }) {
           <span className="text-sm font-semibold text-(--bright-text)">{count}/50</span>
         </div>
         <div className="flex flex-col gap-2">
-          {ACHIEVEMENTS.map((def) => (
+          {[...ACHIEVEMENTS]
+            .sort((a, b) => Number(unlocked.has(b.id)) - Number(unlocked.has(a.id)))
+            .map((def) => (
             <Bubble key={def.id} def={def} unlocked={unlocked.has(def.id)} />
           ))}
         </div>

@@ -7,7 +7,7 @@ import { assetUrl } from "./assetUrl";
 export type AchievementDef = {
   id: string;
   title: string;
-  /** Shown only in the unlock popup, never in the profile list. */
+  /** Shown in the profile list and the unlock popup. */
   description: string;
   icon: string;
   color: string;

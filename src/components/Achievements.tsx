@@ -12,23 +12,23 @@ import {
 
 function Bubble({ def, unlocked }: { def: AchievementDef; unlocked: boolean }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-(--border-4) bg-(--bg-1) px-3 py-2.5">
-      <span className="relative h-12 w-12 shrink-0">
-        <img
-          src={badgeUrl(def.id)}
-          alt=""
-          className={`h-12 w-12 rounded-full ${unlocked ? "" : "blur-md opacity-70"}`}
-        />
-        {!unlocked && (
-          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/35 text-xl font-bold text-white">
-            ?
-          </span>
-        )}
-      </span>
-      <span
-        className={`text-sm font-semibold text-(--bright-text) ${unlocked ? "" : "blur-sm select-none"}`}
-      >
-        {def.title}
+    <div
+      className={`flex w-full items-center gap-3 rounded-xl border bg-(--bg-1) px-3 py-2.5 ${
+        unlocked ? "border-(--border-4)" : "border-black"
+      }`}
+    >
+      {unlocked ? (
+        <img src={badgeUrl(def.id)} alt="" className="h-12 w-12 shrink-0 rounded-full" />
+      ) : (
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-black text-xl font-bold text-white">
+          ?
+        </span>
+      )}
+      <span className="min-w-0">
+        <span className="block text-sm font-semibold text-(--bright-text)">{def.title}</span>
+        <span className="block text-xs text-(--text-muted)">
+          {def.description.replace(/^You /, "").replace(/^./, (c) => c.toUpperCase())}
+        </span>
       </span>
     </div>
   );
@@ -57,7 +57,7 @@ export function AchievementsSection({ username }: { username: string }) {
           <h2 className="text-sm font-semibold text-(--bright-text)">Achievements</h2>
           <span className="text-sm font-semibold text-(--bright-text)">{count}/50</span>
         </div>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="flex flex-col gap-2">
           {ACHIEVEMENTS.map((def) => (
             <Bubble key={def.id} def={def} unlocked={unlocked.has(def.id)} />
           ))}
@@ -70,7 +70,7 @@ export function AchievementsSection({ username }: { username: string }) {
               Special Achievements
             </h2>
           </div>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="flex flex-col gap-2">
             {special.map((def) => (
               <Bubble key={def.id} def={def} unlocked />
             ))}

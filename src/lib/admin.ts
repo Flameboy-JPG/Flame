@@ -5,7 +5,7 @@ export type AdminMe = {
   username: string; role: AdminRole; color: string; permissions: string[];
   chatAdminMode?: { enabled: boolean; by: string | null; at: string | null };
   can: { panel: boolean; roles: boolean; profiles: boolean; editProfiles: boolean;
-    banWarn: boolean; security: boolean; commands: boolean; chatAdminMode?: boolean };
+    banWarn: boolean; security: boolean; commands: boolean; giveAchievements?: boolean; chatAdminMode?: boolean };
 };
 export async function adminFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, { ...init, headers: { ...authHeaders(!!init?.body), ...(init?.headers ?? {}) } });

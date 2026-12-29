@@ -249,6 +249,17 @@ export function closePopup() {
   window.dispatchEvent(new CustomEvent("flame:achievement-popup"));
 }
 
+/** Admin-granted achievements delivered by the poll: unlock now, queue the
+ *  popup once (seen-tracking stops repeats), count/list update at once. */
+export function applyAchievementGrants(ids: string[]) {
+  const valid = ids.filter((id) => ACHIEVEMENTS.some((a) => a.id === id));
+  if (!valid.length) return;
+  const state = load();
+  for (const id of valid) grant(state, id, true);
+  evaluate(state);
+  save(state);
+}
+
 function grant(state: State, id: string, popup = true) {
   const seen = loadSeen();
   if (state.unlocked[id]) {

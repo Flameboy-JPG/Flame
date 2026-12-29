@@ -1,19 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { appRoot } from "../lib/app-root";
 import { adminFetch } from "../lib/admin";
 import { getSessionToken } from "../lib/session";
+import { applyAchievementGrants } from "../lib/achievements";
 
 type Poll = {
   banned: { reason: string; permanent: boolean; expiresAt: string | null } | null;
   warning: { id: string; reason: string; warnedBy: string } | null;
   command: { id: string; username: string; message: string; expiresAt: string } | null;
+  achievementGrants?: { id: string; achievementId: string; grantedBy: string }[];
 };
 
 // Global command banner, center-screen warning, banned banner. Polls the
 // backend; nothing here captures screens or controls anyone's device.
 export function AdminOverlays() {
   const [poll, setPoll] = useState<Poll | null>(null);
+  const ackedGrants = useRef(new Set<string>());
   useEffect(() => {
     let live = true;
     const tick = async () => {
@@ -21,6 +24,16 @@ export function AdminOverlays() {
       try {
         const p = await adminFetch<Poll>("/api/admin/poll");
         if (live) setPoll(p);
+        // Admin-granted achievements: unlock + popup once, then ack so the
+        // grant never re-delivers. Unacked grants survive until next join.
+        const grants = (p.achievementGrants ?? []).filter((g) => !ackedGrants.current.has(g.id));
+        if (grants.length) {
+          for (const g of grants) ackedGrants.current.add(g.id);
+          applyAchievementGrants(grants.map((g) => g.achievementId));
+          void adminFetch("/api/admin/achievement-grants/ack", {
+            method: "POST", body: JSON.stringify({ ids: grants.map((g) => g.id) }),
+          }).catch(() => {});
+        }
       } catch { /* signed out or backend not updated yet */ }
     };
     void tick();

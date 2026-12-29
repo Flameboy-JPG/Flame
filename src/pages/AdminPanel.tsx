@@ -5,6 +5,7 @@ import {
   Users, UsersRound, type LucideIcon,
 } from "lucide-react";
 import { adminFetch, fmtDuration, getAdminMe, type AdminMe } from "../lib/admin";
+import { ACHIEVEMENTS, badgeUrl } from "../lib/achievements";
 
 type Stats = Record<string, number>;
 const statRows = (s: Stats) => [
@@ -19,7 +20,7 @@ const statRows = (s: Stats) => [
 ] as const;
 const statIcons: LucideIcon[] = [BarChart3, MessageSquare, Sparkles, Music, Globe, Gamepad2, UsersRound, Trophy];
 const sectionIcons: Record<string, LucideIcon> = {
-  Basic: BarChart3, Roles: Crown, Profiles: Users, Commands: Megaphone,
+  Basic: BarChart3, Roles: Crown, Profiles: Users, Achievements: Trophy, Commands: Megaphone,
 };
 const card = "rounded-2xl border border-(--border-4) bg-(--bg-1) p-4";
 const input = "rounded-lg border border-(--border-4) bg-(--bg-2) px-3 py-2 text-sm text-(--text)";
@@ -44,17 +45,25 @@ export default function AdminPanelPage() {
   const [roleTab, setRoleTab] = useState("Co-Owner");
   const [cfg, setCfg] = useState<any>(null);
   const [banMins, setBanMins] = useState(60);
+  const [achUsers, setAchUsers] = useState<any[]>([]);
+  const [achSearch, setAchSearch] = useState("");
+  const [giveUsers, setGiveUsers] = useState<string[]>([]);
+  const [giveIds, setGiveIds] = useState<string[]>([]);
+  const [giving, setGiving] = useState(false);
   const [reason, setReason] = useState("");
 
   useEffect(() => { void getAdminMe().then(setMe); }, []);
   useEffect(() => {
     if (!me?.can.panel) return;
+    if (me.role === "User" && section !== "Achievements") { setSection("Achievements"); return; }
     const load = async () => {
       try {
         if (section === "Basic") setBasic(await adminFetch("/api/admin/basic"));
         if (section === "Profiles") setProfiles(((await adminFetch<any>("/api/admin/profiles")).profiles as any[]).filter((p) => !/^guest\d*$/i.test(p.username) && !/^musecheck/i.test(p.username)));
         if (section === "Commands") setCommands((await adminFetch<any>("/api/admin/commands")).commands);
         if (section === "Roles") setCfg((await adminFetch<any>("/api/admin/roles")).config);
+        if (section === "Achievements") setAchUsers(((await adminFetch<any>("/api/admin/give-achievements")).users as any[])
+          .filter((u) => !/^guest\d*$/i.test(u.username) && !/^musecheck/i.test(u.username)));
       } catch (e) { setError(String((e as Error).message)); }
     };
     void load();
@@ -64,13 +73,17 @@ export default function AdminPanelPage() {
 
   if (!me) return <div className="p-6 text-(--text)">Loading…</div>;
   if (!me.can.panel) return <div className="p-6 text-(--text)">Admins only.</div>;
-  const sections = ["Basic", "Roles", "Profiles",
-    ...(me.can.commands ? ["Commands"] : [])];
+  // A regular User granted giveAchievements sees only that section.
+  const sections = me.role === "User" ? ["Achievements"]
+    : ["Basic", "Roles", "Profiles",
+      ...(me.can.giveAchievements ? ["Achievements"] : []),
+      ...(me.can.commands ? ["Commands"] : [])];
+  const shownSection = sections.includes(section) ? section : sections[0];
   const act = async (path: string, body: any, ok: string, method = "POST") => {
     try { await adminFetch(path, { method, body: JSON.stringify(body) }); setMsg(ok); setError(""); }
     catch (e) { setError(String((e as Error).message)); }
   };
-  const SectionIcon = sectionIcons[section] ?? ShieldCheck;
+  const SectionIcon = sectionIcons[shownSection] ?? ShieldCheck;
 
   return (
     <div className="flex h-full text-(--text)" style={{
@@ -92,7 +105,7 @@ export default function AdminPanelPage() {
         {sections.map((s) => {
           const locked = s === "Roles" && !me.can.roles;
           const Icon = sectionIcons[s] ?? ShieldCheck;
-          const active = section === s;
+          const active = shownSection === s;
           return (
             <button key={s} disabled={locked} onClick={() => setSection(s)}
               className="mb-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm transition-colors disabled:opacity-50"
@@ -108,12 +121,12 @@ export default function AdminPanelPage() {
       <main className="min-w-0 flex-1 overflow-y-auto p-5">
         <div className="mb-4 flex items-center gap-2">
           <SectionIcon size={20} style={{ color: "var(--accent)" }} />
-          <h2 className="text-xl font-bold text-(--bright-text)">{section}</h2>
+          <h2 className="text-xl font-bold text-(--bright-text)">{shownSection}</h2>
         </div>
         {msg && <div className="mb-3 rounded-xl border px-3 py-2 text-sm text-emerald-400" style={{ background: "rgba(16,185,129,.08)", borderColor: "#10b981" }}>{msg}</div>}
         {error && <div className="mb-3 rounded-xl border px-3 py-2 text-sm text-rose-400" style={{ background: "rgba(244,63,94,.08)", borderColor: "#f43f5e" }}>{error}</div>}
 
-        {section === "Basic" && basic && (
+        {shownSection === "Basic" && basic && (
           <div>
             <div className={`${card} mb-4 flex flex-wrap items-center gap-4`} style={panelStyle}>
               <span className="flex h-14 w-14 items-center justify-center rounded-full text-lg font-bold text-black"
@@ -144,7 +157,7 @@ export default function AdminPanelPage() {
           </div>
         )}
 
-        {section === "Roles" && cfg && (
+        {shownSection === "Roles" && cfg && (
           <div className={`${card} max-w-2xl`} style={panelStyle}>
             <div className="mb-4 flex gap-1 rounded-xl border border-(--border-4) bg-(--bg-2) p-1">
               {["Co-Owner", "Admins", "Users"].map((t) => (
@@ -198,7 +211,7 @@ export default function AdminPanelPage() {
           </div>
         )}
 
-        {section === "Profiles" && (
+        {shownSection === "Profiles" && (
           <div className="flex gap-4">
             <div className="min-w-0 flex-1">
               <div className="mb-2 text-xs font-semibold text-(--text-muted)">Showing currently active accounts · {profiles.length} accounts</div>
@@ -273,7 +286,80 @@ export default function AdminPanelPage() {
         )}
 
 
-        {section === "Commands" && (
+        {shownSection === "Achievements" && (
+          <div className="max-w-3xl">
+            <div className={`${card} mb-4`} style={panelStyle}>
+              <div className="mb-2 text-sm font-semibold text-(--bright-text)">1. Choose people
+                <span className="ml-2 text-xs font-normal text-(--text-muted)">{giveUsers.length} selected — you can include yourself</span></div>
+              <input className={`${input} w-full`} placeholder="Search usernames…" value={achSearch}
+                onChange={(e) => setAchSearch(e.target.value)} />
+              <div className="mt-2 flex flex-wrap gap-1.5" style={{ maxHeight: 180, overflowY: "auto" }}>
+                {achUsers.filter((u) => u.username.toLowerCase().includes(achSearch.trim().toLowerCase())).map((u) => {
+                  const on = giveUsers.includes(u.username);
+                  return (
+                    <button key={u.username} onClick={() => setGiveUsers(on
+                      ? giveUsers.filter((x) => x !== u.username) : [...giveUsers, u.username])}
+                      className="flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold"
+                      style={on ? { background: "linear-gradient(90deg, var(--accent), var(--accent-2))", color: "#fff",
+                        borderColor: "transparent", boxShadow: "0 2px 10px var(--accent-glow)" }
+                        : { borderColor: "var(--border-4)", color: "var(--text)" }}>
+                      <span className="h-2 w-2 rounded-full" style={{ background: u.color }} />
+                      {u.username}{u.username === me.username ? " (you)" : ""}
+                    </button>
+                  );
+                })}
+                {!achUsers.length && <span className="text-xs text-(--text-muted)">Loading accounts…</span>}
+              </div>
+            </div>
+            <div className={`${card} mb-4`} style={panelStyle}>
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                <span className="text-sm font-semibold text-(--bright-text)">2. Choose achievements</span>
+                <span className="text-xs text-(--text-muted)">{giveIds.length}/50 selected</span>
+                <span className="ml-auto flex gap-2">
+                  <button className={btn} onClick={() => setGiveIds(ACHIEVEMENTS.map((a) => a.id))}>Select All</button>
+                  <button className={btn} onClick={() => setGiveIds([])}>Clear</button>
+                </span>
+              </div>
+              <div className="grid gap-1.5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", maxHeight: 360, overflowY: "auto" }}>
+                {ACHIEVEMENTS.map((a) => {
+                  const on = giveIds.includes(a.id);
+                  return (
+                    <button key={a.id} onClick={() => setGiveIds(on
+                      ? giveIds.filter((x) => x !== a.id) : [...giveIds, a.id])}
+                      className="flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left text-xs"
+                      style={on ? { borderColor: "var(--accent)", background: "var(--bg-3)",
+                        boxShadow: "0 0 0 1px var(--accent), 0 4px 14px var(--accent-glow)" }
+                        : { borderColor: "var(--border-4)" }}>
+                      <img src={badgeUrl(a.id)} alt="" className="h-7 w-7 shrink-0 rounded-full" />
+                      <span><span className="block font-semibold text-(--bright-text)">{a.title}</span>
+                        <span className="text-(--text-muted)">{a.description}</span></span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <button className={`${btn} flex items-center gap-1.5 px-5 py-2.5`} style={glowBtn}
+              disabled={giving || !giveUsers.length || !giveIds.length}
+              onClick={async () => {
+                setGiving(true);
+                try {
+                  const r = await adminFetch<any>("/api/admin/give-achievements", {
+                    method: "POST",
+                    body: JSON.stringify({ usernames: giveUsers, achievementIds: giveIds }),
+                  });
+                  const added = (r.given as any[]).reduce((n, g) => n + g.added.length, 0);
+                  setMsg(`Gave ${giveIds.length} achievement${giveIds.length === 1 ? "" : "s"} to ${giveUsers.join(", ")}`
+                    + (added ? " — they get the popup live" : " — they already had them"));
+                  setError(""); setGiveIds([]);
+                } catch (e) { setError(String((e as Error).message)); }
+                finally { setGiving(false); }
+              }}>
+              <Trophy size={14} />{giving ? "Giving…" : `Give ${giveIds.length || ""} achievement${giveIds.length === 1 ? "" : "s"}`}
+            </button>
+          </div>
+        )}
+
+        {shownSection === "Commands" && (
           <div className="max-w-2xl">
             <div className={`${card} mb-4`} style={panelStyle}>
               <div className="mb-2 text-xs font-semibold text-(--text-muted)">Preview — this is what everyone online sees</div>

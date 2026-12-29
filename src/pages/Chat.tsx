@@ -77,7 +77,6 @@ import {
   type Track,
   type MusicCommand,
   type PartyCommand,
-  type PartyRoster,
   PARTY_INVITE_KEY,
   MUSIC_RECENT_KEY,
 } from "../lib/music";
@@ -910,6 +909,57 @@ interface SharePlaylist {
   id: string;
   name: string;
   tracks: Track[];
+}
+
+// Music sharing rides in normal message content: the Worker stores only
+// content/imageUrl (no trackShare fields), so a share is a human line plus a
+// marker line the message row turns back into a card. No backend change.
+const TRACK_SHARE_MARKER = "[[flame-track:";
+const PLAYLIST_SHARE_MARKER = "[[flame-playlist:";
+
+function encodeTrackShare(t: Track): string {
+  const track = {
+    id: t.id,
+    title: String(t.title ?? "").slice(0, 200),
+    artist: String(t.artist ?? "").slice(0, 200),
+    artwork: String(t.artwork ?? "").slice(0, 500),
+    duration: Number(t.duration) || 0,
+    ...(t.artistId ? { artistId: t.artistId } : {}),
+    ...(t.albumId ? { albumId: t.albumId } : {}),
+    ...(t.album ? { album: String(t.album).slice(0, 200) } : {}),
+    ...(t.source ? { source: t.source } : {}),
+  };
+  return `🎵 ${track.title} — ${track.artist}\n${TRACK_SHARE_MARKER}${JSON.stringify(track)}]]`;
+}
+
+function encodePlaylistShare(id: string, name: string): string {
+  return `🎵 Shared playlist: ${name.slice(0, 200)}\n${PLAYLIST_SHARE_MARKER}${JSON.stringify({ id })}]]`;
+}
+
+function parseShareContent(content: string | null | undefined): {
+  text: string;
+  track: Track | null;
+  playlistId: string | null;
+} {
+  const raw = content ?? "";
+  for (const [marker, kind] of [
+    [TRACK_SHARE_MARKER, "track"],
+    [PLAYLIST_SHARE_MARKER, "playlist"],
+  ] as const) {
+    const at = raw.lastIndexOf(marker);
+    if (at < 0 || !raw.endsWith("]]")) continue;
+    try {
+      const data = JSON.parse(raw.slice(at + marker.length, -2));
+      const text = raw.slice(0, at).trimEnd();
+      if (kind === "track" && data && typeof data.title === "string")
+        return { text, track: data as Track, playlistId: null };
+      if (kind === "playlist" && data && typeof data.id === "string")
+        return { text, track: null, playlistId: data.id };
+    } catch {
+      /* not a share marker; show the message as typed */
+    }
+  }
+  return { text: raw, track: null, playlistId: null };
 }
 
 const QUICK_REACTIONS = ["👍", "❤️", "😂", "🔥", "🎉", "👀", "😭", "🙏"];
@@ -2196,16 +2246,18 @@ const MessageRow = memo(function MessageRow({
   const [pickerMounted, setPickerMounted] = useState(false);
   if (pickerOpen && !pickerMounted) setPickerMounted(true);
   const badges = useMemo(() => metaBadges ?? parseBadges(m.badges), [metaBadges, m.badges]);
+  const share = useMemo(() => parseShareContent(m.content), [m.content]);
+  const sharedPlaylistId = m.sharedPlaylistId ?? share.playlistId;
   const body = useMemo(
     () =>
       renderContent(
-        m.content,
+        share.text,
         usernames,
         actions.openProfile,
         !!m.mentionsEveryone,
         !!m.mentionsStaff,
       ),
-    [m.content, usernames, actions, m.mentionsEveryone, m.mentionsStaff],
+    [share.text, usernames, actions, m.mentionsEveryone, m.mentionsStaff],
   );
   return (
     <div
@@ -2303,7 +2355,7 @@ const MessageRow = memo(function MessageRow({
               {replyUsername ?? "message"}
             </span>
             <span className="truncate opacity-80">
-              {replyContent || "Jump to message"}
+              {parseShareContent(replyContent).text || "Jump to message"}
             </span>
           </button>
         )}
@@ -2335,7 +2387,7 @@ const MessageRow = memo(function MessageRow({
           // it from loading to result stamps editedAt — without the
           // card check that renders an empty line reading "(edited)"
           // above a message nobody edited.
-          !m.playJson && (m.content || (m.editedAt && !m.linkCheckJson)) && (
+          !m.playJson && (share.text || (m.editedAt && !m.linkCheckJson)) && (
             <p className="whitespace-pre-wrap break-words text-sm text-(--text)">
               {body}
               {m.editedAt && (
@@ -2367,14 +2419,16 @@ const MessageRow = memo(function MessageRow({
             />
           </button>
         )}
-        {m.trackShareJson && (
+        {(m.trackShareJson || share.track) && (
           <>
             {(() => {
-              let parsed: Track | null = null;
-              try {
-                parsed = JSON.parse(m.trackShareJson);
-              } catch {
-                parsed = null;
+              let parsed: Track | null = share.track;
+              if (!parsed && m.trackShareJson) {
+                try {
+                  parsed = JSON.parse(m.trackShareJson);
+                } catch {
+                  parsed = null;
+                }
               }
               if (!parsed) return null;
               const track = parsed;
@@ -2433,9 +2487,9 @@ const MessageRow = memo(function MessageRow({
           <CasinoCard json={m.casinoJson} messageId={m.id} meId={meId} authHeaders={authHeaders} />
         )}
         {m.playJson && <PlayCard json={m.playJson} onOpen={actions.openPlay} onThread={actions.openThread} />}
-        {m.sharedPlaylistId && (
+        {sharedPlaylistId && (
           <SharedPlaylistCard
-            playlistId={m.sharedPlaylistId}
+            playlistId={sharedPlaylistId}
             authHeaders={authHeaders}
             onSave={actions.savePlaylist}
             saved={savedShare}
@@ -5040,11 +5094,7 @@ export default function Chat({
   }, []);
 
   const sendShare = useCallback(
-    async (share: {
-      trackShare?: Record<string, unknown>;
-      sharedPlaylistId?: string;
-      partyInvite?: Record<string, unknown>;
-    }) => {
+    async (share: { content: string }) => {
       if (!base) return;
       const replyToId = replyingTo?.id;
       setShowShare(false);
@@ -5053,7 +5103,7 @@ export default function Chat({
         const res = await fetch(`${base}/messages`, {
           method: "POST",
           headers: { ...authHeaders, "Content-Type": "application/json" },
-          body: JSON.stringify({ ...share, replyToId }),
+          body: JSON.stringify({ content: share.content, replyToId }),
         });
         if (res.ok) {
           const msg: ChatMessage = await res.json();
@@ -5107,7 +5157,8 @@ export default function Chat({
     if (!isFlameHostAvailable()) return;
     const cmd: MusicCommand = { type: "flame:music:play", track, queue: [track] };
     try {
-      window.parent.postMessage(cmd, "*");
+      window.postMessage(cmd, "*");
+      if (window.parent !== window) window.parent.postMessage(cmd, "*");
     } catch {
       
     }
@@ -5122,21 +5173,6 @@ export default function Chat({
       
     }
   }, []);
-
-  const [partyRoster, setPartyRoster] = useState<PartyRoster | null>(null);
-  useEffect(() => {
-    if (!isFlameHostAvailable()) return;
-    const handler = (e: MessageEvent) => {
-      const data = e.data as
-        | { type?: string; roster?: PartyRoster | null }
-        | undefined;
-      if (data?.type !== "flame:party:state") return;
-      setPartyRoster(data.roster ?? null);
-    };
-    window.addEventListener("message", handler);
-    dispatchParty({ type: "flame:party:request-state" });
-    return () => window.removeEventListener("message", handler);
-  }, [dispatchParty]);
 
   
   
@@ -6359,9 +6395,9 @@ export default function Chat({
             pickerOpen={reactingTo === m.id}
             usernames={m.content?.includes("@") ? usernameSet : NO_USERNAMES}
             pollRefreshKey={m.pollId ? (pollRefresh[m.pollId] ?? 0) : 0}
-            savedShare={!!m.sharedPlaylistId && savedPlaylistShares.has(m.sharedPlaylistId)}
-            trackAddMenu={m.trackShareJson ? trackAddMenu : null}
-            sharePlaylists={m.trackShareJson && trackAddMenu ? sharePlaylists : NO_PLAYLISTS}
+            savedShare={(() => { const pid = m.sharedPlaylistId ?? parseShareContent(m.content).playlistId; return !!pid && savedPlaylistShares.has(pid); })()}
+            trackAddMenu={m.trackShareJson || parseShareContent(m.content).track ? trackAddMenu : null}
+            sharePlaylists={(m.trackShareJson || parseShareContent(m.content).track) && trackAddMenu ? sharePlaylists : NO_PLAYLISTS}
             meId={meId}
             reactorMeta={m.reactions?.length ? userMeta : NO_META}
             authHeaders={authHeaders}
@@ -7831,35 +7867,7 @@ export default function Chat({
                 </span>
               </div>
               <div className="flex-1 overflow-y-auto p-2">
-                {partyRoster && (
-                  <>
-                    <p className="px-1 py-1 text-[10px] font-semibold uppercase tracking-wide text-(--text-muted)">
-                      Listening party
-                    </p>
-                    <button
-                      onClick={() => {
-                        void sendShare({
-                          partyInvite: {
-                            partyId: partyRoster.id,
-                            hostName:
-                              partyRoster.members.find(
-                                (m) => m.userId === partyRoster.hostId,
-                              )?.username ?? me?.username ?? "Someone",
-                          },
-                        });
-                      }}
-                      className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm text-(--text) hover:bg-(--bg-2) hover:text-(--bright-text)"
-                    >
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-(--bg-2)">
-                        <Users size={14} className="text-(--text-muted)" />
-                      </div>
-                      <span className="min-w-0 flex-1 truncate">
-                        Invite to the party ({partyRoster.members.length} listening)
-                      </span>
-                    </button>
-                  </>
-                )}
-                {sharePlaylists.length === 0 && shareRecent.length === 0 && !partyRoster ? (
+                {sharePlaylists.length === 0 && shareRecent.length === 0 ? (
                   <p className="py-6 text-center text-xs text-(--text-muted)">
                     Nothing to share yet — play a song or make a playlist first.
                   </p>
@@ -7873,7 +7881,7 @@ export default function Chat({
                         {sharePlaylists.map((p) => (
                           <button
                             key={p.id}
-                            onClick={() => sendShare({ sharedPlaylistId: p.id })}
+                            onClick={() => sendShare({ content: encodePlaylistShare(p.id, p.name) })}
                             className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm text-(--text) hover:bg-(--bg-2) hover:text-(--bright-text)"
                           >
                             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-(--bg-2)">
@@ -7896,12 +7904,7 @@ export default function Chat({
                           <button
                             key={t.id}
                             onClick={() =>
-                              sendShare({
-                                trackShare: t as unknown as Record<
-                                  string,
-                                  unknown
-                                >,
-                              })
+                              sendShare({ content: encodeTrackShare(t) })
                             }
                             className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm text-(--text) hover:bg-(--bg-2) hover:text-(--bright-text)"
                           >

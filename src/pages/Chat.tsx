@@ -89,7 +89,6 @@ const ChannelSettings = lazy(() => import("../components/ChannelSettings"));
 const ModTools = lazy(() => import("../components/ModTools"));
 const ModRecord = lazy(() => import("../components/ModRecord"));
 import type { ChannelLike } from "../components/ChannelSettings";
-import { ActivityInline } from "../components/ActivityBadge";
 import VoiceModMenu from "../components/VoiceModMenu";
 import ContextMenu, { type MenuEntry } from "../components/ContextMenu";
 import { COUNT_BADGE } from "../lib/ui";
@@ -107,14 +106,6 @@ import { type EquippedMap, invalidateEquipped, setEquipped } from "../lib/equipp
 import { cardBannerStyle, cardSurface, parseCardGradient } from "../lib/cardSurface";
 import { PopoverDisplayName, ProfileCardShell } from "../components/ProfileCard";
 import { safeArtworkUrl } from "../lib/artwork";
-import {
-  PUBLIC_ACTIVITY_POLL_MS,
-  activeFirst,
-  fetchActivities,
-  fetchPublicActivities,
-  useActivityRevision,
-} from "../lib/activity";
-import { useVisiblePoll } from "../hooks/useVisiblePoll";
 import { pollWhileShown, watchShown } from "../lib/chatShownPoll";
 import { fetchRowsAfter } from "../lib/chatGapFill";
 import { typersIn } from "../lib/chatTyping";
@@ -2549,10 +2540,6 @@ const MemberRow = memo(function MemberRow({
             className="shrink-0 gap-0.5 [&_span]:px-1 [&_span]:py-0 [&_span]:text-[9px]"
           />
         </span>
-        {/* No token: a row remounts whenever someone comes online, and its own
-            fetch made every chat tab ask at once. The sidebar's shared
-            snapshot and friends' pushes fill this in. */}
-        {isOnline ? <ActivityInline userId={m.id} /> : null}
       </span>
     </button>
   );
@@ -2584,15 +2571,7 @@ const MembersSidebar = memo(function MembersSidebar({
   onOpenProfile: (username: string) => void;
   onCloseMobile: () => void;
 }) {
-  // The list puts people with a status first (activeFirst below); this
-  // re-sorts it when statuses change.
-  const revision = useActivityRevision();
   const rootRef = useRef<HTMLElement>(null);
-  // Strangers' statuses are never pushed. One shared snapshot a minute while
-  // this list is on screen replaced a request per newly online id from every
-  // chat tab.
-  useEffect(() => fetchPublicActivities(token), [token]);
-  useVisiblePoll(() => fetchPublicActivities(token), PUBLIC_ACTIVITY_POLL_MS, rootRef);
   const { onlineGroups } = useMemo(() => {
     const onlineList = members.filter((m) => online.has(m.id));
 
@@ -2620,12 +2599,7 @@ const MembersSidebar = memo(function MembersSidebar({
     return { onlineGroups };
   }, [members, online, topRoles]);
 
-  const sortedGroups = useMemo(() => {
-    // activeFirst reads a module-level store the memo cannot see; the revision
-    // is what says it changed.
-    void revision;
-    return onlineGroups.map((g) => ({ ...g, rows: activeFirst(g.rows) }));
-  }, [onlineGroups, revision]);
+  const sortedGroups = onlineGroups;
 
   const row = (m: Member, isOnline: boolean) => (
     <MemberRow
@@ -2804,17 +2778,6 @@ export default function Chat({
   );
   const [friendQuery, setFriendQuery] = useState("");
   const [friendAddState, setFriendAddState] = useState("");
-  useEffect(() => {
-    const token = getSessionToken();
-    if (!token) return;
-    const ids: string[] = [];
-    for (const f of friends) ids.push(f.user.id);
-    // Your own status is pushed only when it changes, so after a reload it
-    // comes from here (the public snapshot leaves out a friends-only one).
-    if (me?.id) ids.push(me.id);
-    if (!ids.length) return;
-    void fetchActivities(token, Array.from(new Set(ids)));
-  }, [friends, me?.id]);
   const [myPerms, setMyPerms] = useState(0);
   const [mediaRevoked, setMediaRevoked] = useState(false);
   // pollId -> bump counter. A poll_update carries the total and the closed
@@ -7080,10 +7043,6 @@ export default function Chat({
                           <span className="w-full truncate text-(--text)">
                             {f.user.display || f.user.username}
                           </span>
-                          <ActivityInline
-                            userId={f.user.id}
-                            sessionToken={token}
-                          />
                         </span>
                       </button>
                       {dmCanMessage && (
@@ -8436,13 +8395,6 @@ export default function Chat({
                     </div>
                   )}
 
-                  <div className="mt-3 flex min-w-0">
-                    <ActivityInline
-                      userId={profile.id}
-                      sessionToken={token}
-                      listenAlong
-                    />
-                  </div>
 
                   {can(myPerms, PERMISSIONS.MANAGE_ROLES) &&
                     allRoles.length > 0 && (

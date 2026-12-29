@@ -37,8 +37,7 @@ import { SCHEME } from "../lib/internalPages";
 import { readJson, writeJson } from "../lib/storage";
 import { copyText } from "../lib/clipboard";
 import { recordAiMessage } from "../lib/achievements";
-import { chatModel, DEFAULT_AI_MODEL } from "../lib/aiModels";
-import ModelSelect from "../components/ModelSelect";
+import { DEFAULT_AI_MODEL } from "../lib/aiModels";
 import type { LatticeStatus } from "../v2/Lattice";
 
 // Fern's loader. Lazy and behind the build-time global, so Flame's bundle
@@ -62,7 +61,7 @@ const TITLE_BASE = "/api/ai/title";
 // What was in the box when a signed-out send went to sign in. Flame leaves
 // this page for the sign-in one, so it is put back when the page returns.
 let heldDraft = "";
-// Everyone's model. Staff may pick another per chat (src/lib/aiModels.ts).
+// No model picker: the backend picks a random model per request.
 const MODEL = DEFAULT_AI_MODEL;
 const MAX_CONTEXT = 15;
 const STORAGE_KEY = "flame_chats";
@@ -797,7 +796,6 @@ export default function Assistant() {
           body: JSON.stringify({
             // Says this build can show the day's puzzle (lib/check.ts).
             chk: "",
-            model: chatModel(chat.model, isUnlimited),
             messages: [...historySlice, currentUserMessage],
             // The browser's id: accounts on one browser share a ceiling,
             // and a build on another origin has no cookie to carry it.
@@ -1048,18 +1046,6 @@ export default function Assistant() {
     startAiResponse,
     limitReached,
   ]);
-
-  // Staff only: the picker sets the open chat's model, and a new chat starts
-  // with it. With no chat open, picking one makes one.
-  const setChatModel = (model: string) => {
-    if (!activeChat) {
-      const chat = createChat(model);
-      persistChats([chat, ...chats]);
-      setActiveChatId(chat.id);
-      return;
-    }
-    persistChats(chats.map((c) => (c.id === activeChat.id ? { ...c, model } : c)));
-  };
 
   const toggleRail = () => {
     setRailOpen(!railOpen);
@@ -1850,9 +1836,6 @@ export default function Assistant() {
                   onPaste={handlePaste}
                 />
                 <div className="asst-input-actions">
-                  {isUnlimited && (
-                    <ModelSelect value={chatModel(activeChat?.model, true)} onChange={setChatModel} />
-                  )}
                   <motion.button
                     whileHover={{ scale: 1.05}}
                     whileTap={{ scale: 0.95 }}

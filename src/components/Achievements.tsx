@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { appRoot } from "../lib/app-root";
 import { X } from "lucide-react";
 import {
   ACHIEVEMENTS,
@@ -104,8 +106,15 @@ export function AchievementPopup() {
     setCurrent(null);
     closePopup();
   };
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4" onClick={close}>
+  // Portaled to the app root with inline centering: a transformed or
+  // blurred shell ancestor re-anchors fixed positioning, which left the
+  // popup off-center.
+  return createPortal(
+    <div
+      className="fixed inset-0 flex items-center justify-center bg-black/60 p-4"
+      style={{ position: "fixed", inset: 0, zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center" }}
+      onClick={close}
+    >
       <div
         className="relative w-full max-w-xs rounded-2xl border border-(--border-4) bg-(--bg-1) p-6 text-center"
         onClick={(e) => e.stopPropagation()}
@@ -130,6 +139,7 @@ export function AchievementPopup() {
         <p className="text-base font-semibold text-(--bright-text)">{current.title}</p>
         <p className="mt-1 text-sm text-(--text-muted)">{current.description}</p>
       </div>
-    </div>
+    </div>,
+    appRoot(),
   );
 }

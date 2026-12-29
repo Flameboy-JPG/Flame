@@ -101,7 +101,7 @@ type Stats = {
   lastDay: string;
   catalogTotal: number;
 };
-type State = { unlocked: Record<string, number>; stats: Stats };
+type State = { unlocked: Record<string, number>; seen: string[]; stats: Stats };
 
 const emptyStats = (): Stats => ({
   seconds: 0, smashSeconds: 0, songs: 0, chat: 0, websites: [], games: [],
@@ -117,17 +117,32 @@ function load(user = currentUser): State {
     const raw = localStorage.getItem(keyFor(user));
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<State>;
+      const unlocked = parsed.unlocked ?? {};
       return {
-        unlocked: parsed.unlocked ?? {},
+        unlocked,
+        // Migration: anything already unlocked before seen-tracking existed
+        // counts as seen, so its popup never fires again.
+        seen: parsed.seen ?? Object.keys(unlocked),
         stats: { ...emptyStats(), ...(parsed.stats ?? {}) },
       };
     }
   } catch { /* corrupted storage starts fresh */ }
-  return { unlocked: {}, stats: emptyStats() };
+  return { unlocked: {}, seen: [], stats: emptyStats() };
 }
 function writeLocal(state: State, user = currentUser) {
   try { localStorage.setItem(keyFor(user), JSON.stringify(state)); } catch { /* full/blocked */ }
   window.dispatchEvent(new CustomEvent("flame:achievements"));
+}
+const seenKeyFor = (user: string) => `flame-achievements-seen:${user.toLowerCase()}`;
+function loadSeen(user = currentUser): Set<string> {
+  try {
+    const raw = localStorage.getItem(seenKeyFor(user));
+    if (raw) return new Set(JSON.parse(raw) as string[]);
+  } catch { /* fall through */ }
+  return new Set(load(user).seen);
+}
+function persistSeen(seen: Set<string>, user = currentUser) {
+  try { localStorage.setItem(seenKeyFor(user), JSON.stringify([...seen])); } catch { /* blocked */ }
 }
 let lastUnlockedCount = -1;
 function save(state: State, user = currentUser) {
@@ -148,6 +163,7 @@ function scheduleSync(delay: number) {
 function mergeInto(mine: State, other: Partial<State>) {
   for (const [id, at] of Object.entries(other.unlocked ?? {}))
     if (!mine.unlocked[id] || at < mine.unlocked[id]) mine.unlocked[id] = at;
+  mine.seen = [...new Set([...mine.seen, ...(other.seen ?? []), ...Object.keys(mine.unlocked)])];
   const a = { ...emptyStats(), ...(other.stats ?? {}) }, b = mine.stats;
   b.seconds = Math.max(a.seconds, b.seconds);
   b.smashSeconds = Math.max(a.smashSeconds, b.smashSeconds);
@@ -176,7 +192,9 @@ async function syncNow() {
     if (user !== currentUser) return;
     const mine = load(user);
     mergeInto(mine, remote); // silent: popups already fired where earned
-    evaluate(mine);
+    evaluate(mine, false);
+    mine.seen = [...new Set([...mine.seen, ...Object.keys(mine.unlocked)])];
+    persistSeen(new Set(mine.seen), user);
     writeLocal(mine, user);
   } catch { /* offline: local state stands, next save retries */ }
   finally { syncInFlight = false; }
@@ -192,7 +210,9 @@ async function loadFromServer() {
       if (user !== currentUser) return;
       const mine = load(user);
       mergeInto(mine, remote);
-      evaluate(mine);
+      evaluate(mine, false);
+      mine.seen = [...new Set([...mine.seen, ...Object.keys(mine.unlocked)])];
+      persistSeen(new Set(mine.seen), user);
       writeLocal(mine, user);
     }
   } catch { /* offline fallback */ }
@@ -230,10 +250,19 @@ export function closePopup() {
 }
 
 function grant(state: State, id: string, popup = true) {
-  if (state.unlocked[id]) return;
+  const seen = loadSeen();
+  if (state.unlocked[id]) {
+    if (!seen.has(id)) { seen.add(id); persistSeen(seen); }
+    if (!state.seen.includes(id)) state.seen.push(id);
+    return;
+  }
   state.unlocked[id] = Date.now();
-  // No popup for Welcome or the final Freebee/Ultimate Flame.
-  if (popup && id !== "welcome" && id !== "freebee") {
+  const alreadySeen = seen.has(id) || state.seen.includes(id);
+  seen.add(id);
+  persistSeen(seen); // before any refresh can re-fire this popup
+  if (!state.seen.includes(id)) state.seen.push(id);
+  // No popup for Welcome, the final Freebee, or anything already seen.
+  if (popup && !alreadySeen && id !== "welcome" && id !== "freebee") {
     const def = ACHIEVEMENTS.find((a) => a.id === id);
     if (def) {
       popupQueue.push(def);
@@ -242,9 +271,9 @@ function grant(state: State, id: string, popup = true) {
   }
 }
 
-function evaluate(state: State) {
+function evaluate(state: State, popup = true) {
   const s = state.stats;
-  const at = (cond: boolean, id: string) => { if (cond) grant(state, id); };
+  const at = (cond: boolean, id: string) => { if (cond) grant(state, id, popup); };
   at(s.smashSeconds > 0, "smashkarts-player");
   at(s.smashSeconds >= 7200, "smashkarts-grinder");
   at(s.smashSeconds >= 10800, "smashkarts-pro");
@@ -265,7 +294,7 @@ function evaluate(state: State) {
   at(s.friends >= 5, "friends-5"); at(s.friends >= 20, "friends-20");
   // Freebee/Ultimate Flame: all other 49 unlocked.
   if (ACHIEVEMENTS.every((a) => a.id === "freebee" || state.unlocked[a.id]))
-    grant(state, "freebee");
+    grant(state, "freebee", popup);
 }
 
 function update(fn: (state: State) => void) {
@@ -276,7 +305,15 @@ function update(fn: (state: State) => void) {
 }
 
 export function unlockedIdsFor(username: string): Set<string> {
-  return new Set(Object.keys(load(username).unlocked));
+  const state = load(username);
+  const ids = new Set([...Object.keys(state.unlocked), ...state.seen, ...loadSeen(username)]);
+  // Progress earned before sign-in resolved lives under the guest key;
+  // it is the signed-in user's own, so count it on their profile.
+  if (username.toLowerCase() === currentUser && currentUser !== "guest") {
+    const guest = load("guest");
+    for (const id of [...Object.keys(guest.unlocked), ...guest.seen, ...loadSeen("guest")]) ids.add(id);
+  }
+  return new Set([...ids].filter((id) => ACHIEVEMENTS.some((a) => a.id === id)));
 }
 export function achievementCount(username: string): number {
   const ids = unlockedIdsFor(username);
@@ -336,6 +373,7 @@ export function initAchievements() {
       const mine = load(user);
       mergeInto(mine, load("guest"));
       currentUser = user;
+      persistSeen(new Set([...loadSeen(user), ...loadSeen("guest"), ...mine.seen]), user);
       grant(mine, "welcome", false);
       grant(mine, "official-member");
       evaluate(mine);

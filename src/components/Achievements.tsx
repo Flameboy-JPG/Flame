@@ -5,7 +5,9 @@ import {
   SPECIAL_ACHIEVEMENTS,
   badgeUrl,
   closePopup,
+  fetchAchievementsFor,
   nextPopup,
+  remoteUnlockedFor,
   unlockedIdsFor,
   type AchievementDef,
 } from "../lib/achievements";
@@ -39,13 +41,15 @@ export function AchievementsSection({ username }: { username: string }) {
     window.addEventListener("flame:achievements", on);
     window.addEventListener("flame:achievement-popup", on);
     window.addEventListener("storage", on);
+    void fetchAchievementsFor(username);
     return () => {
       window.removeEventListener("flame:achievements", on);
       window.removeEventListener("flame:achievement-popup", on);
       window.removeEventListener("storage", on);
     };
-  }, []);
+  }, [username]);
   const unlocked = unlockedIdsFor(username);
+  for (const id of remoteUnlockedFor(username) ?? []) unlocked.add(id);
   const count = ACHIEVEMENTS.filter((a) => unlocked.has(a.id)).length;
   const lower = username.toLowerCase();
   const special =

@@ -1,7 +1,10 @@
-// Flame achievements — localStorage only, no backend.
+// Flame achievements — localStorage first, synced to Cloudflare (D1 via
+// /api/achievements/me) when signed in. Local stays the offline fallback;
+// merges are union/max so no device can erase another's progress.
 // State is keyed by username (lowercase); guests use "guest" and their
 // progress merges into the account on first sign-in on this device.
 import { getMe } from "./me";
+import { authHeaders, getSessionToken } from "./session";
 import { assetUrl } from "./assetUrl";
 
 export type AchievementDef = {
@@ -122,9 +125,94 @@ function load(user = currentUser): State {
   } catch { /* corrupted storage starts fresh */ }
   return { unlocked: {}, stats: emptyStats() };
 }
-function save(state: State, user = currentUser) {
+function writeLocal(state: State, user = currentUser) {
   try { localStorage.setItem(keyFor(user), JSON.stringify(state)); } catch { /* full/blocked */ }
   window.dispatchEvent(new CustomEvent("flame:achievements"));
+}
+let lastUnlockedCount = -1;
+function save(state: State, user = currentUser) {
+  writeLocal(state, user);
+  const count = Object.keys(state.unlocked).length;
+  // Unlocks sync fast; plain progress (the 5s timer) syncs on the throttle.
+  scheduleSync(count !== lastUnlockedCount ? 1000 : 15000);
+  lastUnlockedCount = count;
+}
+
+// --- Cloudflare sync ---
+let syncTimer: ReturnType<typeof setTimeout> | null = null;
+let syncInFlight = false;
+function scheduleSync(delay: number) {
+  if (currentUser === "guest" || !getSessionToken() || syncTimer) return;
+  syncTimer = setTimeout(() => { syncTimer = null; void syncNow(); }, delay);
+}
+function mergeInto(mine: State, other: Partial<State>) {
+  for (const [id, at] of Object.entries(other.unlocked ?? {}))
+    if (!mine.unlocked[id] || at < mine.unlocked[id]) mine.unlocked[id] = at;
+  const a = { ...emptyStats(), ...(other.stats ?? {}) }, b = mine.stats;
+  b.seconds = Math.max(a.seconds, b.seconds);
+  b.smashSeconds = Math.max(a.smashSeconds, b.smashSeconds);
+  b.songs = Math.max(a.songs, b.songs);
+  b.chat = Math.max(a.chat, b.chat);
+  b.gamePlays = Math.max(a.gamePlays, b.gamePlays);
+  b.friends = Math.max(a.friends, b.friends);
+  b.streak = Math.max(a.streak, b.streak);
+  b.catalogTotal = Math.max(a.catalogTotal, b.catalogTotal);
+  b.websites = [...new Set([...a.websites, ...b.websites])];
+  b.games = [...new Set([...a.games, ...b.games])];
+  b.parts = [...new Set([...a.parts, ...b.parts])];
+  b.sections = [...new Set([...a.sections, ...b.sections])];
+  if ((Date.parse(a.lastDay) || 0) > (Date.parse(b.lastDay) || 0)) b.lastDay = a.lastDay;
+}
+async function syncNow() {
+  if (syncInFlight || currentUser === "guest" || !getSessionToken()) return;
+  syncInFlight = true;
+  const user = currentUser;
+  try {
+    const res = await fetch("/api/achievements/me", {
+      method: "PUT", headers: authHeaders(true), body: JSON.stringify(load(user)),
+    });
+    if (!res.ok) return;
+    const remote = (await res.json()) as Partial<State>;
+    if (user !== currentUser) return;
+    const mine = load(user);
+    mergeInto(mine, remote); // silent: popups already fired where earned
+    evaluate(mine);
+    writeLocal(mine, user);
+  } catch { /* offline: local state stands, next save retries */ }
+  finally { syncInFlight = false; }
+}
+/** On sign-in: pull server state, merge with local, upload the union once. */
+async function loadFromServer() {
+  if (currentUser === "guest" || !getSessionToken()) return;
+  const user = currentUser;
+  try {
+    const res = await fetch("/api/achievements/me", { headers: authHeaders() });
+    if (res.ok) {
+      const remote = (await res.json()) as Partial<State>;
+      if (user !== currentUser) return;
+      const mine = load(user);
+      mergeInto(mine, remote);
+      evaluate(mine);
+      writeLocal(mine, user);
+    }
+  } catch { /* offline fallback */ }
+  void syncNow(); // uploads pre-Cloudflare local progress on first sync
+}
+// Other users' unlocked sets, fetched from the public endpoint.
+const remoteCache = new Map<string, Set<string>>();
+export function remoteUnlockedFor(username: string): Set<string> | null {
+  return remoteCache.get(username.toLowerCase()) ?? null;
+}
+export async function fetchAchievementsFor(username: string): Promise<void> {
+  try {
+    const res = await fetch(`/api/achievements/${encodeURIComponent(username)}`);
+    if (!res.ok) return;
+    const body = (await res.json()) as { unlocked?: Record<string, number> };
+    remoteCache.set(username.toLowerCase(),
+      new Set(Object.keys(body.unlocked ?? {}).filter((id) =>
+        ACHIEVEMENTS.some((a) => a.id === id))));
+    window.dispatchEvent(new CustomEvent("flame:achievements"));
+  } catch { /* offline: local-only view */ }
 }
 
 // Popup queue: one at a time, next shows after the current is closed.
@@ -245,27 +333,17 @@ export function initAchievements() {
     const user = me.username.toLowerCase();
     if (user !== currentUser) {
       // Merge guest progress into the account, then switch key.
-      const guest = load("guest");
       const mine = load(user);
-      mine.unlocked = { ...guest.unlocked, ...mine.unlocked };
-      const a = guest.stats, b = mine.stats;
-      b.seconds = Math.max(a.seconds, b.seconds);
-      b.smashSeconds = Math.max(a.smashSeconds, b.smashSeconds);
-      b.songs = Math.max(a.songs, b.songs);
-      b.chat = Math.max(a.chat, b.chat);
-      b.gamePlays = Math.max(a.gamePlays, b.gamePlays);
-      b.friends = Math.max(a.friends, b.friends);
-      b.websites = [...new Set([...a.websites, ...b.websites])];
-      b.games = [...new Set([...a.games, ...b.games])];
-      b.parts = [...new Set([...a.parts, ...b.parts])];
-      b.sections = [...new Set([...a.sections, ...b.sections])];
+      mergeInto(mine, load("guest"));
       currentUser = user;
       grant(mine, "welcome", false);
       grant(mine, "official-member");
       evaluate(mine);
       save(mine);
+      void loadFromServer();
     } else {
       update((s) => grant(s, "official-member"));
+      void loadFromServer();
     }
   }).catch(() => {});
 

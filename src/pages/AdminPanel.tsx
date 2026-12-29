@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   BarChart3, CalendarDays, Crown, Flame, Gamepad2, Globe, Lock, Megaphone,
-  MessageSquare, Music, Radar, ShieldCheck, Sparkles, Trophy, UserRound,
+  MessageSquare, Music, ShieldCheck, Sparkles, Trophy,
   Users, UsersRound, type LucideIcon,
 } from "lucide-react";
 import { adminFetch, fmtDuration, getAdminMe, type AdminMe } from "../lib/admin";
@@ -19,7 +19,7 @@ const statRows = (s: Stats) => [
 ] as const;
 const statIcons: LucideIcon[] = [BarChart3, MessageSquare, Sparkles, Music, Globe, Gamepad2, UsersRound, Trophy];
 const sectionIcons: Record<string, LucideIcon> = {
-  Basic: BarChart3, Roles: Crown, Profiles: Users, Security: Radar, Commands: Megaphone,
+  Basic: BarChart3, Roles: Crown, Profiles: Users, Commands: Megaphone,
 };
 const card = "rounded-2xl border border-(--border-4) bg-(--bg-1) p-4";
 const input = "rounded-lg border border-(--border-4) bg-(--bg-2) px-3 py-2 text-sm text-(--text)";
@@ -35,7 +35,6 @@ export default function AdminPanelPage() {
   const [section, setSection] = useState("Basic");
   const [basic, setBasic] = useState<any>(null);
   const [profiles, setProfiles] = useState<any[]>([]);
-  const [security, setSecurity] = useState<any[]>([]);
   const [commands, setCommands] = useState<any[]>([]);
   const [selected, setSelected] = useState<any>(null);
   const [msg, setMsg] = useState("");
@@ -53,20 +52,19 @@ export default function AdminPanelPage() {
     const load = async () => {
       try {
         if (section === "Basic") setBasic(await adminFetch("/api/admin/basic"));
-        if (section === "Profiles") setProfiles((await adminFetch<any>("/api/admin/profiles")).profiles);
-        if (section === "Security") setSecurity((await adminFetch<any>("/api/admin/security")).online);
+        if (section === "Profiles") setProfiles(((await adminFetch<any>("/api/admin/profiles")).profiles as any[]).filter((p) => !/^guest\d*$/i.test(p.username) && !/^musecheck/i.test(p.username)));
         if (section === "Commands") setCommands((await adminFetch<any>("/api/admin/commands")).commands);
         if (section === "Roles") setCfg((await adminFetch<any>("/api/admin/roles")).config);
       } catch (e) { setError(String((e as Error).message)); }
     };
     void load();
-    const t = section === "Security" || section === "Commands" ? setInterval(load, 5000) : null;
+    const t = section === "Commands" ? setInterval(load, 5000) : null;
     return () => { if (t) clearInterval(t); };
   }, [me, section]);
 
   if (!me) return <div className="p-6 text-(--text)">Loading…</div>;
   if (!me.can.panel) return <div className="p-6 text-(--text)">Admins only.</div>;
-  const sections = ["Basic", "Roles", "Profiles", "Security",
+  const sections = ["Basic", "Roles", "Profiles",
     ...(me.can.commands ? ["Commands"] : [])];
   const act = async (path: string, body: any, ok: string, method = "POST") => {
     try { await adminFetch(path, { method, body: JSON.stringify(body) }); setMsg(ok); setError(""); }
@@ -92,7 +90,7 @@ export default function AdminPanelPage() {
         </div>
         <div className="mb-4 mt-1 text-xs font-semibold" style={{ color: me.color }}>{me.role}</div>
         {sections.map((s) => {
-          const locked = (s === "Roles" && !me.can.roles) || (s === "Security" && !me.can.security);
+          const locked = s === "Roles" && !me.can.roles;
           const Icon = sectionIcons[s] ?? ShieldCheck;
           const active = section === s;
           return (
@@ -203,7 +201,7 @@ export default function AdminPanelPage() {
         {section === "Profiles" && (
           <div className="flex gap-4">
             <div className="min-w-0 flex-1">
-              <div className="mb-2 text-xs font-semibold text-(--text-muted)">{profiles.length} accounts</div>
+              <div className="mb-2 text-xs font-semibold text-(--text-muted)">Showing currently active accounts · {profiles.length} accounts</div>
               {profiles.map((p) => (
                 <button key={p.username} onClick={() => setSelected(p)}
                   className="mb-1.5 flex w-full items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-sm transition-colors"
@@ -274,41 +272,6 @@ export default function AdminPanelPage() {
           </div>
         )}
 
-        {section === "Security" && (
-          <div>
-            <p className="mb-3 flex items-center gap-2 text-sm text-(--text-muted)">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" style={{ boxShadow: "0 0 8px #10b981" }} />
-              {security.length} real {security.length === 1 ? "user" : "users"} online and what section/activity they are in. No screen capture.
-            </p>
-            <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))" }}>
-              {security.map((u) => (
-                <div key={u.username} className={card} style={panelStyle}>
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold text-black"
-                      style={{ background: u.color ?? "var(--accent)" }}>{u.username[0]?.toUpperCase()}</span>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <b className="text-(--bright-text)">{u.username}</b>
-                        <span className="rounded-full px-2 py-0.5 text-[10px] font-bold text-black" style={{ background: u.color ?? "var(--accent)" }}>{u.role}</span>
-                      </div>
-                      <div className="text-xs text-(--text-muted)">last seen {new Date(u.lastSeen).toLocaleTimeString()}</div>
-                    </div>
-                    <span className="ml-auto h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500" style={{ boxShadow: "0 0 10px #10b981" }} />
-                  </div>
-                  <div className="mt-3 rounded-xl border border-(--border-4) bg-(--bg-2) px-3 py-2 text-sm">
-                    {u.activity ? `${u.activity.kind}: ${u.activity.title}` : "No current activity reported"}
-                  </div>
-                  <div className="mt-2 text-xs text-(--text-muted)">Total time {fmtDuration(u.stats.totalSeconds)} · Messages {u.stats.messagesChatted}</div>
-                </div>
-              ))}
-            </div>
-            {!security.length && (
-              <div className={`${card} text-center text-sm text-(--text-muted)`} style={panelStyle}>
-                <UserRound size={20} className="mx-auto mb-1" />No one online right now.
-              </div>
-            )}
-          </div>
-        )}
 
         {section === "Commands" && (
           <div className="max-w-2xl">

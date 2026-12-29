@@ -1,3 +1,4 @@
+import { createContext } from "react";
 import { apiOrigin } from "./api-origin";
 import { authHeaders, getSessionToken } from "./session";
 
@@ -426,10 +427,22 @@ export function artistIdFor(track: Pick<Track, "artistId" | "artist">): Promise<
   return lookupId("artist", { name: track.artist });
 }
 
+/**
+ * True inside a shell tab. The shell provides this through context, which is
+ * deterministic at first render; the window flag below is only a fallback for
+ * framed panes, where no context crosses the frame boundary. Relying on the
+ * flag alone left Music in standalone mode (playing locally, toolbar widget
+ * on "Nothing playing") whenever the flag was not visible to its chunk.
+ */
+export const FlameHostContext = createContext(false);
+
 export function isFlameHostAvailable(): boolean {
   try {
     const host = window.parent !== window ? window.parent : window;
-    const flag = (host as Window & { __flameHost?: boolean }).__flameHost;
+    // Bracket access with a string key: the build obfuscates app chunks and
+    // can rename dot-accessed properties per chunk, so `host.__flameHost`
+    // written by the shell chunk may not be the property read here.
+    const flag = (host as unknown as Record<string, unknown>)["__flameHost"];
     return flag === true;
   } catch {
     return false;

@@ -8,6 +8,7 @@ import { gatedFetch } from "../lib/check";
 import {
   useEffect,
   useState,
+  useContext,
   useCallback,
   useRef,
   useMemo,
@@ -73,6 +74,7 @@ import {
   type PartyRoster,
   type PartyCommand,
   PARTY_INVITE_KEY,
+  FlameHostContext,
   isFlameHostAvailable,
   getPreferredStreamSource,
   setPreferredStreamSource,
@@ -3632,7 +3634,15 @@ export default function Music() {
     () => rootRef.current?.getClientRects().length === 0,
     [],
   );
-  const isEmbedded = useMemo(() => isFlameHostAvailable(), []);
+  // Context from the shell tab is deterministic; the window flag is the
+  // framed-pane fallback. State, not a mount memo, so a host that only
+  // becomes visible after mount still flips this page to shell playback
+  // instead of leaving it playing standalone under a "Nothing playing"
+  // toolbar widget.
+  const hostFromContext = useContext(FlameHostContext);
+  const [isEmbedded, setIsEmbedded] = useState(
+    () => hostFromContext || isFlameHostAvailable(),
+  );
   const dispatch = useCallback(
     (cmd: MusicCommand | PartyCommand) => {
       // Re-check at send time, not the mount-time memo: the shell flag can
@@ -3651,14 +3661,34 @@ export default function Music() {
   );
   const current = queue[index] ?? null;
 
+  // A host flag that lands after mount (framed pane, shell still booting):
+  // flip to embedded, handing a locally playing song to the shell first so
+  // the toolbar widget picks it up instead of the song just stopping.
+  useEffect(() => {
+    if (isEmbedded) return;
+    const check = () => {
+      if (!hostFromContext && !isFlameHostAvailable()) return;
+      if (current && playing) {
+        dispatch({ type: "flame:music:play", track: current, queue });
+      }
+      setIsEmbedded(true);
+    };
+    check();
+    const id = setInterval(check, 500);
+    return () => clearInterval(id);
+  }, [isEmbedded, hostFromContext, current, playing, queue, dispatch]);
+
   
   
   
   
   const hostAudio = useCallback((): HTMLAudioElement | undefined => {
     try {
-      return (window.parent as Window & { __flameAudio?: HTMLAudioElement })
-        .__flameAudio;
+      // String key, as in isFlameHostAvailable: dot access can be renamed
+      // per chunk by the obfuscator, the string cannot.
+      return (window.parent as unknown as Record<string, unknown>)[
+        "__flameAudio"
+      ] as HTMLAudioElement | undefined;
     } catch {
       return undefined;
     }

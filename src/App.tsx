@@ -126,6 +126,7 @@ import {
   type PartyRoster,
   type PartySyncEvent,
   SYNCED_PARTY_COMMANDS,
+  FlameHostContext,
   type ProgressStore,
   initialMusicState,
   createProgressStore,
@@ -399,10 +400,12 @@ function InternalTabApp(props: InternalTabProps) {
   // Each internal tab is its own React root, so main.tsx's boundary never sees its errors.
   return (
     <ErrorBoundary>
-      <MemoryRouter initialEntries={[props.target]}>
-        <InternalTabSync {...props} />
-        <InternalRoutes />
-      </MemoryRouter>
+      <FlameHostContext.Provider value={true}>
+        <MemoryRouter initialEntries={[props.target]}>
+          <InternalTabSync {...props} />
+          <InternalRoutes />
+        </MemoryRouter>
+      </FlameHostContext.Provider>
     </ErrorBoundary>
   );
 }
@@ -1013,7 +1016,8 @@ export default function App() {
   // checks this flag to decide shell-vs-standalone playback; set in an
   // effect it was still false, so Music played locally and the toolbar
   // widget (shell state) stayed on "Nothing playing".
-  if (typeof window !== "undefined") window.__flameHost = true;
+  if (typeof window !== "undefined")
+    (window as unknown as Record<string, unknown>)["__flameHost"] = true;
   useEffect(() => { initAchievements(); }, []);
   // Set when proxy init fails outright (service worker blocked, /sw.js
   // unreachable, transport refused). Surfaced as a banner because the failure
@@ -1249,9 +1253,9 @@ export default function App() {
   );
 
   useEffect(() => {
-    window.__flameHost = true;
+    (window as unknown as Record<string, unknown>)["__flameHost"] = true;
     return () => {
-      window.__flameHost = false;
+      (window as unknown as Record<string, unknown>)["__flameHost"] = false;
     };
   }, []);
 
@@ -1449,7 +1453,7 @@ export default function App() {
     a.style.display = "none";
     document.body.appendChild(a);
 
-    (window as Window & { __flameAudio?: HTMLAudioElement }).__flameAudio = a;
+    (window as unknown as Record<string, unknown>)["__flameAudio"] = a;
 
     const onTime = () => progressStore.set(a.currentTime);
     const onMeta = () => {

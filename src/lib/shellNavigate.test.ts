@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { navigateShell, showRewardedAgain, showRewardedOnLoad } from "./shellNavigate";
+import { navigateShell, openInBrowserShell, showRewardedAgain, showRewardedOnLoad } from "./shellNavigate";
 
 const g = globalThis as Record<string, unknown>;
 const hadWindow = "window" in g;
@@ -19,6 +19,18 @@ test("goes through the shell when there is one and skips the fallback", () => {
   });
   expect(seen).toEqual(["flame://g"]);
   expect(fell).toBe(false);
+});
+
+test("open in browser goes through the shell's browser opener, else fallback", () => {
+  const seen: string[] = [];
+  g.window = { parent: { __flameOpenInBrowser: (u: string) => void seen.push(u) } };
+  let fell = 0;
+  openInBrowserShell("https://smashkarts.io", () => void fell++);
+  expect(seen).toEqual(["https://smashkarts.io"]);
+  expect(fell).toBe(0);
+  g.window = { parent: {} };
+  openInBrowserShell("https://smashkarts.io", () => void fell++);
+  expect(fell).toBe(1);
 });
 
 test("runs the fallback when the shell has no navigate", () => {

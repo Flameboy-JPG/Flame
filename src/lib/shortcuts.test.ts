@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { SCHEME } from "./internalPages";
-import { PINNED_IDS, loadShortcuts, makeShortcut, openShortcut } from "./shortcuts";
+import { PINNED_IDS, loadShortcuts, makeShortcut, openShortcut, openShortcutInBrowser } from "./shortcuts";
 
 function withStorage(saved: string | null, run: () => void) {
   const original = globalThis.localStorage;
@@ -52,6 +52,23 @@ test("with no shell, internal goes to its route and outside to a launch", () => 
     expect(to[1]).toStartWith("/?");
     expect(to[1]).toContain("w=");
     expect(to.length).toBe(2);
+  } finally {
+    Object.assign(globalThis, { window: original });
+  }
+});
+
+test("in-browser shortcut sends its specific url to the shell browser opener", () => {
+  const original = globalThis.window;
+  const seen: string[] = [];
+  Object.assign(globalThis, {
+    window: { parent: { __flameOpenInBrowser: (u: string) => void seen.push(u) } },
+  });
+  try {
+    const to: string[] = [];
+    openShortcutInBrowser("smashkarts.io", (t) => to.push(t));
+    openShortcutInBrowser(`${SCHEME}music`, (t) => to.push(t));
+    expect(seen).toEqual(["http://smashkarts.io", `${SCHEME}music`]);
+    expect(to).toEqual([]);
   } finally {
     Object.assign(globalThis, { window: original });
   }

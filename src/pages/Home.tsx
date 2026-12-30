@@ -27,6 +27,7 @@ import {
   getFaviconUrl,
   loadShortcuts,
   openShortcut,
+  openShortcutInBrowser,
   saveShortcuts,
 } from "../lib/shortcuts";
 import { confirmDialog } from "../lib/dialog";
@@ -300,7 +301,10 @@ export default function Home({ showBar = false }: { showBar?: boolean } = {}) {
     setShortcuts((prev) => prev.filter((s) => s.id !== id));
   };
 
-  const handleShortcutClick = (url: string) => openShortcut(url, navigate);
+  // On Home (no bar) every tile and drawer app opens in the Browser tab, so
+  // Home stays put. In Browser itself the click navigates that same tab.
+  const handleShortcutClick = (url: string) =>
+    showBar ? openShortcut(url, navigate) : openShortcutInBrowser(url, navigate);
 
   const getShortcutIcon = (shortcut: Shortcut) => {
     if (!shortcut?.url) {

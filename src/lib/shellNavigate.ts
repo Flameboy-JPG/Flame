@@ -9,6 +9,15 @@ export function navigateShell(target: string, fallback: () => void): void {
   else fallback();
 }
 
+/** Like navigateShell, but the shell opens the target in its Browser tab
+ * (reusing that tab when one is open) instead of navigating the current
+ * tab, so Home stays where it is. Falls back the same way with no shell. */
+export function openInBrowserShell(target: string, fallback: () => void): void {
+  if (window.parent?.__flameOpenInBrowser)
+    window.parent.__flameOpenInBrowser(target);
+  else fallback();
+}
+
 // Ad creatives (a bad VAST in AnyClip's player) run in our window or a
 // same-origin frame and can send this tab elsewhere with no click. Our own
 // script navigations off the site call allowLeave() first; link clicks the

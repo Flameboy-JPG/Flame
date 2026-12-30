@@ -203,6 +203,9 @@ declare global {
     // Opens a new shell tab, for pages that link somewhere without leaving
     // themselves (a profile opening flame://activity).
     __flameOpenTab?: (url: string) => void;
+    // Opens a target in the Browser tab (creating it when none is open),
+    // for Home's tiles, which must not navigate the Home tab away.
+    __flameOpenInBrowser?: (url: string) => void;
     __flameHost?: boolean;
     // The live Sapphire instance. Internal pages (flame://extensions) render
     // in a detached React root and can't receive it as a prop, so App parks it
@@ -3560,10 +3563,10 @@ export default function App() {
   const activeInternalPath = activeTab?.isInternal
     ? activeTab.internalPath
     : null;
-  // Home shows no shell bar at all: the address/toolbar row (and bookmarks
-  // row under it) only appear on Browser and every other page. Tabs and the
-  // sidebar stay, so navigation is still there. Split view keeps the bar,
-  // since the other pane still needs it.
+  // Home shows no shell bars at all: the tabs strip, the address/toolbar
+  // row and the bookmarks row under it only appear on Browser and every
+  // other page. The sidebar stays, so navigation is still there. Split
+  // view keeps the bars, since the other pane still needs them.
   const hideTopBar = activeInternalPath === "home" && splitId === null;
   // Back and Forward walk a proxied frame's history, or an internal tab's own
   // router. That one says whether it has anywhere to go, so there they are
@@ -3631,6 +3634,44 @@ export default function App() {
       delete window.__flameOpenTab;
     };
   }, [openTab]);
+
+  useEffect(() => {
+    window.__flameOpenInBrowser = (raw: string) => {
+      const url = resolveUrl(raw);
+      if (!url) return;
+      const path = isInternal(url) ? getInternalPath(url) : null;
+      // Settings (and Fern's sign-in) are dialogs over the current tab, not
+      // pages to send to Browser; navigateTab already opens them as such.
+      if (
+        (!__FERN__ && path === "settings") ||
+        (__FERN_SHELL__ && path === "login")
+      ) {
+        navigateTab(raw);
+        return;
+      }
+      const browserTab = tabsRef.current.find(
+        (t) => t.internalPath === "browser",
+      );
+      if (path === "browser") {
+        if (browserTab) {
+          setActiveId(browserTab.id);
+          setInputVal(`${SCHEME}browser`);
+        } else openTab(url);
+        return;
+      }
+      if (browserTab) {
+        setActiveId(browserTab.id);
+        navigateTab(url, browserTab.id);
+      } else {
+        // No Browser tab yet: a fresh tab at the target is the Browser
+        // section showing it, and Home is untouched either way.
+        openTab(url);
+      }
+    };
+    return () => {
+      delete window.__flameOpenInBrowser;
+    };
+  }, [navigateTab, openTab]);
 
   // Login fires this after storing a token, Profile and Chat after removing
   // it. Everything here keyed on sessionToken (staff entries, the email
@@ -4051,6 +4092,7 @@ export default function App() {
           <div
             ref={tabStripRef}
             className={`shrink-0 flex items-center gap-1 px-2 pt-1.5 pb-1.5 ${LOOKED ? "bg-(--bg)" : "bg-(--bg-1) border-b border-(--border-4)"} overflow-hidden overflow-x-auto overflow-y-hidden scrollbar-none`}
+            style={hideTopBar ? { display: "none" } : undefined}
           >
             {/* popLayout takes a closing tab out of the flow with a <style> it
                 adds to document.head by default, which the shadow root never

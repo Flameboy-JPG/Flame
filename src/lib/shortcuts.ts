@@ -2,7 +2,7 @@
 // write the same saved list.
 import { SCHEME, internalRest, isInternalUrl } from "./internalPages";
 import { writeJson } from "./storage";
-import { navigateShell } from "./shellNavigate";
+import { navigateShell, openInBrowserShell } from "./shellNavigate";
 import { launchQuery } from "./assetUrl";
 
 export type Shortcut = {
@@ -106,9 +106,22 @@ export function makeShortcut(label: string, url: string, id = Date.now().toStrin
   return { id, label, url, isInternal, favicon: isInternal ? undefined : getFaviconUrl(url) };
 }
 
-export function openShortcut(url: string, navigate: (to: string) => void): void {
-  if (!url) return;
+function shortcutTarget(url: string) {
   const rest = internalRest(url);
   const rawUrl = rest !== null || url.startsWith("http") ? url : `http://${url}`;
+  return { rest, rawUrl };
+}
+
+export function openShortcut(url: string, navigate: (to: string) => void): void {
+  if (!url) return;
+  const { rest, rawUrl } = shortcutTarget(url);
   navigateShell(rawUrl, () => navigate(rest !== null ? `/${rest}` : `/?${launchQuery(rawUrl)}`));
+}
+
+/** Home's tiles: the target opens in the shell's Browser tab, so the Home
+ * tab itself is left alone. With no shell it goes where openShortcut goes. */
+export function openShortcutInBrowser(url: string, navigate: (to: string) => void): void {
+  if (!url) return;
+  const { rest, rawUrl } = shortcutTarget(url);
+  openInBrowserShell(rawUrl, () => navigate(rest !== null ? `/${rest}` : `/?${launchQuery(rawUrl)}`));
 }

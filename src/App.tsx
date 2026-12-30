@@ -3560,6 +3560,11 @@ export default function App() {
   const activeInternalPath = activeTab?.isInternal
     ? activeTab.internalPath
     : null;
+  // Home shows no shell bar at all: the address/toolbar row (and bookmarks
+  // row under it) only appear on Browser and every other page. Tabs and the
+  // sidebar stay, so navigation is still there. Split view keeps the bar,
+  // since the other pane still needs it.
+  const hideTopBar = activeInternalPath === "home" && splitId === null;
   // Back and Forward walk a proxied frame's history, or an internal tab's own
   // router. That one says whether it has anywhere to go, so there they are
   // shown disabled rather than silently doing nothing.
@@ -4274,7 +4279,10 @@ export default function App() {
             </motion.button>
           </div>
 
-          <div className={`shrink-0 relative flex items-center gap-1.5 px-2 py-1.5 ${LOOKED ? "bg-(--bg)" : "bg-(--bg-1) border-b border-(--border-4)"}`}>
+          <div
+            className={`shrink-0 relative flex items-center gap-1.5 px-2 py-1.5 ${LOOKED ? "bg-(--bg)" : "bg-(--bg-1) border-b border-(--border-4)"}`}
+            style={hideTopBar ? { display: "none" } : undefined}
+          >
             <AnimatePresence>
               {splitPicking && (
                 <motion.div
@@ -4482,7 +4490,7 @@ export default function App() {
           </div>
 
           <AnimatePresence initial={false}>
-            {bookmarks.length > 0 && (
+            {bookmarks.length > 0 && !hideTopBar && (
               <motion.div
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: "auto", opacity: 1 }}

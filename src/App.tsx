@@ -282,6 +282,9 @@ const PAGE_COMPONENTS: Record<RoutedPageId, ComponentType> = {
   // Fern's new-tab page goes with Fern's shell. Flame keeps its own under
   // the look: its wordmark in the app's face, and the shortcuts.
   home: __FERN_SHELL__ ? lazy(() => import("./v2/NewTab")) : HomePage,
+  // Browser is the homepage with the address/search bar on top; Home is the
+  // same page without it.
+  browser: () => <HomePage showBar />,
   g: GamesPage,
   music: MusicPage,
   chat: ChatPage,

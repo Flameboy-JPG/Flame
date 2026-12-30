@@ -252,7 +252,7 @@ function AddShortcutModal({
   );
 }
 
-export default function Home() {
+export default function Home({ showBar = false }: { showBar?: boolean } = {}) {
   const [splash] = useState(
     () => splashes[Math.floor(Math.random() * splashes.length)],
   );
@@ -357,6 +357,7 @@ export default function Home() {
               wallpaper sharp behind it, so under glass its tinted surfaces
               have to blur for themselves. Only the still ones: a blur on the
               moving quote cards would be re-sampled every frame. */}
+          {showBar && (
           <form
             role="search"
             className="glass-pane mt-8 mx-auto flex w-2xl max-w-[calc(100%-2rem)] items-center gap-1 rounded-[calc(var(--radius-pill,999px)+6px)] bg-(--bg-2)/80 p-2 pl-5 shadow-[0_1px_3px_rgb(0_0_0/0.6)] transition-colors focus-within:bg-(--bg-3)/70"
@@ -383,6 +384,7 @@ export default function Home() {
               <ArrowRight size={16} strokeWidth={2.2} />
             </button>
           </form>
+          )}
 
           <div className={`mt-6 ${showShortcuts ? "" : "hidden"}`}>
             <Reorder.Group

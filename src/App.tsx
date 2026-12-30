@@ -170,7 +170,7 @@ import {
 } from "./lib/taste";
 import { newDjRun, nextDjSet, type DjRun } from "./lib/dj";
 import { onSettingsChange, readSettings } from "./lib/settings";
-import { openStompTab, stompChosen } from "./lib/stompTab";
+import { mountEmbedFrame } from "./lib/embedFrame";
 import { appRoot, deepActiveElement } from "./lib/app-root";
 import { appUrl, clearLaunch, launchQuery, mediaUrl, readLaunch } from "./lib/assetUrl";
 import { ensureProxyScripts } from "./lib/proxy/scripts";
@@ -484,7 +484,7 @@ function resolveUrl(input: string): string {
   if (page?.path && !page.hidden) return `${SCHEME}${trimmed}`;
   if (!trimmed.includes(".")) return searchUrl(trimmed);
   if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://"))
-    return `http://${trimmed}`;
+    return `https://${trimmed}`;
   return trimmed;
 }
 
@@ -1036,7 +1036,7 @@ export default function App() {
     typeof import("./lib/riptide/HistoryUrlPlugin").HistoryUrlPlugin | null
   >(null);
   /** Frames requested before the Scramjet controller existed. See
-   * setupScramjetFrame and the init effect's flush. */
+   * setupEmbedFrame and the init effect's flush. */
   const pendingFrames = useRef<{ id: number; url: string }[]>([]);
   /** Per-tab retry counts while waiting for a frame container to mount. */
   const frameRetries = useRef<Record<number, number>>({});
@@ -2817,23 +2817,10 @@ export default function App() {
     [tabs, getContainer, shellLink],
   );
 
-  const setupScramjetFrame = useCallback(
-    (id: number, url: string, firstEngine = false) => {
-      // The Engine setting picks the engine for a new tab. A tab whose engine
-      // could not start is opened again here with firstEngine set.
-      const stomp = !firstEngine && stompChosen(readSettings().engine);
-      if (!stomp && !scramjetRef.current) {
-        // The worker can take many seconds to start, and this used to drop the
-        // request on the floor — leaving the tab permanently blank with no way
-        // to recover short of navigating again. Queue it for flushPendingFrames
-        // below, which runs the moment the controller exists.
-        pendingFrames.current = [
-          ...pendingFrames.current.filter((p) => p.id !== id),
-          { id, url },
-        ];
-        startProxyRef.current();
-        return;
-      }
+  // External sites open as a plain iframe embed for now. Sites that
+  // refuse framing get the embed's full-cover "coming soon" overlay.
+  const setupEmbedFrame = useCallback(
+    (id: number, url: string) => {
       const container = getContainer(id);
       if (!container) {
         // The container ref is assigned when the tab's div mounts, which can
@@ -2846,7 +2833,7 @@ export default function App() {
           return;
         }
         frameRetries.current[id] = attempts;
-        requestAnimationFrame(() => setupScramjetFrame(id, url, firstEngine));
+        requestAnimationFrame(() => setupEmbedFrame(id, url));
         return;
       }
       delete frameRetries.current[id];
@@ -2858,94 +2845,34 @@ export default function App() {
       delete internalRootRefs.current[id];
       container.innerHTML = "";
 
-      const iframe = document.createElement("iframe");
-      iframe.className = "w-full h-full border-none bg-white";
-      iframe.allowFullscreen = true;
-      fadeFrameInOnLoad(iframe);
-
-      container.appendChild(iframe);
-
-      if (stomp) {
-        const tab = openStompTab(
-          iframe,
-          {
-            start: () => setLoading(true),
-            navigate: (info) => {
-              if (!info.url) return;
-              const pageUrl = info.url;
-              setTabs((prev) =>
-                prev.map((t) =>
-                  t.id !== id
-                    ? t
-                    : {
-                        ...t,
-                        url: pageUrl,
-                        favicon: info.icon || getFavicon(pageUrl),
-                        title: info.title || safeHostname(pageUrl),
-                        isInternal: false,
-                      },
-                ),
-              );
-              setLoading(false);
-              if (activeId === id) setInputVal(pageUrl);
-            },
-          },
-          () => setupScramjetFrame(id, url, true),
-        );
-        sjFrameRefs.current[id] = tab as unknown as Frame;
-        iframeRefs.current[id] = iframe;
-        iframe.addEventListener("load", () => {
-          const type = iframe.contentDocument?.contentType;
-          if (type && !type.includes("html")) setLoading(false);
-        });
-        tab.go(url);
-        return;
-      }
-
-      const UrlWatcherPlugin = urlWatcherRef.current;
-      const HistoryUrlPlugin = historyUrlPluginRef.current;
-      if (!UrlWatcherPlugin || !HistoryUrlPlugin) return;
-      const urlWatcher = new UrlWatcherPlugin((url) => {
-        const title = safeHostname(url);
-        setTabs((prev) =>
-          prev.map((t) =>
-            t.id !== id
-              ? t
-              : {
-                  ...t,
-                  url,
-                  favicon: getFavicon(url),
-                  title,
-                  isInternal: false,
-                },
-          ),
-        );
-        setLoading(false);
-        if (activeId === id) setInputVal(url);
-        sapphireRef.current?.notifyTabUpdated(id, { status: "complete", url });
+      const handle = mountEmbedFrame(container, url, {
+        onLoading: () => setLoading(true),
+        onLoaded: (loadedUrl) => {
+          setTabs((prev) =>
+            prev.map((t) =>
+              t.id !== id
+                ? t
+                : {
+                    ...t,
+                    url: loadedUrl,
+                    favicon: getFavicon(loadedUrl),
+                    title: safeHostname(loadedUrl),
+                    isInternal: false,
+                  },
+            ),
+          );
+          setLoading(false);
+          if (activeId === id) setInputVal(loadedUrl);
+          sapphireRef.current?.notifyTabUpdated(id, {
+            status: "complete",
+            url: loadedUrl,
+          });
+        },
+        onBlocked: () => setLoading(false),
       });
-
-      const sjFrame = scramjetRef.current!.createFrame(iframe, {
-        plugins: [
-          new HistoryUrlPlugin(),
-          urlWatcher,
-          sapphireRef.current!.createPlugin(id),
-        ],
-      });
-
-      sjFrameRefs.current[id] = sjFrame;
-      iframeRefs.current[id] = iframe;
-
-      sjFrame.element.addEventListener("loadstart", () => setLoading(true));
-      // A media, image or text document: the proxy injects nothing into one,
-      // so the URL watcher never reports and loading never ended. Only those:
-      // an HTML document stays the watcher's, which keeps the frame's first,
-      // blank document and a page that is being left from ending it early.
-      iframe.addEventListener("load", () => {
-        const type = iframe.contentDocument?.contentType;
-        if (type && !type.includes("html")) setLoading(false);
-      });
-      sjFrame.go(url);
+      fadeFrameInOnLoad(handle.element);
+      sjFrameRefs.current[id] = handle as unknown as Frame;
+      iframeRefs.current[id] = handle.element;
     },
     [getContainer, activeId, releaseFrame],
   );
@@ -2976,7 +2903,7 @@ export default function App() {
         extensionHost.attachController(scramjet);
         const queued = pendingFrames.current;
         pendingFrames.current = [];
-        for (const frame of queued) setupScramjetFrame(frame.id, frame.url);
+        for (const frame of queued) setupEmbedFrame(frame.id, frame.url);
         return scramjet;
       })
       .catch((err) => {
@@ -2988,7 +2915,7 @@ export default function App() {
         throw err;
       });
     void proxyBootRef.current.catch(() => {});
-  }, [setupScramjetFrame]);
+  }, [setupEmbedFrame]);
   startProxyRef.current = startProxy;
 
   const setupExtensionNewTabFrame = useCallback(
@@ -3040,11 +2967,11 @@ export default function App() {
       queueMicrotask(() => setActiveId(id));
       sapphireRef.current?.notifyTabCreated(id);
       requestAnimationFrame(() => {
-        setupScramjetFrame(id, url);
+        setupEmbedFrame(id, url);
       });
     });
     return unsubscribe;
-  }, [setTabs, setActiveId, setupScramjetFrame]);
+  }, [setTabs, setActiveId, setupEmbedFrame]);
 
   const openTabRef = useRef<(url?: string) => void>(() => {});
 
@@ -3108,11 +3035,11 @@ export default function App() {
         });
       } else if (!internal) {
         requestAnimationFrame(() => {
-          setupScramjetFrame(id, resolved);
+          setupEmbedFrame(id, resolved);
         });
       }
     },
-    [setupScramjetFrame, setupExtensionNewTabFrame],
+    [setupEmbedFrame, setupExtensionNewTabFrame],
   );
 
   openTabRef.current = openTab;
@@ -3165,11 +3092,11 @@ export default function App() {
         existing.go(url);
       } else {
         requestAnimationFrame(() => {
-          setupScramjetFrame(id, url);
+          setupEmbedFrame(id, url);
         });
       }
     },
-    [activeId, navigateInternalTab, setupScramjetFrame],
+    [activeId, navigateInternalTab, setupEmbedFrame],
   );
 
   const initialized = useRef(false);
@@ -3360,7 +3287,7 @@ export default function App() {
     // thread), and this used to be the last statement in the chain — so the
     // whole shell sat blank for that entire time. Nothing here needs the proxy:
     // the default launch URL is internal (flame://home) and renders as a React
-    // route, and an external one queues its frame via setupScramjetFrame until
+    // route, and an external one queues its frame via setupEmbedFrame until
     // the controller shows up.
     openTab(launchUrl);
     // The launch address has done its job. Left where it is, the address bar
@@ -3526,29 +3453,9 @@ export default function App() {
       container.appendChild(iframe);
     } else if (tab.url) {
       container.innerHTML = "";
-      if (stompChosen(readSettings().engine)) {
-        const iframe = document.createElement("iframe");
-        iframe.className = "w-full h-full border-none bg-white";
-        iframe.allowFullscreen = true;
-        fadeFrameInOnLoad(iframe);
-        container.appendChild(iframe);
-        const stompTab = openStompTab(iframe, { start: () => {}, navigate: () => {} }, () => {});
-        splitSjFrameRefs.current[splitId] = stompTab as unknown as Frame;
-        stompTab.go(tab.url);
-        return;
-      }
-      const HistoryUrlPlugin = historyUrlPluginRef.current;
-      if (!HistoryUrlPlugin) return;
-      const sjFrame = scramjetRef.current?.createFrame(undefined, {
-        plugins: [new HistoryUrlPlugin()],
-      });
-      if (!sjFrame) return;
-      sjFrame.element.className = "w-full h-full border-none bg-white";
-      sjFrame.element.allowFullscreen = true;
-      fadeFrameInOnLoad(sjFrame.element);
-      container.appendChild(sjFrame.element);
-      splitSjFrameRefs.current[splitId] = sjFrame;
-      sjFrame.go(tab.url);
+      const handle = mountEmbedFrame(container, tab.url);
+      fadeFrameInOnLoad(handle.element);
+      splitSjFrameRefs.current[splitId] = handle as unknown as Frame;
     }
   }, [splitId, activeId, tabs]);
 
@@ -3612,13 +3519,9 @@ export default function App() {
   const handlePopout = () => {
     const url = activeTab?.url;
     if (!url) return;
-    // /embed, not /?w=: both keep a controller of their own (so navigations
-    // inside are proxied rather than reading as escaped popups), but /?w=
-    // reopened the entire Flame shell -- tab bar and all -- when the point of
-    // popping out is to get the page on its own.
-    const target = isInternal(url)
-      ? appUrl(`/?${launchQuery(url)}`)
-      : appUrl(`/embed?${launchQuery(url)}`);
+    // External pages are plain embeds, so popping out just opens the site
+    // itself; internal pages reopen through the shell launch URL.
+    const target = isInternal(url) ? appUrl(`/?${launchQuery(url)}`) : url;
     window.open(target, "_blank");
   };
 

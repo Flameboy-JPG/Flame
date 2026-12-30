@@ -31,8 +31,14 @@ export function normalizeWorkspaces(raw: unknown): Workspace[] {
 
 /** The addresses worth saving from the open tabs: blank new tabs are left out
  * (reopening five of them is not a workspace), and so are repeats. */
-export function addressesToSave(addresses: string[], newTabAddress: string): string[] {
-  return [...new Set(addresses.filter((a) => a && a !== newTabAddress))].slice(0, MAX_WORKSPACE_TABS);
+export function addressesToSave(
+  addresses: string[],
+  newTabAddress: string | string[],
+): string[] {
+  const blank = new Set(
+    Array.isArray(newTabAddress) ? newTabAddress : [newTabAddress],
+  );
+  return [...new Set(addresses.filter((a) => a && !blank.has(a)))].slice(0, MAX_WORKSPACE_TABS);
 }
 
 /**

@@ -24,6 +24,12 @@ test("blank new tabs and repeats are not saved", () => {
     "https://a.com",
     "flame://music",
   ]);
+  expect(
+    addressesToSave(
+      ["flame://home", "flame://browser", "https://a.com"],
+      ["flame://home", "flame://browser"],
+    ),
+  ).toEqual(["https://a.com"]);
 });
 
 test("saving adds, overwrites a taken name and refuses empty or full", () => {

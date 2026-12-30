@@ -152,7 +152,11 @@ function buildCommands(s: Shell, query: string): Command[] {
 const addressOf = (t: Shell["tabs"][number]) => (t.isInternal ? `${SCHEME}${t.internalPath}` : t.url);
 
 async function saveOpenTabs(s: Shell) {
-  const tabs = addressesToSave(s.tabs.map(addressOf), `${SCHEME}home`);
+  // Blank tabs are Home (the launch page) and Browser (a new tab).
+  const tabs = addressesToSave(s.tabs.map(addressOf), [
+    `${SCHEME}home`,
+    `${SCHEME}browser`,
+  ]);
   if (tabs.length === 0) {
     await confirmDialog({ title: "Nothing to save", message: "Open the pages you want in the workspace first.", cancelText: null });
     return;

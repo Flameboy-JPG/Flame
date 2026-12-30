@@ -2982,8 +2982,14 @@ export default function App() {
   const openTabRef = useRef<(url?: string) => void>(() => {});
 
   const openTab = useCallback(
-    (url: string = "flame://home") => {
-      let resolved = resolveUrl(url);
+    (url?: string) => {
+      // No address is a new tab (+, Ctrl+T, the tab menu): Browser in
+      // Flame, so it opens with the address bar showing. Home stays the
+      // launch page and its sidebar entry. Fern's new-tab page is Home.
+      const isNewTab = url === undefined;
+      let resolved = resolveUrl(
+        url ?? (__FERN_SHELL__ ? `${SCHEME}home` : `${SCHEME}browser`),
+      );
       // flame://settings is the modal, not a page. As the launch URL
       // (/?w=flame://settings) it still needs a tab underneath it. Fern's is
       // a page with a route and opens like any other.
@@ -3006,8 +3012,13 @@ export default function App() {
       const path = internal ? getInternalPath(resolved) : "";
       const meta = internal ? addressForRoute(routeForAddress(resolved)) : null;
 
+      // An extension's new-tab override still wins on a new tab, even
+      // though Flame's own new tab is Browser now; picking Browser in the
+      // sidebar by name is not a new tab and is never overridden.
       const newTabOverride =
-        path === "home" ? sapphireRef.current?.getNewTabOverride() : null;
+        path === "home" || isNewTab
+          ? sapphireRef.current?.getNewTabOverride()
+          : null;
 
       const id = tabIdCounter++;
       const newTab: Tab = {

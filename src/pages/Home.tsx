@@ -253,7 +253,7 @@ function AddShortcutModal({
   );
 }
 
-export default function Home({ showBar = false }: { showBar?: boolean } = {}) {
+export default function Home({ showBar = true }: { showBar?: boolean } = {}) {
   const [splash] = useState(
     () => splashes[Math.floor(Math.random() * splashes.length)],
   );
@@ -304,7 +304,7 @@ export default function Home({ showBar = false }: { showBar?: boolean } = {}) {
   // On Home (no bar) every tile and drawer app opens in the Browser tab, so
   // Home stays put. In Browser itself the click navigates that same tab.
   const handleShortcutClick = (url: string) =>
-    showBar ? openShortcut(url, navigate) : openShortcutInBrowser(url, navigate);
+    openShortcut(url, navigate);
 
   const getShortcutIcon = (shortcut: Shortcut) => {
     if (!shortcut?.url) {

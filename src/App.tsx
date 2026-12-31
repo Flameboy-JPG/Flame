@@ -284,7 +284,7 @@ function PageFallback() {
 const PAGE_COMPONENTS: Record<RoutedPageId, ComponentType> = {
   // Fern's new-tab page goes with Fern's shell. Flame keeps its own under
   // the look: its wordmark in the app's face, and the shortcuts.
-  home: __FERN_SHELL__ ? lazy(() => import("./v2/NewTab")) : HomePage,
+  home: __FERN_SHELL__ ? lazy(() => import("./v2/NewTab")) : () => <HomePage showBar />,
   // Browser is the homepage with the address/search bar on top; Home is the
   // same page without it.
   browser: () => <HomePage showBar />,
@@ -2988,7 +2988,7 @@ export default function App() {
       // launch page and its sidebar entry. Fern's new-tab page is Home.
       const isNewTab = url === undefined;
       let resolved = resolveUrl(
-        url ?? (__FERN_SHELL__ ? `${SCHEME}home` : `${SCHEME}browser`),
+        url ?? `${SCHEME}home`,
       );
       // flame://settings is the modal, not a page. As the launch URL
       // (/?w=flame://settings) it still needs a tab underneath it. Fern's is
@@ -3578,7 +3578,7 @@ export default function App() {
   // row and the bookmarks row under it only appear on Browser and every
   // other page. The sidebar stays, so navigation is still there. Split
   // view keeps the bars, since the other pane still needs them.
-  const hideTopBar = activeInternalPath === "home" && splitId === null;
+  const hideTopBar = false;
   // Back and Forward walk a proxied frame's history, or an internal tab's own
   // router. That one says whether it has anywhere to go, so there they are
   // shown disabled rather than silently doing nothing.

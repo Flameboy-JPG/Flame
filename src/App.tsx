@@ -64,6 +64,7 @@ import HomePage from "./pages/Home";
 const GamesPage = lazy(() => import("./pages/Games"));
 const MusicPage = lazy(() => import("./pages/Music"));
 const MoviesPage = lazy(() => import("./pages/Movies"));
+const MangaPage = lazy(() => import("./pages/Manga"));
 const ChatPage = lazy(() => import("./pages/ChatRouter"));
 const AssistantPage = lazy(() => import("./pages/Assistant"));
 const ProfilePage = lazy(() => import("./pages/Profile"));
@@ -292,6 +293,7 @@ const PAGE_COMPONENTS: Record<RoutedPageId, ComponentType> = {
   g: GamesPage,
   music: MusicPage,
   movies: MoviesPage,
+  manga: MangaPage,
   chat: ChatPage,
   assistant: AssistantPage,
   shop: ShopPage,

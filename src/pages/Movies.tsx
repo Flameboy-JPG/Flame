@@ -24,7 +24,7 @@ const cover = (id: string) => `https://archive.org/services/img/${id}`;
 async function search(q: string, rows = 30): Promise<Movie[]> {
   const u = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier&fl[]=title&fl[]=year&fl[]=runtime&sort[]=downloads+desc&rows=${rows}&output=json`;
   const r = await fetch(u); const j = await r.json();
-  return (j.response?.docs ?? []).map((d: any) => ({ id: d.identifier, title: d.title ?? d.identifier, year: d.year ? String(d.year) : undefined, runtime: d.runtime }));
+  return (j.response?.docs ?? []).filter((d:any)=>!/how to draw|sex|porn|nudist|erotic|adult|doujinshi|hentai|sexy/i.test(d.title??"")).map((d: any) => ({ id: d.identifier, title: d.title ?? d.identifier, year: d.year ? String(d.year) : undefined, runtime: d.runtime }));
 }
 async function streamUrl(id: string): Promise<string | null> {
   const r = await fetch(`https://archive.org/metadata/${id}`); const j = await r.json();
@@ -41,15 +41,15 @@ export default function Movies() {
   const [sel, setSel] = useState<Movie | null>(null); const [src, setSrc] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false); const [started, setStarted] = useState(false); const [time, setTime] = useState(0); const [dur, setDur] = useState(0); const [speed, setSpeed] = useState(1);
   const vid = useRef<HTMLVideoElement>(null);
-  useEffect(() => { const c = sessionStorage.getItem("flame-movies-rows"); if (c) setRows(JSON.parse(c));
-    ROWS.forEach(async (r, i) => { const movies = await search(r.q, 200).catch(() => []); setRows(prev => { const next = [...prev]; next[i] = { title: r.title, movies }; sessionStorage.setItem("flame-movies-rows", JSON.stringify(next.filter(Boolean))); return next; }); }); }, []);
+  useEffect(() => { const c = sessionStorage.getItem("flame-movies-rows-v2"); if (c) setRows(JSON.parse(c));
+    ROWS.forEach(async (r, i) => { const movies = await search(r.q, 200).catch(() => []); setRows(prev => { const next = [...prev]; next[i] = { title: r.title, movies }; sessionStorage.setItem("flame-movies-rows-v2", JSON.stringify(next.filter(Boolean))); return next; }); }); }, []);
   useEffect(() => { if (!query.trim()) { setResults(null); return; } const t = setTimeout(() => search(`collection:(feature_films OR animationandcartoons) AND title:(${query})`, 60).then(setResults).catch(() => setResults([])), 400); return () => clearTimeout(t); }, [query]);
   const open = (m: Movie) => { setSel(m); setSrc(null); setPlaying(false); setStarted(false); };
   const play = async () => { if (!sel) return; if (!src) setSrc(await streamUrl(sel.id)); setStarted(true); setPlaying(true); setTimeout(() => vid.current?.play(), 50); };
   const card = (m: Movie) => (
-    <button key={m.id} onClick={() => open(m)} style={{ flex: "0 0 150px", textAlign: "left", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+    <button key={m.id} onClick={() => open(m)} style={{ flex: "0 0 150px", width: 150, overflow: "hidden", textAlign: "left", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
       <img src={cover(m.id)} alt={m.title} loading="lazy" style={{ width: 150, height: 210, objectFit: "cover", borderRadius: 12, background: "#222" }} />
-      <div style={{ color: "var(--bright-text,#fff)", fontSize: 13, fontWeight: 600, marginTop: 6, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.title}</div>
+      <div style={{ color: "var(--bright-text,#fff)", fontSize: 13, fontWeight: 600, marginTop: 6, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 150 }}>{m.title}</div>
       <div style={{ color: "var(--text-muted,#aaa)", fontSize: 12 }}>{m.year ?? ""}{m.runtime ? ` · ${m.runtime}` : ""}</div>
     </button>);
   if (sel) return (

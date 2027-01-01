@@ -23,19 +23,19 @@ const cover = (id: string) => `https://archive.org/services/img/${id}`;
 async function search(q: string, rows = 200): Promise<Book[]> {
   const u = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier&fl[]=title&fl[]=year&sort[]=downloads+desc&rows=${rows}&output=json`;
   const r = await fetch(u); const j = await r.json();
-  return (j.response?.docs ?? []).map((d: any) => ({ id: d.identifier, title: d.title ?? d.identifier, year: d.year ? String(d.year) : undefined }));
+  return (j.response?.docs ?? []).filter((d:any)=>!/how to draw|sex|porn|nudist|erotic|adult|doujinshi|hentai|sexy/i.test(d.title??"")).map((d: any) => ({ id: d.identifier, title: d.title ?? d.identifier, year: d.year ? String(d.year) : undefined }));
 }
 export default function Manga() {
   const [rows, setRows] = useState<{ title: string; books: Book[] }[]>([]);
   const [query, setQuery] = useState(""); const [results, setResults] = useState<Book[] | null>(null);
   const [sel, setSel] = useState<Book | null>(null); const [reading, setReading] = useState(false);
-  useEffect(() => { const c = sessionStorage.getItem("flame-manga-rows"); if (c) setRows(JSON.parse(c));
-    ROWS.forEach(async (r, i) => { const books = await search(r.q).catch(() => []); setRows(prev => { const next = [...prev]; next[i] = { title: r.title, books }; sessionStorage.setItem("flame-manga-rows", JSON.stringify(next.filter(Boolean))); return next; }); }); }, []);
+  useEffect(() => { const c = sessionStorage.getItem("flame-manga-rows-v2"); if (c) setRows(JSON.parse(c));
+    ROWS.forEach(async (r, i) => { const books = await search(r.q).catch(() => []); setRows(prev => { const next = [...prev]; next[i] = { title: r.title, books }; sessionStorage.setItem("flame-manga-rows-v2", JSON.stringify(next.filter(Boolean))); return next; }); }); }, []);
   useEffect(() => { if (!query.trim()) { setResults(null); return; } const t = setTimeout(() => search(`mediatype:texts AND (subject:manga OR subject:comics) AND title:(${query})`, 200).then(setResults).catch(() => setResults([])), 400); return () => clearTimeout(t); }, [query]);
   const card = (b: Book) => (
-    <button key={b.id} onClick={() => { setSel(b); setReading(false); }} style={{ flex: "0 0 150px", textAlign: "left", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+    <button key={b.id} onClick={() => { setSel(b); setReading(false); }} style={{ flex: "0 0 150px", width: 150, overflow: "hidden", textAlign: "left", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
       <img src={cover(b.id)} alt={b.title} loading="lazy" style={{ width: 150, height: 210, objectFit: "cover", borderRadius: 12, background: "#222" }} />
-      <div style={{ color: "var(--bright-text,#fff)", fontSize: 13, fontWeight: 600, marginTop: 6, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{b.title}</div>
+      <div style={{ color: "var(--bright-text,#fff)", fontSize: 13, fontWeight: 600, marginTop: 6, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 150 }}>{b.title}</div>
       <div style={{ color: "var(--text-muted,#aaa)", fontSize: 12 }}>{b.year ?? ""}</div>
     </button>);
   if (sel) return (

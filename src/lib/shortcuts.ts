@@ -108,7 +108,7 @@ export function makeShortcut(label: string, url: string, id = Date.now().toStrin
 
 function shortcutTarget(url: string) {
   const rest = internalRest(url);
-  const rawUrl = rest !== null || url.startsWith("http") ? url : `http://${url}`;
+  const rawUrl = rest !== null || url.startsWith("http") ? url : `https://${url}`;
   return { rest, rawUrl };
 }
 

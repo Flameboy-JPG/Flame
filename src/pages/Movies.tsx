@@ -41,7 +41,8 @@ export default function Movies() {
   const [sel, setSel] = useState<Movie | null>(null); const [src, setSrc] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false); const [started, setStarted] = useState(false); const [time, setTime] = useState(0); const [dur, setDur] = useState(0); const [speed, setSpeed] = useState(1);
   const vid = useRef<HTMLVideoElement>(null);
-  useEffect(() => { Promise.all(ROWS.map(async r => ({ title: r.title, movies: await search(r.q, 60).catch(() => []) }))).then(setRows); }, []);
+  useEffect(() => { const c = sessionStorage.getItem("flame-movies-rows"); if (c) setRows(JSON.parse(c));
+    ROWS.forEach(async (r, i) => { const movies = await search(r.q, 60).catch(() => []); setRows(prev => { const next = [...prev]; next[i] = { title: r.title, movies }; sessionStorage.setItem("flame-movies-rows", JSON.stringify(next.filter(Boolean))); return next; }); }); }, []);
   useEffect(() => { if (!query.trim()) { setResults(null); return; } const t = setTimeout(() => search(`collection:(feature_films OR animationandcartoons) AND title:(${query})`, 60).then(setResults).catch(() => setResults([])), 400); return () => clearTimeout(t); }, [query]);
   const open = (m: Movie) => { setSel(m); setSrc(null); setPlaying(false); setStarted(false); };
   const play = async () => { if (!sel) return; if (!src) setSrc(await streamUrl(sel.id)); setStarted(true); setPlaying(true); setTimeout(() => vid.current?.play(), 50); };
@@ -66,9 +67,9 @@ export default function Movies() {
                       </div>
         </div>) : (
         <div>
-          <video ref={vid} src={src ?? undefined} autoPlay onTimeUpdate={e => setTime(e.currentTarget.currentTime)} onLoadedMetadata={e => setDur(e.currentTarget.duration)} onClick={() => playing ? vid.current?.pause() : vid.current?.play()} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} style={{ width: "100%", height: "calc(100vh - 220px)", background: "#000", borderRadius: 12 }} />
+          <video ref={vid} src={src ?? undefined} poster={cover(sel.id)} preload="auto" autoPlay onTimeUpdate={e => setTime(e.currentTarget.currentTime)} onLoadedMetadata={e => setDur(e.currentTarget.duration)} onClick={() => playing ? vid.current?.pause() : vid.current?.play()} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} style={{ width: "100%", height: "calc(100vh - 220px)", background: "#000", borderRadius: 12 }} />
           <input type="range" min={0} max={dur || 0} value={time} onChange={e => { if (vid.current) vid.current.currentTime = +e.target.value; }} style={{ width: "100%", accentColor: "#e11d2e" }} />
-          <div style={{ display: "flex", alignItems: "center", gap: 14, color: "#fff" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14, color: "#fff", background: "linear-gradient(180deg,#1a0505,#000)", border: "1px solid #7f1d1d", borderRadius: 16, padding: "12px 16px", marginTop: 8, boxShadow: "0 0 24px rgba(225,29,46,.35)" }}>
             <button aria-label="Back 10 seconds" onClick={() => vid.current && (vid.current.currentTime -= 10)} style={btn}><Rewind /></button>
             <button aria-label={playing ? "Pause" : "Play"} onClick={() => playing ? vid.current?.pause() : vid.current?.play()} style={btn}>{playing ? <Pause /> : <Play />}</button>
             <button aria-label="Forward 10 seconds" onClick={() => vid.current && (vid.current.currentTime += 10)} style={btn}><FastForward /></button>

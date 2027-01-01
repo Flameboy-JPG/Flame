@@ -29,12 +29,12 @@ export default function Movies() {
   const [rows, setRows] = useState<{ title: string; movies: Movie[] }[]>([]);
   const [query, setQuery] = useState(""); const [results, setResults] = useState<Movie[] | null>(null);
   const [sel, setSel] = useState<Movie | null>(null); const [src, setSrc] = useState<string | null>(null);
-  const [playing, setPlaying] = useState(false); const [time, setTime] = useState(0); const [dur, setDur] = useState(0); const [speed, setSpeed] = useState(1);
+  const [playing, setPlaying] = useState(false); const [started, setStarted] = useState(false); const [time, setTime] = useState(0); const [dur, setDur] = useState(0); const [speed, setSpeed] = useState(1);
   const vid = useRef<HTMLVideoElement>(null);
   useEffect(() => { Promise.all(ROWS.map(async r => ({ title: r.title, movies: await search(r.q).catch(() => []) }))).then(setRows); }, []);
   useEffect(() => { if (!query.trim()) { setResults(null); return; } const t = setTimeout(() => search(`collection:(feature_films OR animationandcartoons) AND title:(${query})`, 60).then(setResults).catch(() => setResults([])), 400); return () => clearTimeout(t); }, [query]);
-  const open = (m: Movie) => { setSel(m); setSrc(null); setPlaying(false); };
-  const play = async () => { if (!sel) return; if (!src) setSrc(await streamUrl(sel.id)); setPlaying(true); setTimeout(() => vid.current?.play(), 50); };
+  const open = (m: Movie) => { setSel(m); setSrc(null); setPlaying(false); setStarted(false); };
+  const play = async () => { if (!sel) return; if (!src) setSrc(await streamUrl(sel.id)); setStarted(true); setPlaying(true); setTimeout(() => vid.current?.play(), 50); };
   const card = (m: Movie) => (
     <button key={m.id} onClick={() => open(m)} style={{ flex: "0 0 150px", textAlign: "left", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
       <img src={cover(m.id)} alt={m.title} loading="lazy" style={{ width: 150, height: 210, objectFit: "cover", borderRadius: 12, background: "#222" }} />
@@ -44,7 +44,7 @@ export default function Movies() {
   if (sel) return (
     <div style={{ height: "100%", overflow: "auto", padding: 24, boxSizing: "border-box" }}>
       <button onClick={() => setSel(null)} style={{ color: "var(--bright-text,#fff)", background: "none", border: "none", cursor: "pointer", marginBottom: 12 }}>← Back to Movies</button>
-      {!playing ? (
+      {!started ? (
         <div style={{ display: "flex", gap: 28, flexWrap: "wrap" }}>
           <img src={cover(sel.id)} alt={sel.title} style={{ width: 300, height: 420, objectFit: "cover", borderRadius: 16 }} />
           <div style={{ maxWidth: 520 }}>

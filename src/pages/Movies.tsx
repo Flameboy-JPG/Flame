@@ -1,0 +1,91 @@
+import { useEffect, useRef, useState } from "react";
+import { Play, Pause, Rewind, FastForward, Search, X, Clock, Calendar } from "lucide-react";
+
+type Movie = { id: string; title: string; year?: string; runtime?: string };
+const ROWS: { title: string; q: string }[] = [
+  { title: "Popular classics", q: "collection:feature_films" },
+  { title: "Horror", q: "collection:feature_films AND subject:horror" },
+  { title: "Sci-fi", q: "collection:feature_films AND subject:(science fiction)" },
+  { title: "Comedy", q: "collection:feature_films AND subject:comedy" },
+  { title: "Action & adventure", q: "collection:feature_films AND subject:adventure" },
+  { title: "Animation", q: "collection:animationandcartoons AND mediatype:movies" },
+];
+const cover = (id: string) => `https://archive.org/services/img/${id}`;
+async function search(q: string, rows = 30): Promise<Movie[]> {
+  const u = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier&fl[]=title&fl[]=year&fl[]=runtime&sort[]=downloads+desc&rows=${rows}&output=json`;
+  const r = await fetch(u); const j = await r.json();
+  return (j.response?.docs ?? []).map((d: any) => ({ id: d.identifier, title: d.title ?? d.identifier, year: d.year ? String(d.year) : undefined, runtime: d.runtime }));
+}
+async function streamUrl(id: string): Promise<string | null> {
+  const r = await fetch(`https://archive.org/metadata/${id}`); const j = await r.json();
+  const files = (j.files ?? []).filter((f: any) => /\.(mp4|webm|ogv)$/i.test(f.name));
+  files.sort((a: any, b: any) => (a.format?.includes("512Kb") ? 1 : 0) - (b.format?.includes("512Kb") ? 1 : 0));
+  const f = files.find((x: any) => x.name.endsWith(".mp4")) ?? files[0];
+  return f ? `https://archive.org/download/${id}/${encodeURIComponent(f.name)}` : null;
+}
+const fmt = (s: number) => !isFinite(s) ? "" : `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+export default function Movies() {
+  const [rows, setRows] = useState<{ title: string; movies: Movie[] }[]>([]);
+  const [query, setQuery] = useState(""); const [results, setResults] = useState<Movie[] | null>(null);
+  const [sel, setSel] = useState<Movie | null>(null); const [src, setSrc] = useState<string | null>(null);
+  const [playing, setPlaying] = useState(false); const [time, setTime] = useState(0); const [dur, setDur] = useState(0); const [speed, setSpeed] = useState(1);
+  const vid = useRef<HTMLVideoElement>(null);
+  useEffect(() => { Promise.all(ROWS.map(async r => ({ title: r.title, movies: await search(r.q).catch(() => []) }))).then(setRows); }, []);
+  useEffect(() => { if (!query.trim()) { setResults(null); return; } const t = setTimeout(() => search(`collection:(feature_films OR animationandcartoons) AND title:(${query})`, 60).then(setResults).catch(() => setResults([])), 400); return () => clearTimeout(t); }, [query]);
+  const open = (m: Movie) => { setSel(m); setSrc(null); setPlaying(false); };
+  const play = async () => { if (!sel) return; if (!src) setSrc(await streamUrl(sel.id)); setPlaying(true); setTimeout(() => vid.current?.play(), 50); };
+  const card = (m: Movie) => (
+    <button key={m.id} onClick={() => open(m)} style={{ flex: "0 0 150px", textAlign: "left", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+      <img src={cover(m.id)} alt={m.title} loading="lazy" style={{ width: 150, height: 210, objectFit: "cover", borderRadius: 12, background: "#222" }} />
+      <div style={{ color: "var(--bright-text,#fff)", fontSize: 13, fontWeight: 600, marginTop: 6, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.title}</div>
+      <div style={{ color: "var(--text-muted,#aaa)", fontSize: 12 }}>{m.year ?? ""}{m.runtime ? ` · ${m.runtime}` : ""}</div>
+    </button>);
+  if (sel) return (
+    <div style={{ height: "100%", overflow: "auto", padding: 24, boxSizing: "border-box" }}>
+      <button onClick={() => setSel(null)} style={{ color: "var(--bright-text,#fff)", background: "none", border: "none", cursor: "pointer", marginBottom: 12 }}>← Back to Movies</button>
+      {!playing ? (
+        <div style={{ display: "flex", gap: 28, flexWrap: "wrap" }}>
+          <img src={cover(sel.id)} alt={sel.title} style={{ width: 300, height: 420, objectFit: "cover", borderRadius: 16 }} />
+          <div style={{ maxWidth: 520 }}>
+            <h1 style={{ color: "var(--bright-text,#fff)", fontSize: 36, margin: "8px 0" }}>{sel.title}</h1>
+            <div style={{ color: "var(--text-muted,#aaa)", display: "flex", gap: 18, marginBottom: 24 }}>
+              {sel.year && <span><Calendar size={15} /> {sel.year}</span>}{sel.runtime && <span><Clock size={15} /> {sel.runtime}</span>}
+            </div>
+            <button onClick={play} style={{ display: "flex", alignItems: "center", gap: 10, background: "#e11d2e", color: "#fff", border: "none", borderRadius: 999, padding: "14px 34px", fontSize: 18, fontWeight: 700, cursor: "pointer" }}><Play fill="#fff" /> Play</button>
+            <p style={{ color: "var(--text-muted,#aaa)", marginTop: 20 }}>Full free movie from the Internet Archive public-domain collection.</p>
+          </div>
+        </div>) : (
+        <div>
+          <video ref={vid} src={src ?? undefined} autoPlay onTimeUpdate={e => setTime(e.currentTarget.currentTime)} onLoadedMetadata={e => setDur(e.currentTarget.duration)} onClick={() => playing ? vid.current?.pause() : vid.current?.play()} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} style={{ width: "100%", height: "calc(100vh - 220px)", background: "#000", borderRadius: 12 }} />
+          <input type="range" min={0} max={dur || 0} value={time} onChange={e => { if (vid.current) vid.current.currentTime = +e.target.value; }} style={{ width: "100%", accentColor: "#e11d2e" }} />
+          <div style={{ display: "flex", alignItems: "center", gap: 14, color: "#fff" }}>
+            <button aria-label="Back 10 seconds" onClick={() => vid.current && (vid.current.currentTime -= 10)} style={btn}><Rewind /></button>
+            <button aria-label={playing ? "Pause" : "Play"} onClick={() => playing ? vid.current?.pause() : vid.current?.play()} style={btn}>{playing ? <Pause /> : <Play />}</button>
+            <button aria-label="Forward 10 seconds" onClick={() => vid.current && (vid.current.currentTime += 10)} style={btn}><FastForward /></button>
+            <span>{fmt(time)} / {fmt(dur)}</span>
+            <select value={speed} onChange={e => { setSpeed(+e.target.value); if (vid.current) vid.current.playbackRate = +e.target.value; }} style={{ background: "#222", color: "#fff", borderRadius: 8, padding: 6 }}>
+              {[0.5, 0.75, 1, 1.25, 1.5, 2].map(s => <option key={s} value={s}>{s}x</option>)}
+            </select>
+            <span style={{ fontWeight: 700 }}>{sel.title} {sel.year ? `(${sel.year})` : ""}</span>
+          </div>
+        </div>)}
+    </div>);
+  return (
+    <div style={{ height: "100%", overflow: "auto", padding: 24, boxSizing: "border-box" }}>
+      <h1 style={{ color: "var(--bright-text,#fff)", margin: "0 0 4px" }}>Movies</h1>
+      <p style={{ color: "var(--text-muted,#aaa)", marginTop: 0 }}>Full free movies · Internet Archive</p>
+      <label style={{ display: "flex", alignItems: "center", gap: 8, background: "var(--bg-2,#1a1a1a)", borderRadius: 999, padding: "10px 16px", maxWidth: 560, marginBottom: 24 }}>
+        <Search size={18} color="#aaa" /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search movies…" style={{ flex: 1, background: "none", border: "none", outline: "none", color: "#fff", fontSize: 15 }} />
+        {query && <X size={16} color="#aaa" onClick={() => setQuery("")} style={{ cursor: "pointer" }} />}
+      </label>
+      {results ? <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>{results.length ? results.map(card) : <p style={{ color: "#aaa" }}>No movies found.</p>}</div>
+        : rows.length === 0 ? <p style={{ color: "#aaa" }}>Loading covers…</p>
+        : rows.map(r => r.movies.length > 0 && (
+          <section key={r.title} style={{ marginBottom: 28 }}>
+            <h2 style={{ color: "var(--bright-text,#fff)", fontSize: 20 }}>{r.title}</h2>
+            <div style={{ display: "flex", gap: 16, overflowX: "auto", paddingBottom: 8 }}>{r.movies.map(card)}</div>
+          </section>))}
+    </div>);
+}
+const btn: React.CSSProperties = { background: "#222", color: "#fff", border: "none", borderRadius: 999, width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" };

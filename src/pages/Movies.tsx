@@ -42,7 +42,7 @@ export default function Movies() {
   const [playing, setPlaying] = useState(false); const [started, setStarted] = useState(false); const [time, setTime] = useState(0); const [dur, setDur] = useState(0); const [speed, setSpeed] = useState(1);
   const vid = useRef<HTMLVideoElement>(null);
   useEffect(() => { const c = sessionStorage.getItem("flame-movies-rows"); if (c) setRows(JSON.parse(c));
-    ROWS.forEach(async (r, i) => { const movies = await search(r.q, 60).catch(() => []); setRows(prev => { const next = [...prev]; next[i] = { title: r.title, movies }; sessionStorage.setItem("flame-movies-rows", JSON.stringify(next.filter(Boolean))); return next; }); }); }, []);
+    ROWS.forEach(async (r, i) => { const movies = await search(r.q, 200).catch(() => []); setRows(prev => { const next = [...prev]; next[i] = { title: r.title, movies }; sessionStorage.setItem("flame-movies-rows", JSON.stringify(next.filter(Boolean))); return next; }); }); }, []);
   useEffect(() => { if (!query.trim()) { setResults(null); return; } const t = setTimeout(() => search(`collection:(feature_films OR animationandcartoons) AND title:(${query})`, 60).then(setResults).catch(() => setResults([])), 400); return () => clearTimeout(t); }, [query]);
   const open = (m: Movie) => { setSel(m); setSrc(null); setPlaying(false); setStarted(false); };
   const play = async () => { if (!sel) return; if (!src) setSrc(await streamUrl(sel.id)); setStarted(true); setPlaying(true); setTimeout(() => vid.current?.play(), 50); };

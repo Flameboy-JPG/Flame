@@ -57,8 +57,7 @@ export default function Movies() {
               {sel.year && <span><Calendar size={15} /> {sel.year}</span>}{sel.runtime && <span><Clock size={15} /> {sel.runtime}</span>}
             </div>
             <button onClick={play} style={{ display: "flex", alignItems: "center", gap: 10, background: "#e11d2e", color: "#fff", border: "none", borderRadius: 999, padding: "14px 34px", fontSize: 18, fontWeight: 700, cursor: "pointer" }}><Play fill="#fff" /> Play</button>
-            <p style={{ color: "var(--text-muted,#aaa)", marginTop: 20 }}>Full free movie from the Internet Archive public-domain collection.</p>
-          </div>
+                      </div>
         </div>) : (
         <div>
           <video ref={vid} src={src ?? undefined} autoPlay onTimeUpdate={e => setTime(e.currentTarget.currentTime)} onLoadedMetadata={e => setDur(e.currentTarget.duration)} onClick={() => playing ? vid.current?.pause() : vid.current?.play()} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} style={{ width: "100%", height: "calc(100vh - 220px)", background: "#000", borderRadius: 12 }} />
@@ -78,8 +77,7 @@ export default function Movies() {
   return (
     <div style={{ height: "100%", overflow: "auto", padding: 24, boxSizing: "border-box" }}>
       <h1 style={{ color: "var(--bright-text,#fff)", margin: "0 0 4px" }}>Movies</h1>
-      <p style={{ color: "var(--text-muted,#aaa)", marginTop: 0 }}>Full free movies · Internet Archive</p>
-      <label style={{ display: "flex", alignItems: "center", gap: 8, background: "var(--bg-2,#1a1a1a)", borderRadius: 999, padding: "10px 16px", maxWidth: 560, marginBottom: 24 }}>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, background: "var(--bg-2,#1a1a1a)", borderRadius: 999, padding: "10px 16px", maxWidth: 560, marginBottom: 24 }}>
         <Search size={18} color="#aaa" /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search movies…" style={{ flex: 1, background: "none", border: "none", outline: "none", color: "#fff", fontSize: 15 }} />
         {query && <X size={16} color="#aaa" onClick={() => setQuery("")} style={{ cursor: "pointer" }} />}
       </label>

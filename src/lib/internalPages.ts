@@ -1,5 +1,6 @@
 import {
   Bot,
+  Book,
   BookOpen,
   Clapperboard,
   Calendar,
@@ -82,6 +83,7 @@ export const PAGES = [
   { id: "music", path: "/music", label: "Music", icon: Music, nav: "top", navIcon: Music2, drawer: 2, suggest: true, fern: { nav: 3 } },
   { id: "movies", path: "/movies", label: "Movies", icon: Clapperboard, nav: "top", drawer: 12, suggest: true },
   { id: "manga", path: "/manga", label: "Manga", icon: BookOpen, nav: "top", drawer: 13, suggest: true },
+  { id: "books", path: "/books", label: "Books", icon: Book, nav: "top", drawer: 14, suggest: true },
   { id: "chat", path: "/chat", label: "Chatrooms", icon: MessagesSquare, nav: "top", navLabel: "Chat", navIcon: MessageSquare, drawer: 4, suggest: true, fern: { nav: 2 } },
   { id: "assistant", path: "/assistant", label: "AI", appLabel: "AI Assistant", icon: Bot, nav: "top", drawer: 3, suggest: true, fern: { nav: 1, label: `${NAME} AI` } },
   { id: "shop", path: "/shop", label: "Shop", icon: ShoppingBag, hidden: true },

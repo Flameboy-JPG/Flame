@@ -36,7 +36,6 @@ export default function Manga() {
     <button key={b.id} onClick={() => { setSel(b); setReading(false); }} style={{ flex: "0 0 150px", width: 150, overflow: "hidden", textAlign: "left", verticalAlign: "top", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
       <img src={cover(b.id)} alt={b.title} loading="lazy" style={{ width: 150, height: 210, objectFit: "cover", borderRadius: 12, display: "block", background: "#222" }} />
       <div style={{ color: "var(--bright-text,#fff)", fontSize: 13, fontWeight: 600, marginTop: 6, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 150 }}>{b.title}</div>
-      <div style={{ color: "var(--text-muted,#aaa)", fontSize: 12 }}>{b.year ?? ""}</div>
     </button>);
   if (sel) return (
     <div style={{ height: "100%", overflow: "auto", padding: 24, boxSizing: "border-box" }}>

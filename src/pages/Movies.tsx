@@ -50,7 +50,6 @@ export default function Movies() {
     <button key={m.id} onClick={() => open(m)} style={{ flex: "0 0 150px", width: 150, overflow: "hidden", textAlign: "left", verticalAlign: "top", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
       <img src={cover(m.id)} alt={m.title} loading="lazy" style={{ width: 150, height: 210, objectFit: "cover", borderRadius: 12, display: "block", background: "#222" }} />
       <div style={{ color: "var(--bright-text,#fff)", fontSize: 13, fontWeight: 600, marginTop: 6, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 150 }}>{m.title}</div>
-      <div style={{ color: "var(--text-muted,#aaa)", fontSize: 12 }}>{m.year ?? ""}{m.runtime ? ` · ${m.runtime}` : ""}</div>
     </button>);
   if (sel) return (
     <div style={{ height: "100%", overflow: "auto", padding: 24, boxSizing: "border-box" }}>

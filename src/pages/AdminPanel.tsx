@@ -36,7 +36,7 @@ export default function AdminPanelPage() {
   const [section, setSection] = useState("Basic");
   const [basic, setBasic] = useState<any>(null);
   const [profiles, setProfiles] = useState<any[]>([]);
-  const [commands, setCommands] = useState<any[]>([]);
+  const [commands, setCommands] = useState<any[]>([]); const [range, setRange] = useState<[string,string]>(() => { try { const r=JSON.parse(localStorage.getItem("flame_online_range")||"[233,233]"); return [String(r[0]),String(r[1])]; } catch { return ["233","233"]; } });
   const [selected, setSelected] = useState<any>(null);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
@@ -126,6 +126,7 @@ export default function AdminPanelPage() {
         {msg && <div className="mb-3 rounded-xl border px-3 py-2 text-sm text-emerald-400" style={{ background: "rgba(16,185,129,.08)", borderColor: "#10b981" }}>{msg}</div>}
         {error && <div className="mb-3 rounded-xl border px-3 py-2 text-sm text-rose-400" style={{ background: "rgba(244,63,94,.08)", borderColor: "#f43f5e" }}>{error}</div>}
 
+        {shownSection === "Basic" && me.role === "Owner" && (<div className={`${card} mb-4`} style={panelStyle}><div className="mb-2 font-bold text-(--bright-text)">Homepage online count</div><div className="flex items-center gap-2"><input type="number" value={range[0]} onChange={e=>setRange([e.target.value,range[1]])} style={{width:90,padding:8,borderRadius:8}} /><span>-</span><input type="number" value={range[1]} onChange={e=>setRange([range[0],e.target.value])} style={{width:90,padding:8,borderRadius:8}} /><button onClick={()=>{const a=Math.min(+range[0]||0,+range[1]||0),b=Math.max(+range[0]||0,+range[1]||0);localStorage.setItem("flame_online_range",JSON.stringify([a,b]));setMsg(`Online count adds a random number from ${a} - ${b}`);}} className="rounded-xl px-4 py-2 font-bold text-white" style={{background:"var(--accent)"}}>Save</button></div><div className="mt-2 text-sm text-(--text-muted)">Randomly picks a number in this range and adds it to the real online count on Home.</div></div>)}
         {shownSection === "Basic" && basic && (
           <div>
             <div className={`${card} mb-4 flex flex-wrap items-center gap-4`} style={panelStyle}>

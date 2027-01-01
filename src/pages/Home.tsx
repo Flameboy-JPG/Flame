@@ -270,7 +270,7 @@ export default function Home({ showBar = true }: { showBar?: boolean } = {}) {
   const [online, setOnline] = useState(0);
   useEffect(() => {
     let live = true;
-    const load = () => fetch("/api/presence/count").then(r=>r.json()).then(d=>{ if(live && typeof d.count==="number") setOnline(d.count + 233); }).catch(()=>{});
+    const load = () => fetch((location.hostname.endsWith("github.io")?"https://flame-api.sharvesh-vijayanand.workers.dev":"")+"/api/presence/count").then(r=>r.json()).then(d=>{ if(live && typeof d.count==="number") setOnline(d.count + (()=>{try{const r=JSON.parse(localStorage.getItem("flame_online_range")||"[233,233]");return r[0]+Math.floor(Math.random()*((r[1]-r[0])+1));}catch{return 233;}})()); }).catch(()=>{});
     load();
     const t = setInterval(load, 30000);
     return () => { live=false; clearInterval(t); };

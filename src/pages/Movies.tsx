@@ -13,6 +13,12 @@ const ROWS: { title: string; q: string }[] = [
   { title: "Animation & anime-style cartoons", q: "collection:animationandcartoons AND mediatype:movies" },
   { title: "Classic TV shows", q: "collection:classic_tv AND mediatype:movies" },
   { title: "Kids & family", q: "collection:(feature_films OR animationandcartoons) AND subject:(family OR children)" },
+  { title: "Tamil", q: "mediatype:movies AND language:tam" },
+  { title: "Hindi", q: "mediatype:movies AND language:hin" },
+  { title: "Spanish", q: "mediatype:movies AND language:spa" },
+  { title: "French", q: "mediatype:movies AND language:fre" },
+  { title: "Chinese", q: "mediatype:movies AND language:chi" },
+  { title: "More movies", q: "collection:movies AND mediatype:movies" },
 ];
 const cover = (id: string) => `https://archive.org/services/img/${id}`;
 async function search(q: string, rows = 30): Promise<Movie[]> {
@@ -35,7 +41,7 @@ export default function Movies() {
   const [sel, setSel] = useState<Movie | null>(null); const [src, setSrc] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false); const [started, setStarted] = useState(false); const [time, setTime] = useState(0); const [dur, setDur] = useState(0); const [speed, setSpeed] = useState(1);
   const vid = useRef<HTMLVideoElement>(null);
-  useEffect(() => { Promise.all(ROWS.map(async r => ({ title: r.title, movies: await search(r.q, 30).catch(() => []) }))).then(setRows); }, []);
+  useEffect(() => { Promise.all(ROWS.map(async r => ({ title: r.title, movies: await search(r.q, 60).catch(() => []) }))).then(setRows); }, []);
   useEffect(() => { if (!query.trim()) { setResults(null); return; } const t = setTimeout(() => search(`collection:(feature_films OR animationandcartoons) AND title:(${query})`, 60).then(setResults).catch(() => setResults([])), 400); return () => clearTimeout(t); }, [query]);
   const open = (m: Movie) => { setSel(m); setSrc(null); setPlaying(false); setStarted(false); };
   const play = async () => { if (!sel) return; if (!src) setSrc(await streamUrl(sel.id)); setStarted(true); setPlaying(true); setTimeout(() => vid.current?.play(), 50); };

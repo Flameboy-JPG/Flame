@@ -33,8 +33,8 @@ export default function Manga() {
     ROWS.forEach(async (r, i) => { const books = await search(r.q).catch(() => []); setRows(prev => { const next = [...prev]; next[i] = { title: r.title, books }; sessionStorage.setItem("flame-manga-rows-v5", JSON.stringify(next.filter(Boolean))); return next; }); }); }, []);
   useEffect(() => { if (!query.trim()) { setResults(null); return; } const t = setTimeout(() => search(`mediatype:texts AND (subject:manga OR subject:comics) AND title:(${query})`, 200).then(setResults).catch(() => setResults([])), 400); return () => clearTimeout(t); }, [query]);
   const card = (b: Book) => (
-    <button key={b.id} onClick={() => { setSel(b); setReading(false); }} style={{ flex: "0 0 150px", width: 150, overflow: "hidden", textAlign: "left", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
-      <img src={cover(b.id)} alt={b.title} loading="lazy" style={{ width: 150, height: 210, objectFit: "cover", borderRadius: 12, background: "#222" }} />
+    <button key={b.id} onClick={() => { setSel(b); setReading(false); }} style={{ flex: "0 0 150px", width: 150, overflow: "hidden", textAlign: "left", verticalAlign: "top", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+      <img src={cover(b.id)} alt={b.title} loading="lazy" style={{ width: 150, height: 210, objectFit: "cover", borderRadius: 12, display: "block", background: "#222" }} />
       <div style={{ color: "var(--bright-text,#fff)", fontSize: 13, fontWeight: 600, marginTop: 6, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 150 }}>{b.title}</div>
       <div style={{ color: "var(--text-muted,#aaa)", fontSize: 12 }}>{b.year ?? ""}</div>
     </button>);
@@ -67,7 +67,7 @@ export default function Manga() {
         : rows.map(r => r?.books?.length > 0 && (
           <section key={r.title} style={{ marginBottom: 28 }}>
             <h2 style={{ color: "var(--bright-text,#fff)", fontSize: 20 }}>{r.title}</h2>
-            <div style={{ display: "flex", gap: 16, overflowX: "auto", paddingBottom: 8 }}>{r.books.map(card)}</div>
+            <div style={{ display: "flex", gap: 16, overflowX: "auto", alignItems: "flex-start", paddingBottom: 8 }}>{r.books.map(card)}</div>
           </section>))}
     </div>);
 }

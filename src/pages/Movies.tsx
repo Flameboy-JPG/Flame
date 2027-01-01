@@ -47,8 +47,8 @@ export default function Movies() {
   const open = (m: Movie) => { setSel(m); setSrc(null); setPlaying(false); setStarted(false); };
   const play = async () => { if (!sel) return; if (!src) setSrc(await streamUrl(sel.id)); setStarted(true); setPlaying(true); setTimeout(() => vid.current?.play(), 50); };
   const card = (m: Movie) => (
-    <button key={m.id} onClick={() => open(m)} style={{ flex: "0 0 150px", width: 150, overflow: "hidden", textAlign: "left", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
-      <img src={cover(m.id)} alt={m.title} loading="lazy" style={{ width: 150, height: 210, objectFit: "cover", borderRadius: 12, background: "#222" }} />
+    <button key={m.id} onClick={() => open(m)} style={{ flex: "0 0 150px", width: 150, overflow: "hidden", textAlign: "left", verticalAlign: "top", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+      <img src={cover(m.id)} alt={m.title} loading="lazy" style={{ width: 150, height: 210, objectFit: "cover", borderRadius: 12, display: "block", background: "#222" }} />
       <div style={{ color: "var(--bright-text,#fff)", fontSize: 13, fontWeight: 600, marginTop: 6, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 150 }}>{m.title}</div>
       <div style={{ color: "var(--text-muted,#aaa)", fontSize: 12 }}>{m.year ?? ""}{m.runtime ? ` · ${m.runtime}` : ""}</div>
     </button>);
@@ -93,7 +93,7 @@ export default function Movies() {
         : rows.map(r => r?.movies?.length > 0 && (
           <section key={r.title} style={{ marginBottom: 28 }}>
             <h2 style={{ color: "var(--bright-text,#fff)", fontSize: 20 }}>{r.title}</h2>
-            <div style={{ display: "flex", gap: 16, overflowX: "auto", paddingBottom: 8 }}>{r.movies.map(card)}</div>
+            <div style={{ display: "flex", gap: 16, overflowX: "auto", alignItems: "flex-start", paddingBottom: 8 }}>{r.movies.map(card)}</div>
           </section>))}
     </div>);
 }

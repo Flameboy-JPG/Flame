@@ -29,7 +29,7 @@ async function search(q: string, rows = 30): Promise<Movie[]> {
 async function streamUrl(id: string): Promise<string | null> {
   const r = await fetch(`https://archive.org/metadata/${id}`); const j = await r.json();
   const files = (j.files ?? []).filter((f: any) => /\.(mp4|webm|ogv)$/i.test(f.name));
-  files.sort((a: any, b: any) => (a.format?.includes("512Kb") ? 1 : 0) - (b.format?.includes("512Kb") ? 1 : 0));
+  files.sort((a: any, b: any) => (parseInt(a.size||"999999999") - parseInt(b.size||"999999999")));
   const f = files.find((x: any) => x.name.endsWith(".mp4")) ?? files[0];
   return f ? `https://archive.org/download/${id}/${encodeURIComponent(f.name)}` : null;
 }
@@ -39,13 +39,13 @@ export default function Movies() {
   const [rows, setRows] = useState<{ title: string; movies: Movie[] }[]>([]);
   const [query, setQuery] = useState(""); const [results, setResults] = useState<Movie[] | null>(null);
   const [sel, setSel] = useState<Movie | null>(null); const [src, setSrc] = useState<string | null>(null);
-  const [playing, setPlaying] = useState(false); const [started, setStarted] = useState(false); const [time, setTime] = useState(0); const [dur, setDur] = useState(0); const [speed, setSpeed] = useState(1);
+  const [playing, setPlaying] = useState(false); const [fallback, setFallback] = useState(false); const [started, setStarted] = useState(false); const [time, setTime] = useState(0); const [dur, setDur] = useState(0); const [speed, setSpeed] = useState(1);
   const vid = useRef<HTMLVideoElement>(null);
   useEffect(() => { const c = sessionStorage.getItem("flame-movies-rows-v5"); if (c) setRows(JSON.parse(c));
     ROWS.forEach(async (r, i) => { const movies = await search(r.q, 200).catch(() => []); setRows(prev => { const next = [...prev]; next[i] = { title: r.title, movies }; sessionStorage.setItem("flame-movies-rows-v5", JSON.stringify(next.filter(Boolean))); return next; }); }); }, []);
   useEffect(() => { if (!query.trim()) { setResults(null); return; } const t = setTimeout(() => search(`collection:(feature_films OR animationandcartoons) AND title:(${query})`, 60).then(setResults).catch(() => setResults([])), 400); return () => clearTimeout(t); }, [query]);
-  const open = (m: Movie) => { setSel(m); setSrc(null); setPlaying(false); setStarted(false); };
-  const play = async () => { if (!sel) return; if (!src) setSrc(await streamUrl(sel.id)); setStarted(true); setPlaying(true); setTimeout(() => vid.current?.play(), 50); };
+  const open = (m: Movie) => { setSel(m); setSrc(null); setPlaying(false); setStarted(false); setFallback(false); };
+  const play = async () => { if (!sel) return; setStarted(true); const u = src ?? await streamUrl(sel.id).catch(() => null); if (!u) { setFallback(true); return; } setSrc(u); setPlaying(true); setTimeout(() => { vid.current?.load(); vid.current?.play().catch(() => setFallback(true)); }, 100); };
   const card = (m: Movie) => (
     <button key={m.id} onClick={() => open(m)} style={{ flex: "0 0 150px", width: 150, overflow: "hidden", textAlign: "left", verticalAlign: "top", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
       <img src={cover(m.id)} alt={m.title} loading="lazy" style={{ width: 150, height: 210, objectFit: "cover", borderRadius: 12, display: "block", background: "#222" }} />
@@ -66,7 +66,7 @@ export default function Movies() {
                       </div>
         </div>) : (
         <div>
-          <video ref={vid} src={src ?? undefined} poster={cover(sel.id)} preload="auto" autoPlay onTimeUpdate={e => setTime(e.currentTarget.currentTime)} onLoadedMetadata={e => setDur(e.currentTarget.duration)} onClick={() => playing ? vid.current?.pause() : vid.current?.play()} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} style={{ width: "100%", height: "calc(100vh - 220px)", background: "#000", borderRadius: 12 }} />
+          {fallback ? <iframe title={sel.title} src={`https://archive.org/embed/${sel.id}`} style={{ width: "100%", height: "calc(100vh - 220px)", border: "none", borderRadius: 12, background: "#000" }} allowFullScreen /> : <video ref={vid} onError={() => setFallback(true)} src={src ?? undefined} poster={cover(sel.id)} preload="auto" autoPlay onTimeUpdate={e => setTime(e.currentTarget.currentTime)} onLoadedMetadata={e => setDur(e.currentTarget.duration)} onClick={() => playing ? vid.current?.pause() : vid.current?.play()} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} style={{ width: "100%", height: "calc(100vh - 220px)", background: "#000", borderRadius: 12 }} />
           <input type="range" min={0} max={dur || 0} value={time} onChange={e => { if (vid.current) vid.current.currentTime = +e.target.value; }} style={{ width: "100%", accentColor: "#e11d2e" }} />
           <div style={{ display: "flex", alignItems: "center", gap: 14, color: "#fff", background: "linear-gradient(180deg,#1a0505,#000)", border: "1px solid #7f1d1d", borderRadius: 16, padding: "12px 16px", marginTop: 8, boxShadow: "0 0 24px rgba(225,29,46,.35)" }}>
             <button aria-label="Back 10 seconds" onClick={() => vid.current && (vid.current.currentTime -= 10)} style={btn}><Rewind /></button>

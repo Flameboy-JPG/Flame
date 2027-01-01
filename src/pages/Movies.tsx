@@ -41,8 +41,8 @@ export default function Movies() {
   const [sel, setSel] = useState<Movie | null>(null); const [src, setSrc] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false); const [fallback, setFallback] = useState(false); const [started, setStarted] = useState(false); const [time, setTime] = useState(0); const [dur, setDur] = useState(0); const [speed, setSpeed] = useState(1);
   const vid = useRef<HTMLVideoElement>(null);
-  useEffect(() => { const c = sessionStorage.getItem("flame-movies-rows-v5"); if (c) setRows(JSON.parse(c));
-    ROWS.forEach(async (r, i) => { const movies = await search(r.q, 200).catch(() => []); setRows(prev => { const next = [...prev]; next[i] = { title: r.title, movies }; sessionStorage.setItem("flame-movies-rows-v5", JSON.stringify(next.filter(Boolean))); return next; }); }); }, []);
+  useEffect(() => { const c = sessionStorage.getItem("flame-movies-rows-v6"); if (c) setRows(JSON.parse(c));
+    ROWS.forEach(async (r, i) => { const movies = await search(r.q, 200).catch(() => []); setRows(prev => { const next = [...prev]; next[i] = { title: r.title, movies }; sessionStorage.setItem("flame-movies-rows-v6", JSON.stringify(next.filter(Boolean))); return next; }); }); }, []);
   useEffect(() => { if (!query.trim()) { setResults(null); return; } const t = setTimeout(() => search(`collection:(feature_films OR animationandcartoons) AND title:(${query})`, 60).then(setResults).catch(() => setResults([])), 400); return () => clearTimeout(t); }, [query]);
   const open = (m: Movie) => { setSel(m); setSrc(null); setPlaying(false); setStarted(false); setFallback(false); };
   const play = () => { setStarted(true); setFallback(true); };
@@ -62,6 +62,7 @@ export default function Movies() {
             <div style={{ color: "var(--text-muted,#aaa)", display: "flex", gap: 18, marginBottom: 24 }}>
               {sel.year && <span><Calendar size={15} /> {sel.year}</span>}{sel.runtime && <span><Clock size={15} /> {sel.runtime}</span>}
             </div>
+            <iframe title="preload" src={`https://archive.org/embed/${sel.id}`} style={{ display: "none" }} />
             <button onClick={play} style={{ display: "flex", alignItems: "center", gap: 10, background: "#e11d2e", color: "#fff", border: "none", borderRadius: 999, padding: "14px 34px", fontSize: 18, fontWeight: 700, cursor: "pointer" }}><Play fill="#fff" /> Play</button>
                       </div>
         </div>) : (

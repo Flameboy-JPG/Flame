@@ -4,11 +4,15 @@ import { Play, Pause, Rewind, FastForward, Search, X, Clock, Calendar } from "lu
 type Movie = { id: string; title: string; year?: string; runtime?: string };
 const ROWS: { title: string; q: string }[] = [
   { title: "Popular classics", q: "collection:feature_films" },
+  { title: "Newer free movies", q: "collection:feature_films AND year:[1960 TO 2026]" },
   { title: "Horror", q: "collection:feature_films AND subject:horror" },
   { title: "Sci-fi", q: "collection:feature_films AND subject:(science fiction)" },
   { title: "Comedy", q: "collection:feature_films AND subject:comedy" },
   { title: "Action & adventure", q: "collection:feature_films AND subject:adventure" },
-  { title: "Animation", q: "collection:animationandcartoons AND mediatype:movies" },
+  { title: "Drama", q: "collection:feature_films AND subject:drama" },
+  { title: "Animation & anime-style cartoons", q: "collection:animationandcartoons AND mediatype:movies" },
+  { title: "Classic TV shows", q: "collection:classic_tv AND mediatype:movies" },
+  { title: "Kids & family", q: "collection:(feature_films OR animationandcartoons) AND subject:(family OR children)" },
 ];
 const cover = (id: string) => `https://archive.org/services/img/${id}`;
 async function search(q: string, rows = 30): Promise<Movie[]> {
@@ -31,7 +35,7 @@ export default function Movies() {
   const [sel, setSel] = useState<Movie | null>(null); const [src, setSrc] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false); const [started, setStarted] = useState(false); const [time, setTime] = useState(0); const [dur, setDur] = useState(0); const [speed, setSpeed] = useState(1);
   const vid = useRef<HTMLVideoElement>(null);
-  useEffect(() => { Promise.all(ROWS.map(async r => ({ title: r.title, movies: await search(r.q).catch(() => []) }))).then(setRows); }, []);
+  useEffect(() => { Promise.all(ROWS.map(async r => ({ title: r.title, movies: await search(r.q, 30).catch(() => []) }))).then(setRows); }, []);
   useEffect(() => { if (!query.trim()) { setResults(null); return; } const t = setTimeout(() => search(`collection:(feature_films OR animationandcartoons) AND title:(${query})`, 60).then(setResults).catch(() => setResults([])), 400); return () => clearTimeout(t); }, [query]);
   const open = (m: Movie) => { setSel(m); setSrc(null); setPlaying(false); setStarted(false); };
   const play = async () => { if (!sel) return; if (!src) setSrc(await streamUrl(sel.id)); setStarted(true); setPlaying(true); setTimeout(() => vid.current?.play(), 50); };

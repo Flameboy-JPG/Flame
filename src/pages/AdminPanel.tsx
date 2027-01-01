@@ -20,7 +20,7 @@ const statRows = (s: Stats) => [
 ] as const;
 const statIcons: LucideIcon[] = [BarChart3, MessageSquare, Sparkles, Music, Globe, Gamepad2, UsersRound, Trophy];
 const sectionIcons: Record<string, LucideIcon> = {
-  Basic: BarChart3, Roles: Crown, Profiles: Users, Achievements: Trophy, Commands: Megaphone,
+  Basic: BarChart3, People: Users, Roles: Crown, Profiles: Users, Achievements: Trophy, Commands: Megaphone,
 };
 const card = "rounded-2xl border border-(--border-4) bg-(--bg-1) p-4";
 const input = "rounded-lg border border-(--border-4) bg-(--bg-2) px-3 py-2 text-sm text-(--text)";
@@ -75,7 +75,7 @@ export default function AdminPanelPage() {
   if (!me.can.panel) return <div className="p-6 text-(--text)">Admins only.</div>;
   // A regular User granted giveAchievements sees only that section.
   const sections = me.role === "User" ? ["Achievements"]
-    : ["Basic", "Roles", "Profiles",
+    : ["Basic", ...(me.role === "Owner" ? ["People"] : []), "Roles", "Profiles",
       ...(me.can.giveAchievements ? ["Achievements"] : []),
       ...(me.can.commands ? ["Commands"] : [])];
   const shownSection = sections.includes(section) ? section : sections[0];
@@ -126,7 +126,7 @@ export default function AdminPanelPage() {
         {msg && <div className="mb-3 rounded-xl border px-3 py-2 text-sm text-emerald-400" style={{ background: "rgba(16,185,129,.08)", borderColor: "#10b981" }}>{msg}</div>}
         {error && <div className="mb-3 rounded-xl border px-3 py-2 text-sm text-rose-400" style={{ background: "rgba(244,63,94,.08)", borderColor: "#f43f5e" }}>{error}</div>}
 
-        {shownSection === "Basic" && me.role === "Owner" && (<div className={`${card} mb-4`} style={panelStyle}><div className="mb-2 font-bold text-(--bright-text)">Homepage online count</div><div className="flex items-center gap-2"><input type="number" value={range[0]} onChange={e=>setRange([e.target.value,range[1]])} style={{width:90,padding:8,borderRadius:8}} /><span>-</span><input type="number" value={range[1]} onChange={e=>setRange([range[0],e.target.value])} style={{width:90,padding:8,borderRadius:8}} /><button onClick={()=>{const a=Math.min(+range[0]||0,+range[1]||0),b=Math.max(+range[0]||0,+range[1]||0);localStorage.setItem("flame_online_range",JSON.stringify([a,b]));setMsg(`Online count adds a random number from ${a} - ${b}`);}} className="rounded-xl px-4 py-2 font-bold text-white" style={{background:"var(--accent)"}}>Save</button></div><div className="mt-2 text-sm text-(--text-muted)">Randomly picks a number in this range and adds it to the real online count on Home.</div></div>)}
+        {shownSection === "People" && me.role === "Owner" && (<div className={`${card} mb-4`} style={panelStyle}><div className="mb-2 font-bold text-(--bright-text)">Homepage online count</div><div className="flex items-center gap-2"><input type="number" value={range[0]} onChange={e=>setRange([e.target.value,range[1]])} style={{width:90,padding:8,borderRadius:8}} /><span>-</span><input type="number" value={range[1]} onChange={e=>setRange([range[0],e.target.value])} style={{width:90,padding:8,borderRadius:8}} /><button onClick={()=>{const a=Math.min(+range[0]||0,+range[1]||0),b=Math.max(+range[0]||0,+range[1]||0);localStorage.setItem("flame_online_range",JSON.stringify([a,b]));setMsg(`Online count adds a random number from ${a} - ${b}`);}} className="rounded-xl px-4 py-2 font-bold text-white" style={{background:"var(--accent)"}}>Save</button></div><div className="mt-2 text-sm text-(--text-muted)">Randomly picks a number in this range and adds it to the real online count on Home.</div></div>)}
         {shownSection === "Basic" && basic && (
           <div>
             <div className={`${card} mb-4 flex flex-wrap items-center gap-4`} style={panelStyle}>

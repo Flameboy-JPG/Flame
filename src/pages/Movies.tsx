@@ -41,8 +41,8 @@ export default function Movies() {
   const [sel, setSel] = useState<Movie | null>(null); const [src, setSrc] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false); const [started, setStarted] = useState(false); const [time, setTime] = useState(0); const [dur, setDur] = useState(0); const [speed, setSpeed] = useState(1);
   const vid = useRef<HTMLVideoElement>(null);
-  useEffect(() => { const c = sessionStorage.getItem("flame-movies-rows-v3"); if (c) setRows(JSON.parse(c));
-    ROWS.forEach(async (r, i) => { const movies = await search(r.q, 200).catch(() => []); setRows(prev => { const next = [...prev]; next[i] = { title: r.title, movies }; sessionStorage.setItem("flame-movies-rows-v3", JSON.stringify(next.filter(Boolean))); return next; }); }); }, []);
+  useEffect(() => { const c = sessionStorage.getItem("flame-movies-rows-v4"); if (c) setRows(JSON.parse(c));
+    ROWS.forEach(async (r, i) => { const movies = await search(r.q, 200).catch(() => []); setRows(prev => { const next = [...prev]; next[i] = { title: r.title, movies }; sessionStorage.setItem("flame-movies-rows-v4", JSON.stringify(next.filter(Boolean))); return next; }); }); }, []);
   useEffect(() => { if (!query.trim()) { setResults(null); return; } const t = setTimeout(() => search(`collection:(feature_films OR animationandcartoons) AND title:(${query})`, 60).then(setResults).catch(() => setResults([])), 400); return () => clearTimeout(t); }, [query]);
   const open = (m: Movie) => { setSel(m); setSrc(null); setPlaying(false); setStarted(false); };
   const play = async () => { if (!sel) return; if (!src) setSrc(await streamUrl(sel.id)); setStarted(true); setPlaying(true); setTimeout(() => vid.current?.play(), 50); };
@@ -90,7 +90,7 @@ export default function Movies() {
       </label>
       {results ? <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>{results.length ? results.map(card) : <p style={{ color: "#aaa" }}>No movies found.</p>}</div>
         : rows.length === 0 ? <p style={{ color: "#aaa" }}>Loading covers…</p>
-        : rows.map(r => r.movies.length > 0 && (
+        : rows.map(r => r?.movies?.length > 0 && (
           <section key={r.title} style={{ marginBottom: 28 }}>
             <h2 style={{ color: "var(--bright-text,#fff)", fontSize: 20 }}>{r.title}</h2>
             <div style={{ display: "flex", gap: 16, overflowX: "auto", paddingBottom: 8 }}>{r.movies.map(card)}</div>

@@ -29,8 +29,8 @@ export default function Manga() {
   const [rows, setRows] = useState<{ title: string; books: Book[] }[]>([]);
   const [query, setQuery] = useState(""); const [results, setResults] = useState<Book[] | null>(null);
   const [sel, setSel] = useState<Book | null>(null); const [reading, setReading] = useState(false);
-  useEffect(() => { const c = sessionStorage.getItem("flame-manga-rows-v3"); if (c) setRows(JSON.parse(c));
-    ROWS.forEach(async (r, i) => { const books = await search(r.q).catch(() => []); setRows(prev => { const next = [...prev]; next[i] = { title: r.title, books }; sessionStorage.setItem("flame-manga-rows-v3", JSON.stringify(next.filter(Boolean))); return next; }); }); }, []);
+  useEffect(() => { const c = sessionStorage.getItem("flame-manga-rows-v4"); if (c) setRows(JSON.parse(c));
+    ROWS.forEach(async (r, i) => { const books = await search(r.q).catch(() => []); setRows(prev => { const next = [...prev]; next[i] = { title: r.title, books }; sessionStorage.setItem("flame-manga-rows-v4", JSON.stringify(next.filter(Boolean))); return next; }); }); }, []);
   useEffect(() => { if (!query.trim()) { setResults(null); return; } const t = setTimeout(() => search(`mediatype:texts AND (subject:manga OR subject:comics) AND title:(${query})`, 200).then(setResults).catch(() => setResults([])), 400); return () => clearTimeout(t); }, [query]);
   const card = (b: Book) => (
     <button key={b.id} onClick={() => { setSel(b); setReading(false); }} style={{ flex: "0 0 150px", width: 150, overflow: "hidden", textAlign: "left", background: "none", border: "none", cursor: "pointer", padding: 0 }}>

@@ -24,7 +24,7 @@ const cover = (id: string) => `https://archive.org/services/img/${id}`;
 async function search(q: string, rows = 30): Promise<Movie[]> {
   const u = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier&fl[]=title&fl[]=year&fl[]=runtime&sort[]=downloads+desc&rows=${rows}&output=json`;
   const r = await fetch(u); const j = await r.json();
-  return (j.response?.docs ?? []).filter((d:any)=>!/how to draw|sex|porn|nudist|nude|erotic|adult|doujinshi|hentai|sexy|nsfw|virgin change|savita|masturbation|anal|moan|ecchi|xxx/i.test(d.title??"")).map((d: any) => ({ id: d.identifier, title: d.title ?? d.identifier, year: d.year ? String(d.year) : undefined, runtime: d.runtime }));
+  return (j.response?.docs ?? []).filter((d:any)=>!/how to draw|sex|porn|nudist|nude|erotic|adult|doujinshi|hentai|sexy|nsfw|virgin change|savita|masturbation|anal|moan|ecchi|xxx|bikini|lingerie|harem|fanservice|pinup|pin-up|girl|girls|woman|women|female|body|skin|realistic skin/i.test(d.title??"")).map((d: any) => ({ id: d.identifier, title: d.title ?? d.identifier, year: d.year ? String(d.year) : undefined, runtime: d.runtime }));
 }
 async function streamUrl(id: string): Promise<string | null> {
   const r = await fetch(`https://archive.org/metadata/${id}`); const j = await r.json();
@@ -41,8 +41,8 @@ export default function Movies() {
   const [sel, setSel] = useState<Movie | null>(null); const [src, setSrc] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false); const [started, setStarted] = useState(false); const [time, setTime] = useState(0); const [dur, setDur] = useState(0); const [speed, setSpeed] = useState(1);
   const vid = useRef<HTMLVideoElement>(null);
-  useEffect(() => { const c = sessionStorage.getItem("flame-movies-rows-v4"); if (c) setRows(JSON.parse(c));
-    ROWS.forEach(async (r, i) => { const movies = await search(r.q, 200).catch(() => []); setRows(prev => { const next = [...prev]; next[i] = { title: r.title, movies }; sessionStorage.setItem("flame-movies-rows-v4", JSON.stringify(next.filter(Boolean))); return next; }); }); }, []);
+  useEffect(() => { const c = sessionStorage.getItem("flame-movies-rows-v5"); if (c) setRows(JSON.parse(c));
+    ROWS.forEach(async (r, i) => { const movies = await search(r.q, 200).catch(() => []); setRows(prev => { const next = [...prev]; next[i] = { title: r.title, movies }; sessionStorage.setItem("flame-movies-rows-v5", JSON.stringify(next.filter(Boolean))); return next; }); }); }, []);
   useEffect(() => { if (!query.trim()) { setResults(null); return; } const t = setTimeout(() => search(`collection:(feature_films OR animationandcartoons) AND title:(${query})`, 60).then(setResults).catch(() => setResults([])), 400); return () => clearTimeout(t); }, [query]);
   const open = (m: Movie) => { setSel(m); setSrc(null); setPlaying(false); setStarted(false); };
   const play = async () => { if (!sel) return; if (!src) setSrc(await streamUrl(sel.id)); setStarted(true); setPlaying(true); setTimeout(() => vid.current?.play(), 50); };

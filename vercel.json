@@ -1,0 +1,6 @@
+{
+  "installCommand": "bun install --ignore-scripts",
+  "buildCommand": "VITE_BASE=./ VITE_HASH_ROUTER=1 bun run build",
+  "outputDirectory": "dist",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}

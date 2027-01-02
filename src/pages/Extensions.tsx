@@ -247,6 +247,7 @@ export default function Extensions() {
     try {
       suppressExtensionTabsFor();
       await sapphire.installExtension(await file.arrayBuffer(), file.name);
+      window.__flameRefreshExtensionScripts?.();
       recordExtension();
       refresh();
     } catch (e) {
@@ -276,6 +277,7 @@ export default function Extensions() {
       }
       suppressExtensionTabsFor();
       await sapphire.installExtension(await res.arrayBuffer(), `${name}.crx`);
+      window.__flameRefreshExtensionScripts?.();
       recordExtension();
       refresh();
     } catch (e) {
@@ -287,6 +289,7 @@ export default function Extensions() {
   const handleToggle = async (id: string, enabled: boolean) => {
     if (!sapphire) return;
     await sapphire.setExtensionEnabled(id, enabled);
+    window.__flameRefreshExtensionScripts?.();
     refresh();
   };
 

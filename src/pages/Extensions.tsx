@@ -304,6 +304,7 @@ export default function Extensions() {
     });
     if (!sure) return;
     await sapphire.uninstallExtension(id);
+    window.__flameRefreshExtensionScripts?.();
     refresh();
   };
 

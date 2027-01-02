@@ -50,6 +50,8 @@ import SpectrumBars from "./components/SpectrumBars";
 import ErrorBoundary from "./components/ErrorBoundary";
 import WallpaperLayer, { WallpaperProvider } from "./components/WallpaperLayer";
 import SnowLayer from "./components/SnowLayer";
+import { recordBrowsingVisit } from "./lib/browsingHistory";
+import { shouldSuppressExtensionTabs } from "./lib/extensionInstall";
 import { AdminOverlays } from "./components/AdminOverlays";
 import { getAdminMe } from "./lib/admin";
 import { AchievementPopup } from "./components/Achievements";
@@ -88,6 +90,7 @@ const LeaderboardPage = lazy(() => import("./pages/Leaderboard"));
 const PlayPage = lazy(() => import("./pages/Play"));
 const ModPage = lazy(() => import("./pages/Mod"));
 const ActivityPage = lazy(() => import("./pages/Activity"));
+const HistoryPage = lazy(() => import("./pages/History"));
 const AdminPanelPage = lazy(() => import("./pages/AdminPanel"));
 // Opened from a button, so it stays out of the entry chunk until first use.
 // The only error boundary is around the whole shell, so a chunk that fails to
@@ -314,6 +317,7 @@ const PAGE_COMPONENTS: Record<RoutedPageId, ComponentType> = {
   changelog: ChangelogPage,
   mod: ModPage,
   activity: ActivityPage,
+  history: HistoryPage,
   adminpanel: AdminPanelPage,
   extensions: ExtensionsPage,
   tools: ToolsPage,
@@ -2862,6 +2866,7 @@ export default function App() {
       const handle = mountEmbedFrame(container, url, {
         onLoading: () => setLoading(true),
         onLoaded: (loadedUrl) => {
+          recordBrowsingVisit(loadedUrl);
           setTabs((prev) =>
             prev.map((t) =>
               t.id !== id
@@ -3191,6 +3196,7 @@ export default function App() {
           });
         },
         openExtensionTab: (extId, page, tabId) => {
+          if (shouldSuppressExtensionTabs()) return;
           if (tabId !== null) {
             setTabs((prev) =>
               prev.map((t) =>
@@ -3593,6 +3599,10 @@ export default function App() {
         e.preventDefault();
         setPalette((p) => (p === "open" ? "closed" : "open"));
       }
+      if (e.ctrlKey && e.key.toLowerCase() === "h") {
+        e.preventDefault();
+        navigateTab(`${SCHEME}history`);
+      }
       if (e.ctrlKey && e.key === "t") {
         e.preventDefault();
         openTab();
@@ -3627,7 +3637,7 @@ export default function App() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeId, activeInternalPath, openTab, handleRefresh, closeTab]);
+  }, [activeId, activeInternalPath, openTab, handleRefresh, closeTab, navigateTab]);
 
   useEffect(() => {
     window.__flameNavigate = (url: string) => navigateTab(url);

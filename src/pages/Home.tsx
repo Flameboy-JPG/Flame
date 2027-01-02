@@ -20,7 +20,7 @@ import HomeWidgets from "../components/HomeWidgets";
 import WallpaperLayer, { useWallpaperHoisted } from "../components/WallpaperLayer";
 import { INTERNAL_PAGES, SCHEME, internalPage, internalRest, isInternalUrl } from "../lib/internalPages";
 import { navigateShell } from "../lib/shellNavigate";
-import { launchQuery } from "../lib/assetUrl";
+import { appUrl, launchQuery } from "../lib/assetUrl";
 import {
   PINNED_IDS,
   type Shortcut,
@@ -369,7 +369,11 @@ export default function Home({ showBar = true }: { showBar?: boolean } = {}) {
               e.preventDefault();
               const query = String(new FormData(e.currentTarget).get("q") ?? "").trim();
               if (!query) return;
-              navigateShell(query, () => navigate(`/?${launchQuery(query)}`));
+              navigateShell(query, () => {
+                // Standalone Home has no browser shell to receive __flameNavigate.
+                // Hand the query to the app entry point so App can open it as a tab.
+                window.location.assign(appUrl(`/?${launchQuery(query)}`));
+              });
             }}
           >
             <Search size={16} className="mr-2 shrink-0 text-(--text-muted)" />

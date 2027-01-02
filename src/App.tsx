@@ -121,7 +121,7 @@ const CommandPalette = lazy(() => import("./components/CommandPalette"));
 // Type only: the module extends scramjet-controller's ManagedPlugin at load,
 // which needs the proxy globals, so it is imported on demand (ensureSapphire).
 import type { Sapphire } from "@x8r/sapphire/src/sapphire";
-import { contentWorldOf, installContentWorld, startContentScripts } from "@x8r/sapphire/src/content";
+import { urlMatchesContentScript } from "@x8r/sapphire/src/matchPatterns";
 import {
   type MusicDjState,
   type MusicHostState,
@@ -3756,7 +3756,8 @@ export default function App() {
       delete window.__flameLoadSapphire;
     };
   }, []);
-  // Connect self-build-opal documents to the same Sapphire registry used by Scramjet.
+  // Send matching Sapphire content scripts into the proxied document. The gateway
+  // is cross-origin, so it performs the final DOM injection inside its own realm.
   useEffect(() => {
     const onGatewayContentWorld = (event: MessageEvent) => {
       if (event.origin !== "https://self-build-opal.vercel.app") return;
@@ -3769,29 +3770,31 @@ export default function App() {
       const tabId = Number(entry[0]);
       if (!Number.isFinite(tabId)) return;
       void ensureSapphireRef.current().then((instance) => {
-        let world = contentWorldOf(source);
-        if (!world || world.doc !== source.document) {
-          world = installContentWorld(instance, source, {
-            tabId,
-            frameId: 0,
-            parentFrameId: -1,
-            documentId: String(tabId) + "-" + String(Date.now()),
-            url: data.url!,
-            isTop: true,
-          });
-        } else {
-          world.url = data.url!;
-          world.injectedPhases.clear();
-          for (const style of world.styles) style.el.remove();
-          world.styles.length = 0;
+        const scripts: { code: string; sourceUrl: string; runAt: string; world: string }[] = [];
+        const styles: { css: string; extId: string }[] = [];
+        for (const registration of instance.registry.contentScripts) {
+          const ext = instance.registry.get(registration.extId);
+          if (!ext?.enabled || !urlMatchesContentScript(data.url!, registration)) continue;
+          for (const file of registration.css) {
+            const css = ext.files.readTextSync(file);
+            if (css !== null) styles.push({ css, extId: ext.id });
+          }
+          for (const item of registration.js) {
+            const code = "file" in item ? ext.files.readTextSync(item.file) : item.code;
+            if (code !== null) scripts.push({
+              code,
+              sourceUrl: "chrome-extension://" + ext.id + "/" + ("file" in item ? item.file : "content-script.js"),
+              runAt: registration.runAt,
+              world: registration.world,
+            });
+          }
         }
-        startContentScripts(instance, world);
-      }).catch((error) => console.error("[flame] gateway extension injection failed:", error));
+        source.postMessage({ type: "flame:extension-payload", url: data.url, tabId, scripts, styles }, event.origin);
+      }).catch((error) => console.error("[flame] gateway extension preparation failed:", error));
     };
     window.addEventListener("message", onGatewayContentWorld);
     return () => window.removeEventListener("message", onGatewayContentWorld);
   }, []);
-
   // The strip scrolls, so a tab opened or picked from elsewhere can sit off its
   // end. Waits out the new tab's width spring: until then it is 0 wide and
   // there is nothing to scroll to.

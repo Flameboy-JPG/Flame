@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { adminFetch, fmtDuration, getAdminMe, type AdminMe } from "../lib/admin";
 import { ACHIEVEMENTS, badgeUrl } from "../lib/achievements";
+import { getServerRoute, saveServerRoute, type ServerRoute } from "../lib/serverRouting";
 
 type Stats = Record<string, number>;
 const statRows = (s: Stats) => [
@@ -51,6 +52,8 @@ export default function AdminPanelPage() {
   const [giveIds, setGiveIds] = useState<string[]>([]);
   const [giving, setGiving] = useState(false);
   const [reason, setReason] = useState("");
+  const [serverRoute, setServerRoute] = useState<ServerRoute>("migrate");
+  const [serverSaving, setServerSaving] = useState(false);
 
   useEffect(() => { void getAdminMe().then(setMe); }, []);
   useEffect(() => {
@@ -59,6 +62,7 @@ export default function AdminPanelPage() {
     const load = async () => {
       try {
         if (section === "Basic") setBasic(await adminFetch("/api/admin/basic"));
+        if (section === "People" && me.role === "Owner") setServerRoute(await getServerRoute());
         if (section === "Profiles") setProfiles(((await adminFetch<any>("/api/admin/profiles")).profiles as any[]).filter((p) => !/^guest\d*$/i.test(p.username) && !/^musecheck/i.test(p.username)));
         if (section === "Commands") setCommands((await adminFetch<any>("/api/admin/commands")).commands);
         if (section === "Roles") setCfg((await adminFetch<any>("/api/admin/roles")).config);
@@ -126,7 +130,39 @@ export default function AdminPanelPage() {
         {msg && <div className="mb-3 rounded-xl border px-3 py-2 text-sm text-emerald-400" style={{ background: "rgba(16,185,129,.08)", borderColor: "#10b981" }}>{msg}</div>}
         {error && <div className="mb-3 rounded-xl border px-3 py-2 text-sm text-rose-400" style={{ background: "rgba(244,63,94,.08)", borderColor: "#f43f5e" }}>{error}</div>}
 
-        {shownSection === "People" && me.role === "Owner" && (<div className={`${card} mb-4`} style={panelStyle}><div className="mb-2 font-bold text-(--bright-text)">Homepage online count</div><div className="flex items-center gap-2"><input type="number" value={range[0]} onChange={e=>setRange([e.target.value,range[1]])} style={{width:90,padding:8,borderRadius:8}} /><span>-</span><input type="number" value={range[1]} onChange={e=>setRange([range[0],e.target.value])} style={{width:90,padding:8,borderRadius:8}} /><button onClick={()=>{const a=Math.min(+range[0]||0,+range[1]||0),b=Math.max(+range[0]||0,+range[1]||0);localStorage.setItem("flame_online_range",JSON.stringify([a,b])); void act("/api/online-range",{min:a,max:b},`Online count adds a random number from ${a} - ${b} for everyone`);setMsg(`Online count adds a random number from ${a} - ${b}`);}} className="rounded-xl px-4 py-2 font-bold text-white" style={{background:"var(--accent)"}}>Save</button></div><div className="mt-2 text-sm text-(--text-muted)">Randomly picks a number in this range and adds it to the real online count on Home.</div></div>)}
+        {shownSection === "People" && me.role === "Owner" && (
+          <>
+            <div className={`${card} mb-4`} style={panelStyle}>
+              <div className="mb-2 font-bold text-(--bright-text)">Homepage online count</div>
+              <div className="flex items-center gap-2">
+                <input type="number" value={range[0]} onChange={e=>setRange([e.target.value,range[1]])} style={{width:90,padding:8,borderRadius:8}} />
+                <span>-</span>
+                <input type="number" value={range[1]} onChange={e=>setRange([range[0],e.target.value])} style={{width:90,padding:8,borderRadius:8}} />
+                <button onClick={()=>{const a=Math.min(+range[0]||0,+range[1]||0),b=Math.max(+range[0]||0,+range[1]||0);localStorage.setItem("flame_online_range",JSON.stringify([a,b])); void act("/api/online-range",{min:a,max:b},`Online count adds a random number from ${a} - ${b} for everyone`);setMsg(`Online count adds a random number from ${a} - ${b}`);}} className="rounded-xl px-4 py-2 font-bold text-white" style={{background:"var(--accent)"}}>Save</button>
+              </div>
+              <div className="mt-2 text-sm text-(--text-muted)">Randomly picks a number in this range and adds it to the real online count on Home.</div>
+            </div>
+            <div className={`${card} mb-4`} style={panelStyle}>
+              <div className="mb-2 font-bold text-(--bright-text)">Server</div>
+              <label className="mb-3 block text-sm">
+                Default routing service
+                <select className={`${input} mt-1 block w-full max-w-sm`} value={serverRoute} onChange={e=>setServerRoute(e.target.value as ServerRoute)}>
+                  <option value="migrate">Migrate</option>
+                  <option value="routex">Routex</option>
+                </select>
+              </label>
+              <div className="mb-3 text-sm text-(--text-muted)">
+                Applies to new page loads for everyone using Flame. The address bar continues to show the original website URL.
+              </div>
+              <button className={`${btn} px-5 py-2`} style={glowBtn} disabled={serverSaving} onClick={async()=>{
+                setServerSaving(true);
+                try { await saveServerRoute(serverRoute); setMsg(`Server routing saved for everyone: ${serverRoute === "migrate" ? "Migrate" : "Routex"}`); setError(""); }
+                catch(e) { setError(String((e as Error).message)); }
+                finally { setServerSaving(false); }
+              }}>{serverSaving ? "Saving…" : "Save"}</button>
+            </div>
+          </>
+        )}
         {shownSection === "Basic" && basic && (
           <div>
             <div className={`${card} mb-4 flex flex-wrap items-center gap-4`} style={panelStyle}>

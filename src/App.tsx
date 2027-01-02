@@ -2967,24 +2967,12 @@ export default function App() {
   );
 
   useEffect(() => {
-    const unsubscribe = popupEvents.subscribe((url) => {
-      const id = tabIdCounter++;
-      const newTab: Tab = {
-        id,
-        title: safeHostname(url),
-        url,
-        favicon: getFavicon(url),
-        isInternal: false,
-      };
-      setTabs((prev) => [...prev, newTab]);
-      queueMicrotask(() => setActiveId(id));
-      sapphireRef.current?.notifyTabCreated(id);
-      requestAnimationFrame(() => {
-        setupEmbedFrame(id, url);
-      });
+    // Keep page-requested popups in the current Flame tab rather than
+    // creating another tab, including modifier-key popup requests.
+    return popupEvents.subscribe((url) => {
+      navigateTabRef.current(url, activeIdRef.current);
     });
-    return unsubscribe;
-  }, [setTabs, setActiveId, setupEmbedFrame]);
+  }, []);
 
   const openTabRef = useRef<(url?: string) => void>(() => {});
 
@@ -4452,7 +4440,13 @@ export default function App() {
                 type="text"
                 value={inputFocused ? inputVal : displayUrl}
                 onChange={(e) => setInputVal(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && navigateTab(inputVal)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    navigateTab(inputVal);
+                    urlInputRef.current?.blur();
+                  }
+                }}
                 onFocus={(e) => {
                   setInputFocused(true);
                   setInputVal(displayUrl);
@@ -4462,6 +4456,20 @@ export default function App() {
                 placeholder="Search or enter a URL"
                 className="flex-1 w-full bg-transparent outline-none text-[13px] text-(--bright-text) placeholder:text-(--text-muted) min-w-0"
               />
+              <button
+                type="button"
+                aria-label="Go"
+                title="Go"
+                onClick={() => {
+                  const target = inputVal.trim();
+                  if (!target) return;
+                  navigateTab(target);
+                  urlInputRef.current?.blur();
+                }}
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-(--text-muted) hover:bg-(--bg-3) hover:text-(--bright-text)"
+              >
+                <ArrowRight size={14} strokeWidth={2.2} />
+              </button>
             </motion.div>
 
             <MusicWidget

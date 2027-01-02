@@ -79,6 +79,7 @@ export type InternalPage = {
 export const PAGES = [
   { id: "home", path: "/h", label: "Home", icon: Home, nav: "top", suggest: true, suggestIcon: Globe },
   { id: "browser", path: "/browser", label: "Browser", icon: Globe, hidden: true },
+  { id: "history", path: "/history", label: "History", icon: Logs, hidden: true },
   { id: "g", path: "/g", label: "Games", icon: Gamepad2, nav: "top", drawer: 1, suggest: true, fern: { nav: 4 } },
   { id: "music", path: "/music", label: "Music", icon: Music, nav: "top", navIcon: Music2, drawer: 2, suggest: true, fern: { nav: 3 } },
   { id: "movies", path: "/movies", label: "Movies", icon: Clapperboard, nav: "top", drawer: 12, suggest: true },

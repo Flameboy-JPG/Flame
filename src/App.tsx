@@ -173,7 +173,7 @@ import {
 } from "./lib/taste";
 import { newDjRun, nextDjSet, type DjRun } from "./lib/dj";
 import { onSettingsChange, readSettings } from "./lib/settings";
-import { mountEmbedFrame } from "./lib/embedFrame";
+import { mountEmbedFrame, routeThroughGateway } from "./lib/embedFrame";
 import { appRoot, deepActiveElement } from "./lib/app-root";
 import { appUrl, clearLaunch, launchQuery, mediaUrl, readLaunch } from "./lib/assetUrl";
 import { ensureProxyScripts } from "./lib/proxy/scripts";
@@ -540,7 +540,8 @@ function getFavicon(url: string): string {
     const { hostname } = new URL(
       url.startsWith("http") ? url : `https://${url}`,
     );
-    return `https://www.google.com/s2/favicons?domain=${hostname}&sz=128`;
+    const faviconUrl = `https://www.google.com/s2/favicons?domain=${hostname}&sz=128`;
+    return routeThroughGateway(faviconUrl);
   } catch {
     return "";
   }

@@ -176,7 +176,7 @@ import {
 } from "./lib/taste";
 import { newDjRun, nextDjSet, type DjRun } from "./lib/dj";
 import { onSettingsChange, readSettings } from "./lib/settings";
-import { mountEmbedFrame, routeThroughGateway, unwrapGatewayUrl } from "./lib/embedFrame";
+import { mountEmbedFrame, normalizeEmbedUrl, routeThroughGateway, unwrapGatewayUrl } from "./lib/embedFrame";
 import { appRoot, deepActiveElement } from "./lib/app-root";
 import { appUrl, clearLaunch, launchQuery, mediaUrl, readLaunch } from "./lib/assetUrl";
 import { ensureProxyScripts } from "./lib/proxy/scripts";
@@ -2875,6 +2875,8 @@ export default function App() {
       // extension contexts, background frames, chrome.* APIs, and request hooks.
       // A reverse-proxy iframe cannot provide those browser privileges.
       if (hasEnabledExtensions && controller && extensionHost && UrlWatcher && HistoryPlugin) {
+        setLoading(true);
+        extensionHost.notifyTabUpdated(id, { status: "loading", url });
         const iframe = document.createElement("iframe");
         iframe.className = "w-full h-full border-none bg-white";
         iframe.allowFullscreen = true;

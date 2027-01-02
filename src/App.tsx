@@ -121,7 +121,6 @@ const CommandPalette = lazy(() => import("./components/CommandPalette"));
 // Type only: the module extends scramjet-controller's ManagedPlugin at load,
 // which needs the proxy globals, so it is imported on demand (ensureSapphire).
 import type { Sapphire } from "@x8r/sapphire/src/sapphire";
-import { urlMatchesContentScript } from "@x8r/sapphire/src/matchPatterns";
 import {
   type MusicDjState,
   type MusicHostState,
@@ -2865,6 +2864,59 @@ export default function App() {
       delete internalRootRefs.current[id];
       container.innerHTML = "";
 
+      const extensionHost = sapphireRef.current;
+      const controller = scramjetRef.current;
+      const UrlWatcher = urlWatcherRef.current;
+      const HistoryPlugin = historyUrlPluginRef.current;
+      const hasEnabledExtensions = !!extensionHost?.registry.list().some((extension) => extension.enabled);
+
+      // Sapphire's native content-script runtime is a Scramjet plugin. When
+      // an extension is enabled, use the engine that provides isolated
+      // extension contexts, background frames, chrome.* APIs, and request hooks.
+      // A reverse-proxy iframe cannot provide those browser privileges.
+      if (hasEnabledExtensions && controller && extensionHost && UrlWatcher && HistoryPlugin) {
+        const iframe = document.createElement("iframe");
+        iframe.className = "w-full h-full border-none bg-white";
+        iframe.allowFullscreen = true;
+        iframe.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media; clipboard-write";
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        iframe.style.cssText = "width:100%;height:100%;border:0;display:block";
+        container.appendChild(iframe);
+
+        const updateUrl = (nextUrl: string) => {
+          const loadedUrl = normalizeEmbedUrl(nextUrl);
+          if (!loadedUrl) return;
+          recordBrowsingVisit(loadedUrl);
+          setTabs((prev) => prev.map((tab) =>
+            tab.id !== id ? tab : {
+              ...tab,
+              url: loadedUrl,
+              favicon: getFavicon(loadedUrl),
+              title: safeHostname(loadedUrl),
+              isInternal: false,
+            },
+          ));
+          if (activeIdRef.current === id) setInputVal(loadedUrl);
+          extensionHost.notifyTabUpdated(id, { status: "complete", url: loadedUrl });
+        };
+
+        const frame = controller.createFrame(iframe, {
+          plugins: [
+            new UrlWatcher((nextUrl: string) => updateUrl(nextUrl)),
+            new HistoryPlugin(),
+            extensionHost.createPlugin(id),
+          ],
+        });
+        iframe.addEventListener("load", () => setLoading(false), { once: true });
+        fadeFrameInOnLoad(iframe);
+        frame.go(url);
+        sjFrameRefs.current[id] = frame;
+        iframeRefs.current[id] = iframe;
+        return;
+      }
+
+      // Keep the selected gateway for ordinary browsing when no extensions
+      // are enabled. It is a lightweight reverse proxy, not an extension runtime.
       const handle = mountEmbedFrame(container, url, {
         onLoading: () => setLoading(true),
         onLoaded: (loadedUrl) => {
@@ -3757,71 +3809,21 @@ export default function App() {
       delete window.__flameLoadSapphire;
     };
   }, []);
-  // Let extension installs and enable/disable changes refresh content scripts
-  // in already-open gateway frames without opening a new tab.
+  // Recreate open website tabs after extension install/enable/disable. With an
+  // enabled extension, setupEmbedFrame selects Sapphire inside Scramjet instead
+  // of injecting privileged scripts into a cross-origin gateway iframe.
   useEffect(() => {
     const refresh = () => {
-      for (const frame of Object.values(iframeRefs.current)) {
-        frame.contentWindow?.postMessage(
-          { type: "flame:content-world-refresh" },
-          "https://self-build-opal.vercel.app",
-        );
-      }
+      const openSites = tabsRef.current.filter((tab) =>
+        !tab.isInternal && /^https?:\\/\\//i.test(tab.url),
+      );
+      for (const tab of openSites) setupEmbedFrame(tab.id, tab.url);
     };
     window.__flameRefreshExtensionScripts = refresh;
     return () => {
       delete window.__flameRefreshExtensionScripts;
     };
-  }, []);
-
-  // Send matching Sapphire content scripts into the proxied document. The gateway
-  // is cross-origin, so it performs the final DOM injection inside its own realm.
-  useEffect(() => {
-    const onGatewayContentWorld = (event: MessageEvent) => {
-      if (event.origin !== "https://self-build-opal.vercel.app") return;
-      const data = event.data as { type?: string; url?: string };
-      if (data?.type !== "flame:content-world" || typeof data.url !== "string") return;
-      const source = event.source as Window | null;
-      if (!source) return;
-      const entry = Object.entries(iframeRefs.current).find(([, frame]) => frame.contentWindow === source);
-      if (!entry) return;
-      const tabId = Number(entry[0]);
-      if (!Number.isFinite(tabId)) return;
-      void ensureSapphireRef.current().then((instance) => {
-        const scripts: { code: string; sourceUrl: string; runAt: string; world: string }[] = [];
-        const styles: { css: string; extId: string }[] = [];
-        for (const registration of instance.registry.contentScripts) {
-          const ext = instance.registry.get(registration.extId);
-          if (!ext?.enabled || !urlMatchesContentScript(data.url!, registration)) continue;
-          for (const file of registration.css) {
-            try {
-              const css = ext.files.readTextSync(file);
-              if (css !== null) styles.push({ css, extId: ext.id });
-            } catch (error) {
-              console.warn("[flame] could not read extension stylesheet:", ext.id, file, error);
-            }
-          }
-          for (const item of registration.js) {
-            try {
-              const file = "file" in item ? item.file : "content-script.js";
-              const code = "file" in item ? ext.files.readTextSync(item.file) : item.code;
-              if (code !== null) scripts.push({
-                code,
-                sourceUrl: "chrome-extension://" + ext.id + "/" + file,
-                runAt: registration.runAt,
-                world: registration.world,
-              });
-            } catch (error) {
-              console.warn("[flame] could not read extension content script:", ext.id, item, error);
-            }
-          }
-        }
-        source.postMessage({ type: "flame:extension-payload", url: data.url, tabId, scripts, styles }, event.origin);
-      }).catch((error) => console.error("[flame] gateway extension preparation failed:", error));
-    };
-    window.addEventListener("message", onGatewayContentWorld);
-    return () => window.removeEventListener("message", onGatewayContentWorld);
-  }, []);
+  }, [setupEmbedFrame]);
   // The strip scrolls, so a tab opened or picked from elsewhere can sit off its
   // end. Waits out the new tab's width spring: until then it is 0 wide and
   // there is nothing to scroll to.

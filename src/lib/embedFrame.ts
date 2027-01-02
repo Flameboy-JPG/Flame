@@ -90,7 +90,7 @@ export function isKnownFrameBlocked(url: string): boolean {
 
 const ROUTEX_GATEWAY = "https://routex-web-gateway.apkscope.workers.dev/proxy";
 
-function routeThroughGateway(url: string): string {
+export function routeThroughGateway(url: string): string {
   const gateway = new URL(ROUTEX_GATEWAY);
   gateway.searchParams.set("url", url);
   return gateway.toString();

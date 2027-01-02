@@ -2870,6 +2870,17 @@ export default function App() {
       const HistoryPlugin = historyUrlPluginRef.current;
       const hasEnabledExtensions = !!extensionHost?.registry.list().some((extension) => extension.enabled);
 
+      // Existing extensions may restore before Scramjet finishes booting. Queue
+      // their first website navigation instead of silently falling back to the
+      // gateway and losing extension APIs for that tab.
+      if (hasEnabledExtensions && !controller) {
+        pendingFrames.current = pendingFrames.current.filter((frame) => frame.id !== id);
+        pendingFrames.current.push({ id, url });
+        setLoading(true);
+        startProxyRef.current();
+        return;
+      }
+
       // Sapphire's native content-script runtime is a Scramjet plugin. When
       // an extension is enabled, use the engine that provides isolated
       // extension contexts, background frames, chrome.* APIs, and request hooks.

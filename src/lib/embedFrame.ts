@@ -96,7 +96,7 @@ export function routeThroughGateway(url: string, route: "migrate" | "routex" = "
   }
   const target = normalizeEmbedUrl(url);
   if (!target) return url;
-  return `https://self-build-opal.vercel.app/https:/${target.replace(/^https?:\\/\\//i, "")}`;
+  return `https://self-build-opal.vercel.app/https:/${target.replace(/^https?:\/\//i, "")}`;
 }
 
 const LOAD_TIMEOUT_MS = 10_000;

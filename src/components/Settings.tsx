@@ -64,7 +64,6 @@ import {
   type Settings,
   onSettingsChange,
 } from "../lib/settings";
-import type { SnowStyle } from "../lib/snow";
 import { perfReason, usePerfMode, type PerfSetting } from "../lib/perfMode";
 import { WIDGETS, toggleWidget } from "../lib/homeWidgets";
 import { CLOUD_SAVE_RESTORED } from "../lib/cloudSave";
@@ -138,7 +137,7 @@ const SECTIONS: {
   keywords: string;
 }[] = [
   { id: "appearance", label: "Appearance", icon: <Palette size={15} strokeWidth={2} />,
-    keywords: "accent theme custom theme color colour glass mode blur tint effects performance mode slow lag low end chromebook falling snow wind flakes presets save look share code import new tab show shortcuts background wallpaper image opacity sidebar order reorder font" },
+    keywords: "accent theme custom theme color colour glass mode blur tint effects performance mode slow lag low end chromebook presets save look share code import new tab show shortcuts background wallpaper image opacity sidebar order reorder font" },
   { id: "search", label: "Search", icon: <Search size={15} strokeWidth={2} />,
     keywords: "search engine address bar custom url preview" },
   { id: "chat", label: "Chat", icon: <MessageSquare size={15} strokeWidth={2} />,
@@ -217,13 +216,6 @@ const BACKGROUND_TYPES: { id: BackgroundType; label: string }[] = [
   { id: "color", label: "Color" },
   { id: "image", label: "Image" },
 ];
-const SNOW_CHOICES: { key: keyof SnowStyle; label: string; options: { id: string; label: string }[] }[] = [
-  { key: "amount", label: "Amount", options: [{ id: "light", label: "Light" }, { id: "normal", label: "Normal" }, { id: "heavy", label: "Heavy" }] },
-  { key: "size", label: "Flake size", options: [{ id: "small", label: "Small" }, { id: "normal", label: "Normal" }, { id: "big", label: "Big" }] },
-  { key: "speed", label: "Speed", options: [{ id: "slow", label: "Slow" }, { id: "normal", label: "Normal" }, { id: "fast", label: "Fast" }] },
-  { key: "wind", label: "Wind", options: [{ id: "left", label: "Left" }, { id: "none", label: "None" }, { id: "right", label: "Right" }] },
-];
-
 const PERF_CHOICES: { id: PerfSetting; label: string }[] = [
   { id: "auto", label: "Auto" },
   { id: "on", label: "On" },
@@ -868,27 +860,6 @@ function AppearanceSection({
               onChange={(v) => update({ perfMode: v as PerfSetting })}
             />
           </Row>
-          <Row
-            label="Falling snow"
-            sub="Snow drifts down over the whole browser. Off when your system asks for reduced motion."
-          >
-            <Toggle
-              label="Falling snow"
-              value={settings.snow}
-              onChange={(v) => update({ snow: v })}
-            />
-          </Row>
-          {settings.snow &&
-            SNOW_CHOICES.map((c) => (
-              <Row key={c.key} label={c.label}>
-                <SnowChoice
-                  label={`Snow ${c.label.toLowerCase()}`}
-                  options={c.options}
-                  value={settings.snowStyle[c.key]}
-                  onChange={(v) => update({ snowStyle: { ...settings.snowStyle, [c.key]: v } })}
-                />
-              </Row>
-            ))}
         </div>
       </div>
 

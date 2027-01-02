@@ -20,6 +20,7 @@ import { BTN_PRIMARY, CARD } from "../lib/ui";
 import { NAME } from "../lib/brand";
 import { confirmDialog } from "../lib/dialog";
 import { recordExtension } from "../lib/achievements";
+import { suppressExtensionTabsFor } from "../lib/extensionInstall";
 
 // The look arranges this page differently. The bare global, so each build
 // drops the other arrangement.
@@ -244,6 +245,7 @@ export default function Extensions() {
     setError(null);
     setInstalling(file.name);
     try {
+      suppressExtensionTabsFor();
       await sapphire.installExtension(await file.arrayBuffer(), file.name);
       recordExtension();
       refresh();
@@ -272,6 +274,7 @@ export default function Extensions() {
           | null;
         throw new Error(body?.error ?? `Download failed (${res.status})`);
       }
+      suppressExtensionTabsFor();
       await sapphire.installExtension(await res.arrayBuffer(), `${name}.crx`);
       recordExtension();
       refresh();

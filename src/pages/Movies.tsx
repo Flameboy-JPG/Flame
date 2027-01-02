@@ -44,7 +44,13 @@ export default function Movies() {
     ROWS.forEach(async (r, i) => { const movies = await search(r.q, 200).catch(() => []); setRows(prev => { const next = [...prev]; next[i] = { title: r.title, movies }; sessionStorage.setItem("flame-movies-rows-v9", JSON.stringify(next.filter(Boolean))); return next; }); }); }, []);
   useEffect(() => { if (!query.trim()) { setResults(null); return; } const t = setTimeout(() => search(`collection:(feature_films OR animationandcartoons) AND title:(${query})`, 60).then(setResults).catch(() => setResults([])), 400); return () => clearTimeout(t); }, [query]);
   const open = (m: Movie) => { setSel(m); setSrc(null); setPlaying(false); setStarted(false); setFallback(false); };
-  const play = () => { setStarted(true); setFallback(true); };
+  const play = async () => {
+    setStarted(true);
+    setFallback(false);
+    const direct = await streamUrl(sel!.id).catch(() => null);
+    if (direct) setSrc(direct);
+    else setFallback(true);
+  };
   const card = (m: Movie) => (
     <button key={m.id} onClick={() => open(m)} style={{ flex: "0 0 150px", width: 150, overflow: "hidden", textAlign: "left", verticalAlign: "top", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
       <img src={cover(m.id)} alt={m.title} loading="lazy" style={{ width: 150, height: 210, objectFit: "cover", borderRadius: 12, display: "block", background: "#222" }} />
@@ -66,7 +72,7 @@ export default function Movies() {
                       </div>
         </div>) : (
         <div>
-          {fallback ? <iframe title={sel.title} src={`https://archive.org/embed/${sel.id}?autoplay=1`} style={{ width: "100%", height: "calc(100vh - 220px)", border: "none", borderRadius: 12, background: "#000" }} allowFullScreen /> : <video ref={vid} onError={() => setFallback(true)} src={src ?? undefined} poster={cover(sel.id)} preload="auto" autoPlay onClick={() => playing ? vid.current?.pause() : vid.current?.play()} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} style={{ width: "100%", height: "calc(100vh - 220px)", background: "#000", borderRadius: 12 }} />}
+          {fallback ? <p style={{ color: "#aaa", padding: 24 }}>A direct video file is not available for this movie.</p> : <video ref={vid} controls={false} onError={() => setFallback(true)} src={src ?? undefined} poster={cover(sel.id)} preload="auto" autoPlay onClick={() => playing ? vid.current?.pause() : vid.current?.play()} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} style={{ width: "100%", height: "calc(100vh - 220px)", background: "#000", borderRadius: 12 }} />}
         </div>)}
     </div>);
   return (

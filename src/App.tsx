@@ -173,7 +173,7 @@ import {
 } from "./lib/taste";
 import { newDjRun, nextDjSet, type DjRun } from "./lib/dj";
 import { onSettingsChange, readSettings } from "./lib/settings";
-import { mountEmbedFrame, routeThroughGateway } from "./lib/embedFrame";
+import { mountEmbedFrame, routeThroughGateway, unwrapGatewayUrl } from "./lib/embedFrame";
 import { appRoot, deepActiveElement } from "./lib/app-root";
 import { appUrl, clearLaunch, launchQuery, mediaUrl, readLaunch } from "./lib/assetUrl";
 import { ensureProxyScripts } from "./lib/proxy/scripts";
@@ -486,7 +486,8 @@ function SidebarNavButton({
 }
 
 function resolveUrl(input: string): string {
-  const trimmed = input.trim();
+  // Old bookmarks can contain a gateway address rather than the destination.
+  const trimmed = unwrapGatewayUrl(input).trim();
   if (!trimmed) return "";
   // Either site's scheme is accepted and comes out as this site's, which is
   // why the flame:// addresses the app itself passes around need no edit.
@@ -2882,6 +2883,7 @@ export default function App() {
           });
         },
         onBlocked: () => setLoading(false),
+        onPopup: (popupUrl) => popupEvents.emit(popupUrl),
       });
       fadeFrameInOnLoad(handle.element);
       sjFrameRefs.current[id] = handle as unknown as Frame;

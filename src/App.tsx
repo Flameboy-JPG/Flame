@@ -220,6 +220,7 @@ declare global {
     __flameSapphire?: Sapphire | null;
     // Loads Sapphire if it hasn't been yet, for the same detached pages.
     __flameLoadSapphire?: () => void;
+    __flameRefreshExtensionScripts?: () => void;
   }
 }
 
@@ -3756,6 +3757,23 @@ export default function App() {
       delete window.__flameLoadSapphire;
     };
   }, []);
+  // Let extension installs and enable/disable changes refresh content scripts
+  // in already-open gateway frames without opening a new tab.
+  useEffect(() => {
+    const refresh = () => {
+      for (const frame of Object.values(iframeRefs.current)) {
+        frame.contentWindow?.postMessage(
+          { type: "flame:content-world-refresh" },
+          "https://self-build-opal.vercel.app",
+        );
+      }
+    };
+    window.__flameRefreshExtensionScripts = refresh;
+    return () => {
+      delete window.__flameRefreshExtensionScripts;
+    };
+  }, []);
+
   // Send matching Sapphire content scripts into the proxied document. The gateway
   // is cross-origin, so it performs the final DOM injection inside its own realm.
   useEffect(() => {
@@ -3776,17 +3794,26 @@ export default function App() {
           const ext = instance.registry.get(registration.extId);
           if (!ext?.enabled || !urlMatchesContentScript(data.url!, registration)) continue;
           for (const file of registration.css) {
-            const css = ext.files.readTextSync(file);
-            if (css !== null) styles.push({ css, extId: ext.id });
+            try {
+              const css = ext.files.readTextSync(file);
+              if (css !== null) styles.push({ css, extId: ext.id });
+            } catch (error) {
+              console.warn("[flame] could not read extension stylesheet:", ext.id, file, error);
+            }
           }
           for (const item of registration.js) {
-            const code = "file" in item ? ext.files.readTextSync(item.file) : item.code;
-            if (code !== null) scripts.push({
-              code,
-              sourceUrl: "chrome-extension://" + ext.id + "/" + ("file" in item ? item.file : "content-script.js"),
-              runAt: registration.runAt,
-              world: registration.world,
-            });
+            try {
+              const file = "file" in item ? item.file : "content-script.js";
+              const code = "file" in item ? ext.files.readTextSync(item.file) : item.code;
+              if (code !== null) scripts.push({
+                code,
+                sourceUrl: "chrome-extension://" + ext.id + "/" + file,
+                runAt: registration.runAt,
+                world: registration.world,
+              });
+            } catch (error) {
+              console.warn("[flame] could not read extension content script:", ext.id, item, error);
+            }
           }
         }
         source.postMessage({ type: "flame:extension-payload", url: data.url, tabId, scripts, styles }, event.origin);

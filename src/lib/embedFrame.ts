@@ -50,7 +50,7 @@ export function routeThroughGateway(
   }
   const target = normalizeEmbedUrl(url);
   if (!target) return url;
-  return `https://self-build-opal.vercel.app/https:/${target.replace(/^https?:\\/\\//i, "")}`;
+  return `https://self-build-opal.vercel.app/https:/${target.replace(/^https?:\/\//i, "")}`;
 }
 
 export function mountEmbedFrame(

@@ -121,6 +121,7 @@ const CommandPalette = lazy(() => import("./components/CommandPalette"));
 // Type only: the module extends scramjet-controller's ManagedPlugin at load,
 // which needs the proxy globals, so it is imported on demand (ensureSapphire).
 import type { Sapphire } from "@x8r/sapphire/src/sapphire";
+import { contentWorldOf, installContentWorld, startContentScripts } from "@x8r/sapphire/src/content";
 import {
   type MusicDjState,
   type MusicHostState,
@@ -3754,6 +3755,41 @@ export default function App() {
       delete window.__flameSapphire;
       delete window.__flameLoadSapphire;
     };
+  }, []);
+  // Connect self-build-opal documents to the same Sapphire registry used by Scramjet.
+  useEffect(() => {
+    const onGatewayContentWorld = (event: MessageEvent) => {
+      if (event.origin !== "https://self-build-opal.vercel.app") return;
+      const data = event.data as { type?: string; url?: string };
+      if (data?.type !== "flame:content-world" || typeof data.url !== "string") return;
+      const source = event.source as Window | null;
+      if (!source) return;
+      const entry = Object.entries(iframeRefs.current).find(([, frame]) => frame.contentWindow === source);
+      if (!entry) return;
+      const tabId = Number(entry[0]);
+      if (!Number.isFinite(tabId)) return;
+      void ensureSapphireRef.current().then((instance) => {
+        let world = contentWorldOf(source);
+        if (!world || world.doc !== source.document) {
+          world = installContentWorld(instance, source, {
+            tabId,
+            frameId: 0,
+            parentFrameId: -1,
+            documentId: String(tabId) + "-" + String(Date.now()),
+            url: data.url!,
+            isTop: true,
+          });
+        } else {
+          world.url = data.url!;
+          world.injectedPhases.clear();
+          for (const style of world.styles) style.el.remove();
+          world.styles.length = 0;
+        }
+        startContentScripts(instance, world);
+      }).catch((error) => console.error("[flame] gateway extension injection failed:", error));
+    };
+    window.addEventListener("message", onGatewayContentWorld);
+    return () => window.removeEventListener("message", onGatewayContentWorld);
   }, []);
 
   // The strip scrolls, so a tab opened or picked from elsewhere can sit off its

@@ -210,10 +210,7 @@ export function mountEmbedFrame(
       } catch {
         subframes = -1;
       }
-      if (
-        false ||
-        (elapsed < SUSPICIOUSLY_FAST_MS && subframes === 0)
-      ) {
+      if ((elapsed < SUSPICIOUSLY_FAST_MS && subframes === 0)) {
         settled = true;
         showBlocked(gen);
         return;

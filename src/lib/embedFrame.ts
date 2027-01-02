@@ -88,12 +88,15 @@ export function isKnownFrameBlocked(url: string): boolean {
   }
 }
 
-const ROUTEX_GATEWAY = "https://routex-web-gateway.apkscope.workers.dev/proxy";
-
-export function routeThroughGateway(url: string): string {
-  const gateway = new URL(ROUTEX_GATEWAY);
-  gateway.searchParams.set("url", url);
-  return gateway.toString();
+export function routeThroughGateway(url: string, route: "migrate" | "routex" = "migrate"): string {
+  if (route === "routex") {
+    const gateway = new URL("https://routex-web-gateway.apkscope.workers.dev/proxy");
+    gateway.searchParams.set("url", url);
+    return gateway.toString();
+  }
+  const target = normalizeEmbedUrl(url);
+  if (!target) return url;
+  return `https://self-build-opal.vercel.app/https:/${target.replace(/^https?:\\/\\//i, "")}`;
 }
 
 const LOAD_TIMEOUT_MS = 10_000;
@@ -232,11 +235,20 @@ export function mountEmbedFrame(
       }
     }, LOAD_TIMEOUT_MS);
 
-    iframe.src = routeThroughGateway(url);
+    void import("./serverRouting").then(({ getServerRoute }) => getServerRoute()).then((route) => {
+      if (disposed || gen !== generation) return;
+      iframe.src = routeThroughGateway(url, route);
+    }).catch(() => {
+      if (!disposed && gen === generation) iframe.src = routeThroughGateway(url, "migrate");
+    });
   };
 
   openButton.addEventListener("click", () => {
-    if (currentUrl) window.open(routeThroughGateway(currentUrl), "_blank", "noopener");
+    if (!currentUrl) return;
+    const target = currentUrl;
+    void import("./serverRouting").then(({ getServerRoute }) => getServerRoute()).then((route) => {
+      window.open(routeThroughGateway(target, route), "_blank", "noopener");
+    }).catch(() => window.open(routeThroughGateway(target, "migrate"), "_blank", "noopener"));
   });
   retryButton.addEventListener("click", () => go(currentUrl));
 
